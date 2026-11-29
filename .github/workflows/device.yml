@@ -8,6 +8,11 @@ on:
       version:
         type: string
         default: dev
+  workflow_dispatch:  # manual build with a version number (e.g. to test the self-update)
+    inputs:
+      version:
+        type: string
+        default: dev
 
 jobs:
   pocketbook:
