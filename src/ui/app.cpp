@@ -360,8 +360,7 @@ void App::updateProgress() {
     }
     int elapsed = static_cast<int>(std::time(nullptr) - taskStart_);
     int percent = busyPercent(task_->now.load(), task_->total.load(), elapsed);
-    std::string line = task_->cancel.load() ? std::string(T("cancelling")) : text + "
-" + elapsedText(elapsed);
+    std::string line = task_->cancel.load() ? std::string(T("cancelling")) : text + "\n" + elapsedText(elapsed);
     if (line == progressShown_ && percent == progressPercent_) return;
     progressShown_ = line;
     progressPercent_ = percent;
