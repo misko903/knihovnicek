@@ -72,10 +72,38 @@ void info(int icon, const std::string& text) { dialog(icon, text, T("close"), nu
 
 long long now() { return static_cast<long long>(std::time(nullptr)); }
 
+bool containsNoCase(const std::string& s, const char* part) { return toLower(s).find(part) != std::string::npos; }
+
+// A font between regular and bold: the system family's Medium (e.g. Roboto-Medium), any Medium
+// or SemiBold font, else the regular system font.
+std::string mediumFont() {
+    std::string regular = DEFAULTFONT ? DEFAULTFONT : "";
+    std::string family = regular.substr(0, regular.find('-'));
+    std::vector<std::string> names;
+    if (char** list = EnumFonts())
+        for (char** p = list; *p; ++p) names.push_back(*p);
+    std::string all;
+    for (const auto& n : names) all += n + " ";
+    appLog("fonts: default %s; available: %s", regular.c_str(), all.c_str());
+    for (const char* weight : {"medium", "semibold"}) {
+        for (const auto& n : names)
+            if (containsNoCase(n, weight) && !containsNoCase(n, "italic") && toLower(n).find(toLower(family)) == 0)
+                return n;
+    }
+    for (const char* weight : {"medium", "semibold"}) {
+        for (const auto& n : names)
+            if (containsNoCase(n, weight) && !containsNoCase(n, "italic")) return n;
+    }
+    return regular;
+}
+
 void fonts(int h) {
-    if (!titleFont) titleFont = OpenFont(DEFAULTFONTB, h / 25, 1);
-    if (!rowFont) rowFont = OpenFont(DEFAULTFONTB, h / 32, 1);
-    if (!subFont) subFont = OpenFont(DEFAULTFONT, h / 40, 1);
+    if (titleFont) return;
+    std::string medium = mediumFont();
+    appLog("fonts: using %s", medium.c_str());
+    titleFont = OpenFont(medium.c_str(), h / 25, 1);
+    rowFont = OpenFont(medium.c_str(), h / 32, 1);
+    subFont = OpenFont(DEFAULTFONT, h / 40, 1);
 }
 
 }  // namespace
