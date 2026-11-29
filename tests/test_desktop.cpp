@@ -19,16 +19,17 @@ const char* VIEW = R"({
     }
 })";
 
-// What earlier versions wrote: U_knihovnicek with a relative path (could not be started) in
-// @General, and UR_knihovnicek (the firmware does not accept icons for user apps).
+// What earlier versions wrote: U_knihovnicek with a relative path (could not be started) and
+// UR_knihovnicek (the firmware does not accept icons for its own user-app entries).
 const char* OLD = R"({
     "applications": {
-        "_comment": [ "x" ],
         "U_knihovnicek": { "path": "applications/knihovnicek.app", "title": "Knihovníček" },
         "UR_knihovnicek": { "title": "Knihovníček", "icon": { "path": "applications/knihovnicek/icon.bmp" } }
     },
     "view": { "groups": [ { "title": "@General", "apps": [ "PB_Settings", "U_knihovnicek" ] } ] }
 })";
+
+const std::string APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
 
 cJSON* obj(cJSON* parent, const char* key) { return cJSON_GetObjectItemCaseSensitive(parent, key); }
 
@@ -44,33 +45,59 @@ int countInGroups(cJSON* root, const char* id) {
 
 }  // namespace
 
-TEST(desktop_clean_file_untouched) {
+TEST(desktop_adds_entry_and_group) {
     std::string out;
-    CHECK(!kn::removeDesktopEntries(VIEW, out));
-}
-
-TEST(desktop_removes_old_entries) {
-    std::string out;
-    CHECK(kn::removeDesktopEntries(OLD, out));
+    CHECK(kn::addDesktopEntry(VIEW, out));
     cJSON* root = cJSON_Parse(out.c_str());
     CHECK(root != nullptr);
     if (!root) return;
-    CHECK(obj(obj(root, "applications"), "U_knihovnicek") == nullptr);
-    CHECK(obj(obj(root, "applications"), "UR_knihovnicek") == nullptr);
+    cJSON* e = obj(obj(root, "applications"), "U_knihovnicek");
+    CHECK(cJSON_IsObject(e));
+    CHECK_EQ(std::string(obj(e, "path")->valuestring), APP_PATH);
+    CHECK_EQ(std::string(obj(e, "title")->valuestring), std::string("Knihovníček"));
+    CHECK_EQ(std::string(obj(obj(e, "icon"), "path")->valuestring), std::string("applications/knihovnicek/icon.bmp"));
+    CHECK_EQ(std::string(obj(obj(e, "focused_icon"), "path")->valuestring),
+             std::string("applications/knihovnicek/icon_f.bmp"));
+    cJSON* general = cJSON_GetArrayItem(obj(obj(root, "view"), "groups"), 0);
+    CHECK_EQ(cJSON_GetArraySize(obj(general, "apps")), 3);
+    CHECK_EQ(countInGroups(root, "U_knihovnicek"), 1);
+    CHECK_EQ(std::string(obj(root, "version")->valuestring), std::string("7"));
     CHECK(cJSON_IsArray(obj(obj(root, "applications"), "_comment")));
-    CHECK_EQ(countInGroups(root, "U_knihovnicek"), 0);
+    cJSON_Delete(root);
+}
+
+TEST(desktop_fixes_old_entries) {
+    std::string out;
+    CHECK(kn::addDesktopEntry(OLD, out));
+    cJSON* root = cJSON_Parse(out.c_str());
+    cJSON* e = obj(obj(root, "applications"), "U_knihovnicek");
+    CHECK_EQ(std::string(obj(e, "path")->valuestring), APP_PATH);
+    CHECK(cJSON_IsObject(obj(e, "icon")));
+    CHECK(obj(obj(root, "applications"), "UR_knihovnicek") == nullptr);
+    CHECK_EQ(countInGroups(root, "U_knihovnicek"), 1);
     CHECK_EQ(countInGroups(root, "PB_Settings"), 1);
     cJSON_Delete(root);
 }
 
-TEST(desktop_second_cleanup_changes_nothing) {
+TEST(desktop_second_run_changes_nothing) {
     std::string once, twice;
-    CHECK(kn::removeDesktopEntries(OLD, once));
-    CHECK(!kn::removeDesktopEntries(once, twice));
+    CHECK(kn::addDesktopEntry(VIEW, once));
+    CHECK(!kn::addDesktopEntry(once, twice));
+}
+
+TEST(desktop_no_general_uses_first_group) {
+    std::string out;
+    CHECK(kn::addDesktopEntry(R"({"applications":{},"view":{"groups":[{"title":"X","apps":[]}]}})", out));
+    cJSON* root = cJSON_Parse(out.c_str());
+    CHECK_EQ(countInGroups(root, "U_knihovnicek"), 1);
+    cJSON_Delete(root);
 }
 
 TEST(desktop_refuses_unknown_shapes) {
     std::string out;
-    CHECK(!kn::removeDesktopEntries("{broken", out));
-    CHECK(!kn::removeDesktopEntries("[]", out));
+    CHECK(!kn::addDesktopEntry("{broken", out));
+    CHECK(!kn::addDesktopEntry("[]", out));
+    CHECK(!kn::addDesktopEntry(R"({"applications":{}})", out));                      // no view
+    CHECK(!kn::addDesktopEntry(R"({"applications":{},"view":{"groups":[]}})", out));  // no group
+    CHECK(!kn::addDesktopEntry(R"({"view":{"groups":[{"title":"X","apps":[]}]}})", out));  // no applications
 }

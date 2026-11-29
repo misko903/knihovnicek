@@ -94,8 +94,9 @@ std::string mediumFont() {
                 if (fileExistsOnDisk(std::string(dir) + "/" + f + ".ttf")) names.push_back(f);
     }
     std::string all;
-    for (const auto& n : names) all += n + " ";
-    appLog("fonts: default %s; available: %s", regular.c_str(), all.c_str());
+    for (const auto& n : names)
+        if (containsNoCase(n, "medium") || containsNoCase(n, "semibold")) all += n + " ";
+    appLog("fonts: default %s; medium/semibold: %s", regular.c_str(), all.c_str());
     for (const char* weight : {"medium", "semibold"}) {
         for (const auto& n : names)
             if (containsNoCase(n, weight) && !containsNoCase(n, "italic") && toLower(n).find(toLower(family)) == 0)
@@ -408,7 +409,7 @@ int App::onEvent(int type, int par1, int par2) {
             draw();
             if (!started_) {
                 started_ = true;
-                cleanDesktop();
+                registerDesktop();
                 if (!settings_.hasLogin()) later([this] { askLogin(nullptr); });
             }
             break;
@@ -757,13 +758,23 @@ void App::about() { info(ICON_INFORMATION, Tf("about_text", KN_VERSION)); }
 
 // --- helpers ------------------------------------------------------------------------------
 
-// Removes the icon entries earlier versions wrote into the desktop's view.json (see desktop.h).
-// Writes nothing when the file cannot be parsed.
-void App::cleanDesktop() {
+// Adds the application with its icon to the desktop's view.json (see desktop.h). Keeps a backup
+// of the original file and writes nothing when the backup fails or the file has an unknown shape.
+void App::registerDesktop() {
+    if (!fileExistsOnDisk("/mnt/ext1/applications/knihovnicek/icon.bmp")) return;
     std::string text, out;
-    if (!readFile(VIEW_JSON_PATH, text) || !removeDesktopEntries(text, out)) return;
+    if (!readFile(VIEW_JSON_PATH, text)) {
+        appLog("desktop: cannot read %s", VIEW_JSON_PATH);
+        return;
+    }
+    if (!addDesktopEntry(text, out)) return;
+    std::string backup = std::string(VIEW_JSON_PATH) + ".knihovnicek.bak";
+    if (!fileExistsOnDisk(backup) && !writeFileAtomic(backup, text)) {
+        appLog("desktop: cannot write backup %s", backup.c_str());
+        return;
+    }
     bool ok = writeFileAtomic(VIEW_JSON_PATH, out);
-    appLog("desktop: old icon entries %s", ok ? "removed" : "NOT removed (write failed)");
+    appLog("desktop: icon %s", ok ? "registered" : "NOT registered (write failed)");
 }
 
 void App::saveBooks() {

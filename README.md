@@ -30,9 +30,13 @@ Načítavanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie je v sloven�
 2. Pripojte čítačku k počítaču cez USB a obsah zipu rozbaľte do **koreňa**
    čítačky (priečinok `applications` sa zlúči s existujúcim). Pribudne
    `applications/knihovnicek.app` a priečinok `applications/knihovnicek/`.
-3. Odpojte čítačku a medzi vlastnými aplikáciami v menu **Aplikácie** spustite
-   **knihovnicek**.
+3. Odpojte čítačku a v menu **Aplikácie** spustite **knihovnicek** (po prvom
+   spustení a reštarte sa zobrazuje ako **Knihovníček** s ikonou).
 4. Pri prvom spustení sa aplikácia opýta na e-mail a heslo do Palmknihy.
+
+Pri prvom spustení sa Knihovníček zapíše do menu aplikácií s vlastnou ikonou
+(medzi aplikácie PocketBooku; do súboru `system/config/desktop/view.json`, pôvodný
+súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštarte čítačky.
 
 ## Nastavenie
 

@@ -11,39 +11,75 @@ const char* const VIEW_JSON_PATH = "/mnt/ext1/system/config/desktop/view.json";
 
 namespace {
 
+const char* const ID = "U_knihovnicek";
+const char* const USER_APP_ID = "UR_knihovnicek";
+const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
+
 cJSON* item(cJSON* parent, const char* key) { return cJSON_GetObjectItemCaseSensitive(parent, key); }
 
-// Removes every occurrence of value from the "apps" arrays of the groups; true when found.
-bool removeFromGroups(cJSON* root, const char* value) {
-    bool removed = false;
-    cJSON* g = nullptr;
-    cJSON_ArrayForEach(g, item(item(root, "view"), "groups")) {
-        cJSON* apps = item(g, "apps");
-        if (!cJSON_IsArray(apps)) continue;
-        for (int i = cJSON_GetArraySize(apps) - 1; i >= 0; --i) {
-            cJSON* a = cJSON_GetArrayItem(apps, i);
-            if (cJSON_IsString(a) && std::strcmp(a->valuestring, value) == 0) {
-                cJSON_DeleteItemFromArray(apps, i);
-                removed = true;
-            }
-        }
-    }
-    return removed;
+cJSON* pathObject(const char* path) {
+    cJSON* o = cJSON_CreateObject();
+    cJSON_AddStringToObject(o, "path", path);
+    return o;
+}
+
+bool inArray(cJSON* array, const char* value) {
+    cJSON* a = nullptr;
+    cJSON_ArrayForEach(a, array) if (cJSON_IsString(a) && std::strcmp(a->valuestring, value) == 0) return true;
+    return false;
+}
+
+cJSON* newEntry() {
+    cJSON* e = cJSON_CreateObject();
+    cJSON_AddStringToObject(e, "path", APP_PATH);
+    cJSON_AddStringToObject(e, "title", "Knihovníček");
+    cJSON_AddItemToObject(e, "icon", pathObject("applications/knihovnicek/icon.bmp"));
+    cJSON_AddItemToObject(e, "focused_icon", pathObject("applications/knihovnicek/icon_f.bmp"));
+    return e;
 }
 
 }  // namespace
 
-bool removeDesktopEntries(const std::string& viewJson, std::string& out) {
+bool addDesktopEntry(const std::string& viewJson, std::string& out) {
     std::unique_ptr<cJSON, void (*)(cJSON*)> root(cJSON_Parse(viewJson.c_str()), cJSON_Delete);
     if (!root || !cJSON_IsObject(root.get())) return false;
-    bool changed = false;
     cJSON* apps = item(root.get(), "applications");
-    for (const char* id : {"U_knihovnicek", "UR_knihovnicek"}) {
-        if (cJSON_IsObject(apps) && item(apps, id)) {
-            cJSON_DeleteItemFromObjectCaseSensitive(apps, id);
-            changed = true;
+    cJSON* groups = item(item(root.get(), "view"), "groups");
+    if (!cJSON_IsObject(apps) || !cJSON_IsArray(groups) || cJSON_GetArraySize(groups) == 0) return false;
+
+    bool changed = false;
+    if (item(apps, USER_APP_ID)) {
+        cJSON_DeleteItemFromObjectCaseSensitive(apps, USER_APP_ID);
+        changed = true;
+    }
+    cJSON* e = item(apps, ID);
+    cJSON* path = item(e, "path");
+    if (!cJSON_IsObject(e) || !cJSON_IsString(path) || std::strcmp(path->valuestring, APP_PATH) != 0) {
+        if (e) cJSON_DeleteItemFromObjectCaseSensitive(apps, ID);
+        cJSON_AddItemToObject(apps, ID, newEntry());
+        changed = true;
+    }
+
+    bool listed = false;
+    cJSON* target = nullptr;
+    cJSON* g = nullptr;
+    cJSON_ArrayForEach(g, groups) {
+        if (!cJSON_IsObject(g)) continue;
+        if (inArray(item(g, "apps"), ID)) listed = true;
+        cJSON* title = item(g, "title");
+        if (!target && cJSON_IsString(title) && std::strcmp(title->valuestring, "@General") == 0) target = g;
+    }
+    if (!listed) {
+        if (!target) target = cJSON_GetArrayItem(groups, 0);
+        if (!cJSON_IsObject(target)) return false;
+        cJSON* list = item(target, "apps");
+        if (!list) {
+            list = cJSON_CreateArray();
+            cJSON_AddItemToObject(target, "apps", list);
         }
-        if (removeFromGroups(root.get(), id)) changed = true;
+        if (!cJSON_IsArray(list)) return false;
+        cJSON_AddItemToArray(list, cJSON_CreateString(ID));
+        changed = true;
     }
     if (!changed) return false;
     char* s = cJSON_Print(root.get());
