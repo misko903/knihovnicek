@@ -11,6 +11,7 @@
 #include "fsutil.h"
 #include "i18n.h"
 #include "palm_client.h"
+#include "paths.h"
 #include "util.h"
 
 namespace kn {
@@ -19,14 +20,14 @@ namespace {
 
 const char* const LOG_PATH = "/mnt/ext1/system/knihovnicek.log";
 const long MAX_LOG = 256 * 1024;
+const char* const CONFIG_DIR = "/mnt/ext1/system/config";
 
+App* theApp = nullptr;
 FILE* logFile = nullptr;
 std::function<void()> laterFn;
 std::function<void(bool)> keyboardDone;  // argument: false when the keyboard was cancelled
 std::function<void(int)> dialogDone;
-std::function<void(const std::string&)> folderDone;
 char kbdBuf[512];
-char dirBuf[1024];
 ifont* titleFont = nullptr;
 ifont* rowFont = nullptr;
 ifont* subFont = nullptr;
@@ -35,6 +36,10 @@ void laterTrampoline() {
     auto fn = std::move(laterFn);
     laterFn = nullptr;
     if (fn) fn();
+}
+
+void taskTimer() {
+    if (theApp) theApp->pollTask();
 }
 
 void keyboardTrampoline(char* text) {
@@ -52,13 +57,6 @@ void dialogTrampoline(int button) {
     if (fn) later([fn, button] { fn(button); });
 }
 
-void folderTrampoline(char* path) {
-    auto fn = std::move(folderDone);
-    folderDone = nullptr;
-    std::string p = path ? path : "";
-    if (fn) later([fn, p] { fn(p); });
-}
-
 void dialog(int icon, const std::string& text, const char* b1, const char* b2, const char* b3,
             std::function<void(int)> done) {
     dialogDone = std::move(done);
@@ -71,6 +69,12 @@ void dialog(int icon, const std::string& text, const char* b1, const char* b2, c
 void info(int icon, const std::string& text) { dialog(icon, text, T("close"), nullptr, nullptr, nullptr); }
 
 long long now() { return static_cast<long long>(std::time(nullptr)); }
+
+void fonts(int h) {
+    if (!titleFont) titleFont = OpenFont(DEFAULTFONTB, h / 34, 1);
+    if (!rowFont) rowFont = OpenFont(DEFAULTFONTB, h / 44, 1);
+    if (!subFont) subFont = OpenFont(DEFAULTFONT, h / 54, 1);
+}
 
 }  // namespace
 
@@ -99,6 +103,8 @@ void appLog(const char* fmt, ...) {
 }
 
 App::App() : store_(diskFs()) {
+    theApp = this;
+    Http::globalInit();
     std::string text;
     if (readFile(SETTINGS_PATH, text)) settings_.parse(text);
     if (readFile(BOOKS_PATH, text) && !store_.load(text)) appLog("books file broken, starting empty");
@@ -144,7 +150,7 @@ void App::buildRows() {
                              [this] { editText(T("email"), &settings_.email, false); }});
             rows_.push_back({T("password"), settings_.password.empty() ? T("unset") : "••••••",
                              [this] { editText(T("password"), &settings_.password, true); }});
-            rows_.push_back({T("folder"), settings_.dir, [this] { chooseFolder(); }});
+            rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }});
             if (settings_.hasLogin())
                 rows_.push_back({T("logout"), "", [this] {
                                      settings_.email.clear();
@@ -153,19 +159,65 @@ void App::buildRows() {
                                      draw();
                                  }});
             break;
+        case Screen::Folder:
+            buildFolderRows();
+            break;
+    }
+}
+
+void App::buildFolderRows() {
+    if (folderDir_.empty()) {
+        rows_.push_back({T("storage_internal"), "/mnt/ext1", [this] {
+                             folderDir_ = "/mnt/ext1";
+                             show(Screen::Folder);
+                         }});
+        if (isDir("/mnt/ext2"))
+            rows_.push_back({T("storage_sd"), "/mnt/ext2", [this] {
+                                 folderDir_ = "/mnt/ext2";
+                                 show(Screen::Folder);
+                             }});
+        return;
+    }
+    rows_.push_back({std::string("✓ ") + T("folder_choose"), folderDir_, [this] {
+                         if (!dirWritable(folderDir_)) {
+                             appLog("folder not writable: %s", folderDir_.c_str());
+                             info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
+                             return;
+                         }
+                         settings_.dir = folderDir_;
+                         saveSettings();
+                         appLog("folder: %s", folderDir_.c_str());
+                         show(Screen::Settings);
+                     }});
+    rows_.push_back({std::string("+ ") + T("folder_new"), "", [this] { newFolder(); }});
+    rows_.push_back({std::string("‹ ") + T("folder_up"), "", [this] {
+                         std::string up = parentDir(folderDir_);
+                         folderDir_ = storageRoot(up).empty() ? "" : up;
+                         show(Screen::Folder);
+                     }});
+    auto dirs = listSubdirs(folderDir_);
+    sortVisibleDirs(dirs);
+    for (const auto& name : dirs) {
+        std::string path = joinPath(folderDir_, name);
+        rows_.push_back({name, "", [this, path] {
+                             folderDir_ = path;
+                             show(Screen::Folder);
+                         }});
     }
 }
 
 void App::draw() {
+    if (task_) {
+        drawBusy();
+        return;
+    }
     width_ = ScreenWidth();
     height_ = ScreenHeight();
     margin_ = width_ / 25;
     headerH_ = height_ / 10;
     footerH_ = height_ / 13;
     rowH_ = height_ / 11;
-    if (!titleFont) titleFont = OpenFont(DEFAULTFONTB, height_ / 34, 1);
-    if (!rowFont) rowFont = OpenFont(DEFAULTFONTB, height_ / 44, 1);
-    if (!subFont) subFont = OpenFont(DEFAULTFONT, height_ / 54, 1);
+    fonts(height_);
 
     buildRows();
     int page = pager_ ? pager_->page() : 0;
@@ -173,14 +225,17 @@ void App::draw() {
     for (int i = 0; i < page; ++i) pager_->next();
 
     ClearScreen();
-    const char* title = screen_ == Screen::Loans ? T("my_loans") : screen_ == Screen::Settings ? T("settings") : T("title");
+    std::string title = screen_ == Screen::Loans      ? T("my_loans")
+                        : screen_ == Screen::Settings ? T("settings")
+                        : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
+                                                      : T("title");
     SetFont(titleFont, BLACK);
     int tx = margin_;
     if (screen_ != Screen::Main) {
         DrawTextRect(margin_, 0, headerH_, headerH_, "‹", ALIGN_LEFT | VALIGN_MIDDLE);
         tx = margin_ + headerH_ * 2 / 3;
     }
-    DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title, ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+    DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
     FillArea(0, headerH_ - 3, width_, 3, BLACK);
 
     int first = pager_->first();
@@ -215,21 +270,44 @@ void App::draw() {
     FullUpdate();
 }
 
-void App::busy(const std::string& text) {
-    appLog("busy: %s", text.c_str());
+void App::drawBusy() {
+    std::string text;
+    bool cancelling = task_->cancel.load();
+    {
+        std::lock_guard<std::mutex> lock(task_->mutex);
+        text = cancelling ? T("cancelling") : task_->text;
+    }
+    busyShown_ = text;
     int w = ScreenWidth(), h = ScreenHeight();
+    fonts(h);
     ClearScreen();
-    if (!titleFont) titleFont = OpenFont(DEFAULTFONTB, h / 34, 1);
-    if (!rowFont) rowFont = OpenFont(DEFAULTFONTB, h / 44, 1);
     SetFont(titleFont, BLACK);
     DrawTextRect(w / 25, 0, w - 2 * w / 25, h / 10, T("title"), ALIGN_LEFT | VALIGN_MIDDLE);
     FillArea(0, h / 10 - 3, w, 3, BLACK);
     SetFont(rowFont, BLACK);
-    DrawTextRect(w / 10, h / 3, w * 8 / 10, h / 3, text.c_str(), ALIGN_CENTER | VALIGN_MIDDLE);
+    DrawTextRect(w / 10, h / 4, w * 8 / 10, h / 3, text.c_str(), ALIGN_CENTER | VALIGN_MIDDLE);
+    cancelW_ = w / 2;
+    cancelH_ = h / 12;
+    cancelX_ = (w - cancelW_) / 2;
+    cancelY_ = h * 2 / 3;
+    if (!cancelling) {
+        DrawRect(cancelX_, cancelY_, cancelW_, cancelH_, BLACK);
+        DrawRect(cancelX_ + 1, cancelY_ + 1, cancelW_ - 2, cancelH_ - 2, BLACK);
+        DrawTextRect(cancelX_, cancelY_, cancelW_, cancelH_, T("cancel"), ALIGN_CENTER | VALIGN_MIDDLE);
+    }
     FullUpdate();
 }
 
 void App::tap(int x, int y) {
+    if (task_) {
+        if (!task_->cancel.load() && x >= cancelX_ && x < cancelX_ + cancelW_ && y >= cancelY_ &&
+            y < cancelY_ + cancelH_) {
+            appLog("cancel");
+            task_->cancel = true;
+            drawBusy();
+        }
+        return;
+    }
     if (!pager_) return;
     if (y < headerH_) {
         if (screen_ != Screen::Main && x < width_ / 3) back();
@@ -251,11 +329,23 @@ void App::tap(int x, int y) {
 }
 
 void App::back() {
-    if (screen_ == Screen::Main) {
-        CloseApp();
-        return;
+    switch (screen_) {
+        case Screen::Main:
+            CloseApp();
+            break;
+        case Screen::Folder:
+            if (folderDir_.empty()) {
+                show(Screen::Settings);
+            } else {
+                std::string up = parentDir(folderDir_);
+                folderDir_ = storageRoot(up).empty() ? "" : up;
+                show(Screen::Folder);
+            }
+            break;
+        default:
+            show(Screen::Main);
+            break;
     }
-    show(Screen::Main);
 }
 
 int App::onEvent(int type, int par1, int par2) {
@@ -276,9 +366,17 @@ int App::onEvent(int type, int par1, int par2) {
             tap(par1, par2);
             break;
         case EVT_KEYPRESS:
-            if (par1 == IV_KEY_BACK) back();
-            else if (par1 == IV_KEY_HOME) CloseApp();
-            else if ((par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) && pager_) {
+            if (task_) {
+                if (par1 == IV_KEY_BACK && !task_->cancel.load()) {
+                    appLog("cancel (key)");
+                    task_->cancel = true;
+                    drawBusy();
+                }
+            } else if (par1 == IV_KEY_BACK) {
+                back();
+            } else if (par1 == IV_KEY_HOME) {
+                CloseApp();
+            } else if ((par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) && pager_) {
                 pager_->prev();
                 draw();
             } else if ((par1 == IV_KEY_NEXT || par1 == IV_KEY_RIGHT) && pager_) {
@@ -288,6 +386,10 @@ int App::onEvent(int type, int par1, int par2) {
             break;
         case EVT_EXIT:
             appLog("exit");
+            if (task_) {
+                task_->cancel = true;
+                if (thread_.joinable()) thread_.join();
+            }
             break;
         default:
             break;
@@ -295,39 +397,98 @@ int App::onEvent(int type, int par1, int par2) {
     return 0;
 }
 
+// --- background tasks ---------------------------------------------------------------------
+
+void App::run(const std::string& text, std::function<bool(Task&, std::string&)> work,
+              std::function<void(bool, const std::string&)> finish) {
+    task_.reset(new Task());
+    task_->text = text;
+    finish_ = std::move(finish);
+    appLog("task: %s", text.c_str());
+    drawBusy();
+    Task* t = task_.get();
+    thread_ = std::thread([t, work] {
+        std::string err;
+        bool ok = work(*t, err);
+        if (t->cancel.load() && !ok) err = "cancelled";
+        {
+            std::lock_guard<std::mutex> lock(t->mutex);
+            t->ok = ok;
+            t->err = err;
+        }
+        t->done = true;
+    });
+    SetHardTimer("kn_task", taskTimer, 300);
+}
+
+void App::pollTask() {
+    if (!task_) return;
+    if (!task_->done.load()) {
+        std::string text;
+        {
+            std::lock_guard<std::mutex> lock(task_->mutex);
+            text = task_->cancel.load() ? T("cancelling") : task_->text;
+        }
+        if (text != busyShown_) drawBusy();
+        SetHardTimer("kn_task", taskTimer, 300);
+        return;
+    }
+    thread_.join();
+    bool ok = task_->ok;
+    std::string err = task_->err;
+    task_.reset();
+    auto finish = std::move(finish_);
+    finish_ = nullptr;
+    appLog("task done: %s %s", ok ? "ok" : "failed", err.c_str());
+    if (finish) finish(ok, err);
+}
+
 // --- actions ------------------------------------------------------------------------------
 
-void App::askLogin(std::function<void()> then) {
-    editText(T("email"), &settings_.email, false);
-    auto afterEmail = std::move(keyboardDone);
-    keyboardDone = [this, afterEmail, then](bool ok) {
-        afterEmail(ok);
-        if (!ok || settings_.email.empty()) return;
-        editText(T("password"), &settings_.password, true);
-        auto afterPassword = std::move(keyboardDone);
-        keyboardDone = [this, afterPassword, then](bool ok2) {
-            afterPassword(ok2);
-            if (ok2 && settings_.hasLogin() && then) then();
-        };
-    };
+void App::keyboard(const char* title, const std::string& init, bool password,
+                   std::function<void(bool, const std::string&)> done) {
+    std::snprintf(kbdBuf, sizeof kbdBuf, "%s", init.c_str());
+    keyboardDone = [done](bool ok) { done(ok, trim(kbdBuf)); };
+    OpenKeyboard(title, kbdBuf, sizeof kbdBuf - 1, password ? KBD_PASSWORD : KBD_ENTEXT, keyboardTrampoline);
 }
 
 // Keyboard for one setting; an empty or cancelled entry keeps the old value.
 void App::editText(const char* title, std::string* value, bool password) {
-    std::snprintf(kbdBuf, sizeof kbdBuf, "%s", password ? "" : value->c_str());
-    keyboardDone = [this, value](bool ok) {
-        std::string v = trim(kbdBuf);
+    keyboard(title, password ? "" : *value, password, [this, value](bool ok, const std::string& v) {
         if (ok && !v.empty()) {
             *value = v;
             saveSettings();
         }
         draw();
-    };
-    OpenKeyboard(title, kbdBuf, sizeof kbdBuf - 1, password ? KBD_PASSWORD : KBD_ENTEXT, keyboardTrampoline);
+    });
+}
+
+void App::askLogin(std::function<void()> then) {
+    keyboard(T("email"), settings_.email, false, [this, then](bool ok, const std::string& email) {
+        if (!ok || email.empty()) {
+            draw();
+            return;
+        }
+        settings_.email = email;
+        saveSettings();
+        keyboard(T("password"), "", true, [this, then](bool ok2, const std::string& password) {
+            if (ok2 && !password.empty()) {
+                settings_.password = password;
+                saveSettings();
+            }
+            draw();
+            if (ok2 && settings_.hasLogin() && then) then();
+        });
+    });
 }
 
 bool App::online() {
-    busy(T("connecting"));
+    int w = ScreenWidth(), h = ScreenHeight();
+    fonts(h);
+    ClearScreen();
+    SetFont(rowFont, BLACK);
+    DrawTextRect(w / 10, h / 4, w * 8 / 10, h / 3, T("connecting"), ALIGN_CENTER | VALIGN_MIDDLE);
+    FullUpdate();
     int rc = NetConnect(nullptr);
     appLog("NetConnect rc=%d", rc);
     if (rc == NET_OK) return true;
@@ -337,16 +498,27 @@ bool App::online() {
     return false;
 }
 
-bool App::fetchLoans(std::string& err) {
-    busy(T("loading"));
-    Http http;
-    PalmClient palm(http, settings_.email, settings_.password);
-    std::vector<Rent> rents;
-    if (!palm.login(err) || !palm.rents(rents, err)) return false;
-    appLog("loans: %d", static_cast<int>(rents.size()));
-    store_.merge(rents);
-    saveBooks();
-    return true;
+void App::fetchLoans(std::function<void()> then) {
+    auto rents = std::make_shared<std::vector<Rent>>();
+    std::string email = settings_.email, password = settings_.password;
+    run(T("loading"),
+        [rents, email, password](Task& t, std::string& err) {
+            Http http;
+            http.setCancel(&t.cancel);
+            PalmClient palm(http, email, password);
+            return palm.login(err) && palm.rents(*rents, err);
+        },
+        [this, rents, then](bool ok, const std::string& err) {
+            if (!ok) {
+                draw();
+                if (err != "cancelled") error(err);
+                return;
+            }
+            appLog("loans: %d", static_cast<int>(rents->size()));
+            store_.merge(*rents);
+            saveBooks();
+            then();
+        });
 }
 
 void App::openLoans() {
@@ -355,10 +527,7 @@ void App::openLoans() {
         return;
     }
     if (!online()) return;
-    std::string err;
-    bool ok = fetchLoans(err);
-    show(Screen::Loans);
-    if (!ok) error(err);
+    fetchLoans([this] { show(Screen::Loans); });
 }
 
 void App::downloadNew() {
@@ -367,20 +536,16 @@ void App::downloadNew() {
         return;
     }
     if (!online()) return;
-    std::string err;
-    if (!fetchLoans(err)) {
-        draw();
-        error(err);
-        return;
-    }
-    std::vector<long long> ids;
-    for (Book* b : store_.toDownload(now())) ids.push_back(b->palmId);
-    if (ids.empty()) {
-        draw();
-        info(ICON_INFORMATION, T("nothing_new"));
-        return;
-    }
-    download(ids);
+    fetchLoans([this] {
+        std::vector<long long> ids;
+        for (Book* b : store_.toDownload(now())) ids.push_back(b->palmId);
+        if (ids.empty()) {
+            draw();
+            info(ICON_INFORMATION, T("nothing_new"));
+            return;
+        }
+        download(ids);
+    });
 }
 
 void App::download(const std::vector<long long>& ids) {
@@ -393,42 +558,57 @@ void App::download(const std::vector<long long>& ids) {
         info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
         return;
     }
-    if (!online()) return;
-    busy(T("loading"));
-    Http http;
-    PalmClient palm(http, settings_.email, settings_.password);
-    std::string err;
-    if (!palm.login(err)) {
-        draw();
-        error(err);
-        return;
-    }
-    int done = 0;
-    std::string failed;
-    int failedN = 0;
-    for (size_t i = 0; i < ids.size(); ++i) {
-        Book* b = store_.find(ids[i]);
-        if (!b) continue;
-        std::string title = b->title;
-        busy(Tf("downloading", static_cast<int>(i + 1), static_cast<int>(ids.size()), title.c_str()));
-        std::string filename;
-        if (palm.download(*b, settings_.dir, filename, err)) {
-            store_.markDownloaded(ids[i], filename, settings_.dir);
+    std::vector<Book> books;  // copies: the thread never touches store_
+    for (long long id : ids)
+        if (Book* b = store_.find(id)) books.push_back(*b);
+    if (books.empty() || !online()) return;
+    auto results = std::make_shared<std::vector<Result>>();
+    std::string email = settings_.email, password = settings_.password, dir = settings_.dir;
+    run(T("loading"),
+        [books, results, email, password, dir](Task& t, std::string& err) {
+            Http http;
+            http.setCancel(&t.cancel);
+            PalmClient palm(http, email, password);
+            if (!palm.login(err)) return false;
+            for (size_t i = 0; i < books.size() && !t.cancel.load(); ++i) {
+                t.setText(Tf("downloading", static_cast<int>(i + 1), static_cast<int>(books.size()),
+                             books[i].title.c_str()));
+                Result r{books[i].palmId, "", ""};
+                if (!palm.download(books[i], dir, r.filename, r.err)) r.filename.clear();
+                results->push_back(r);
+            }
+            return true;
+        },
+        [this, results, books, dir](bool ok, const std::string& err) {
+            int done = 0, failedN = 0;
+            std::string failed;
+            for (const Result& r : *results) {
+                std::string title;
+                for (const Book& b : books)
+                    if (b.palmId == r.palmId) title = b.title;
+                if (!r.filename.empty()) {
+                    store_.markDownloaded(r.palmId, r.filename, dir);
+                    BookReady(joinPath(dir, r.filename).c_str());
+                    appLog("downloaded %lld -> %s", r.palmId, r.filename.c_str());
+                    ++done;
+                } else if (r.err != "cancelled") {
+                    appLog("download %lld failed: %s", r.palmId, r.err.c_str());
+                    ++failedN;
+                    failed += title + ": " + (r.err == "pending" ? T("pending") : r.err) + "\n";
+                }
+            }
             saveBooks();
-            BookReady((settings_.dir + "/" + filename).c_str());
-            appLog("downloaded %lld -> %s", ids[i], filename.c_str());
-            ++done;
-        } else {
-            appLog("download %lld failed: %s", ids[i], err.c_str());
-            ++failedN;
-            failed += title + ": " + (err == "pending" ? T("pending") : err) + "\n";
-        }
-    }
-    std::string text = Tf("downloaded_n", done);
-    if (failedN) text += "\n" + Tf("failed_n", failedN, failed.c_str());
-    screen_ = Screen::Loans;
-    draw();
-    info(failedN ? ICON_WARNING : ICON_INFORMATION, text);
+            screen_ = Screen::Loans;
+            draw();
+            if (!ok) {
+                if (err != "cancelled") error(err);
+                else if (done > 0) info(ICON_INFORMATION, Tf("downloaded_n", done));
+                return;
+            }
+            std::string text = Tf("downloaded_n", done);
+            if (failedN) text += "\n" + Tf("failed_n", failedN, failed.c_str());
+            info(failedN ? ICON_WARNING : ICON_INFORMATION, text);
+        });
 }
 
 void App::bookDialog(long long palmId) {
@@ -440,14 +620,9 @@ void App::bookDialog(long long palmId) {
     if (store_.fileExists(*b)) {
         std::string path = store_.filePath(*b);
         dialog(ICON_QUESTION, text, T("open"), T("delete_file"), T("close"), [this, palmId, path](int button) {
-            if (button == 1) {
-                appLog("open %s", path.c_str());
-                OpenBook(path.c_str(), "", 0);
-            } else if (button == 2) {
-                deleteBook(palmId);
-            } else {
-                draw();
-            }
+            if (button == 1) openBook(path);
+            else if (button == 2) deleteBook(palmId);
+            else draw();
         });
     } else if (store_.isExpired(*b, now())) {
         draw();
@@ -458,6 +633,23 @@ void App::bookDialog(long long palmId) {
             else draw();
         });
     }
+}
+
+// The system reader starts on top of the applications only when this one is gone:
+// so it closes after a successful OpenBook.
+void App::openBook(const std::string& path) {
+    iv_filetype* ft = FileType(path.c_str());
+    const char* handler = GetFileHandler(path.c_str());
+    appLog("open %s (handler %s, program %s)", path.c_str(), handler ? handler : "-",
+           ft && ft->program ? ft->program : "-");
+    int rc = OpenBook(path.c_str(), "", 0);
+    appLog("OpenBook rc=%d", rc);
+    if (rc == 0) {
+        CloseApp();
+        return;
+    }
+    draw();
+    info(ICON_ERROR, Tf("cannot_open", rc));
 }
 
 void App::deleteBook(long long palmId) {
@@ -488,27 +680,27 @@ void App::cleanExpired() {
     });
 }
 
-void App::chooseFolder() {
-    std::snprintf(dirBuf, sizeof dirBuf, "%s", settings_.dir.c_str());
-    folderDone = [this](const std::string& path) {
-        std::string p = path;
-        while (p.size() > 1 && p.back() == '/') p.pop_back();
-        if (p.empty() || p == settings_.dir) {
+void App::openFolderBrowser() {
+    folderDir_ = isDir(settings_.dir) && !storageRoot(settings_.dir).empty() ? settings_.dir : "";
+    show(Screen::Folder);
+}
+
+void App::newFolder() {
+    keyboard(T("folder_name"), "", false, [this](bool ok, const std::string& name) {
+        if (!ok || name.empty()) {
             draw();
             return;
         }
-        if (!dirWritable(p)) {
-            appLog("folder not writable: %s", p.c_str());
+        std::string path = joinPath(folderDir_, name);
+        if (!validFolderName(name) || !makeDirs(path)) {
+            appLog("cannot create folder %s", path.c_str());
             draw();
-            info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
+            info(ICON_WARNING, T("bad_folder_name"));
             return;
         }
-        settings_.dir = p;
-        saveSettings();
-        appLog("folder: %s", p.c_str());
-        draw();
-    };
-    OpenDirectorySelector(T("folder"), dirBuf, sizeof dirBuf, folderTrampoline);
+        folderDir_ = path;
+        show(Screen::Folder);
+    });
 }
 
 void App::about() { info(ICON_INFORMATION, Tf("about_text", KN_VERSION)); }
@@ -516,12 +708,12 @@ void App::about() { info(ICON_INFORMATION, Tf("about_text", KN_VERSION)); }
 // --- helpers ------------------------------------------------------------------------------
 
 void App::saveBooks() {
-    makeDirs("/mnt/ext1/system/config");
+    makeDirs(CONFIG_DIR);
     if (!writeFileAtomic(BOOKS_PATH, store_.save())) appLog("cannot save %s", BOOKS_PATH);
 }
 
 void App::saveSettings() {
-    makeDirs("/mnt/ext1/system/config");
+    makeDirs(CONFIG_DIR);
     if (!writeFileAtomic(SETTINGS_PATH, settings_.serialize())) appLog("cannot save %s", SETTINGS_PATH);
 }
 

@@ -1,5 +1,6 @@
 #include "fsutil.h"
 
+#include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -65,5 +66,23 @@ bool dirWritable(const std::string& dir) {
 }
 
 Fs diskFs() { return Fs{fileExistsOnDisk, removeFile}; }
+
+bool isDir(const std::string& path) {
+    struct stat st;
+    return stat(path.c_str(), &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+std::vector<std::string> listSubdirs(const std::string& dir) {
+    std::vector<std::string> out;
+    DIR* d = opendir(dir.c_str());
+    if (!d) return out;
+    while (dirent* e = readdir(d)) {
+        std::string name = e->d_name;
+        if (name == "." || name == "..") continue;
+        if (isDir(dir + "/" + name)) out.push_back(name);
+    }
+    closedir(d);
+    return out;
+}
 
 }  // namespace kn

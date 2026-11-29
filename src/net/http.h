@@ -1,5 +1,6 @@
 // Small HTTPS client on top of libcurl.
 #pragma once
+#include <atomic>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -13,8 +14,12 @@ struct HttpResponse {
 
 class Http {
 public:
+    // Call once from the main thread before any Http is used (curl_global_init is not thread-safe).
+    static void globalInit();
     Http();
     ~Http();
+    // While *cancel is true every transfer stops with err "cancelled".
+    void setCancel(const std::atomic<bool>* cancel) { cancel_ = cancel; }
     // curl's verbose output goes to this file (diagnostics); nullptr switches it off.
     void setDebugFile(FILE* f) { debug_ = f; }
     Http(const Http&) = delete;
@@ -34,6 +39,7 @@ private:
     std::string caFile_;  // empty: system default
     bool caResolved_ = false;
     FILE* debug_ = nullptr;
+    const std::atomic<bool>* cancel_ = nullptr;
 };
 
 }  // namespace kn

@@ -166,6 +166,7 @@ int handler(int type, int par1, int par2) {
 int main() {
     logFile = std::fopen(LOG_PATH, "a");
     logf("==== probe %s ====", KN_VERSION);
+    kn::Http::globalInit();
     InkViewMain(handler);
     return 0;
 }

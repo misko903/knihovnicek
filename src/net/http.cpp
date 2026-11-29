@@ -74,13 +74,29 @@ void common(CURL* c, long timeoutSec) {
     curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");
 }
 
+// Aborts the transfer once the cancel flag is set (also called while connecting).
+int progress(void* user, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
+    const auto* cancel = static_cast<const std::atomic<bool>*>(user);
+    return cancel && cancel->load() ? 1 : 0;
+}
+
 }  // namespace
 
-Http::Http() { curl_global_init(CURL_GLOBAL_DEFAULT); }
-Http::~Http() { curl_global_cleanup(); }
+void Http::globalInit() { curl_global_init(CURL_GLOBAL_DEFAULT); }
+Http::Http() {}
+Http::~Http() {}
 
 int Http::perform(void* handle, std::string& err) {
     CURL* c = static_cast<CURL*>(handle);
+    if (cancel_) {
+        curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, progress);
+        curl_easy_setopt(c, CURLOPT_XFERINFODATA, cancel_);
+        if (cancel_->load()) {
+            err = "cancelled";
+            return CURLE_ABORTED_BY_CALLBACK;
+        }
+    }
     if (debug_) {
         curl_easy_setopt(c, CURLOPT_VERBOSE, 1L);
         curl_easy_setopt(c, CURLOPT_STDERR, debug_);
@@ -99,7 +115,9 @@ int Http::perform(void* handle, std::string& err) {
         }
     }
     if (!isCaError(rc)) caResolved_ = true;
-    if (rc != CURLE_OK) {
+    if (rc == CURLE_ABORTED_BY_CALLBACK) {
+        err = "cancelled";
+    } else if (rc != CURLE_OK) {
         char buf[64];
         std::snprintf(buf, sizeof buf, "curl %d: ", rc);
         err = std::string(buf) + curl_easy_strerror(static_cast<CURLcode>(rc));
