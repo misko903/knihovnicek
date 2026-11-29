@@ -12,7 +12,7 @@ function(kn_app name main)
         ${PB_SYSROOT}/usr/local/include ${PB_SYSROOT}/usr/include ${FREETYPE_INCLUDE_DIRS})
     target_compile_definitions(${name} PRIVATE KN_VERSION="${KN_VERSION}")
     target_link_directories(${name} PRIVATE ${PB_LINK_DIRECTORIES})
-    target_link_libraries(${name} PRIVATE kcore inkview curl pthread)
+    target_link_libraries(${name} PRIVATE kcore inkview curl pthread dl)
 endfunction()
 
 kn_app(probe ${CMAKE_SOURCE_DIR}/src/ui/probe_main.cpp)

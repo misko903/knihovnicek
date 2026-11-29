@@ -1,5 +1,6 @@
 #include "app.h"
 
+#include <dlfcn.h>
 #include <inkview.h>
 #include <sys/stat.h>
 
@@ -80,8 +81,18 @@ std::string mediumFont() {
     std::string regular = DEFAULTFONT ? DEFAULTFONT : "";
     std::string family = regular.substr(0, regular.find('-'));
     std::vector<std::string> names;
-    if (char** list = EnumFonts())
-        for (char** p = list; *p; ++p) names.push_back(*p);
+    // EnumFonts is missing from some firmware versions: a direct call makes the loader refuse
+    // to start the application, so it is looked up at run time.
+    using EnumFn = char** (*)();
+    auto enumFonts = reinterpret_cast<EnumFn>(dlsym(RTLD_DEFAULT, "EnumFonts"));
+    if (enumFonts) {
+        if (char** list = enumFonts())
+            for (char** p = list; *p; ++p) names.push_back(*p);
+    } else {
+        for (const char* dir : {"/ebrmain/fonts", "/ebrmain/config/fonts", "/mnt/ext1/system/fonts"})
+            for (const char* f : {"Roboto-Medium", "Roboto-SemiBold"})
+                if (fileExistsOnDisk(std::string(dir) + "/" + f + ".ttf")) names.push_back(f);
+    }
     std::string all;
     for (const auto& n : names) all += n + " ";
     appLog("fonts: default %s; available: %s", regular.c_str(), all.c_str());

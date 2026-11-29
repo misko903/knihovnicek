@@ -15,6 +15,7 @@ int handler(int type, int par1, int par2) {
 }  // namespace
 
 int main() {
+    kn::appLog("main %s", KN_VERSION);  // a missing log line means the program never started
     InkViewMain(handler);
     return 0;
 }
