@@ -1,0 +1,30 @@
+// Screen-independent pieces of the interface: paging of a list and texts of a loan row.
+#pragma once
+#include <string>
+
+#include "books.h"
+
+namespace kn {
+
+// A list drawn as rows of equal height between top and bottom, page by page.
+class Pager {
+public:
+    Pager(int top, int bottom, int rowHeight, int count);
+    void setCount(int count);  // keeps the page when possible
+    int perPage() const { return perPage_; }
+    int pageCount() const;
+    int page() const { return page_; }
+    int first() const { return page_ * perPage_; }  // index of the first item on the page
+    void next();
+    void prev();
+    // Item index under screen y, or -1.
+    int itemAt(int y) const;
+
+private:
+    int top_, rowHeight_, perPage_, count_, page_ = 0;
+};
+
+// "downloaded · until 08.12.2026", "not downloaded · expired"...
+std::string bookStatus(const BookStore& store, const Book& b, long long now);
+
+}  // namespace kn

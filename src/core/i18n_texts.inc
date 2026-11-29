@@ -42,6 +42,6 @@
 {"confirm_clean", "Delete the files of all expired loans?", "Smazat soubory všech prošlých výpůjček?", "Zmazať súbory všetkých prepadnutých výpožičiek?"},
 {"yes", "Yes", "Ano", "Áno"},
 {"no", "No", "Ne", "Nie"},
-{"not_downloaded", "not downloaded", "nestaženo", "nestiahnutá"},
+{"not_downloaded", "not downloaded", "nestaženo", "nestiahnuté"},
 {"download_all", "Download all new", "Stáhnout všechny nové", "Stiahnuť všetky nové"},
 {"logout", "Forget login", "Zapomenout přihlášení", "Zabudnúť prihlásenie"},
