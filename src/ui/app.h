@@ -80,6 +80,7 @@ private:
     void about();
 
     // helpers
+    void registerDesktop();
     void saveBooks();
     void saveSettings();
     void error(const std::string& err);

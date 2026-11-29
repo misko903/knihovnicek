@@ -8,6 +8,7 @@
 #include <cstring>
 #include <ctime>
 
+#include "desktop.h"
 #include "fsutil.h"
 #include "icons.h"
 #include "i18n.h"
@@ -367,6 +368,7 @@ int App::onEvent(int type, int par1, int par2) {
             draw();
             if (!started_) {
                 started_ = true;
+                registerDesktop();
                 if (!settings_.hasLogin()) later([this] { askLogin(nullptr); });
             }
             break;
@@ -714,6 +716,25 @@ void App::newFolder() {
 void App::about() { info(ICON_INFORMATION, Tf("about_text", KN_VERSION)); }
 
 // --- helpers ------------------------------------------------------------------------------
+
+// Adds the application with its icon to the desktop's view.json (once; keeps a backup of the
+// original file and writes nothing when the backup fails or the file has an unknown shape).
+void App::registerDesktop() {
+    if (!fileExistsOnDisk("/mnt/ext1/applications/knihovnicek/icon.bmp")) return;
+    std::string text, out;
+    if (!readFile(VIEW_JSON_PATH, text)) {
+        appLog("desktop: cannot read %s", VIEW_JSON_PATH);
+        return;
+    }
+    if (!addDesktopEntry(text, out)) return;
+    std::string backup = std::string(VIEW_JSON_PATH) + ".knihovnicek.bak";
+    if (!fileExistsOnDisk(backup) && !writeFileAtomic(backup, text)) {
+        appLog("desktop: cannot write backup %s", backup.c_str());
+        return;
+    }
+    bool ok = writeFileAtomic(VIEW_JSON_PATH, out);
+    appLog("desktop: icon %s", ok ? "registered" : "NOT registered (write failed)");
+}
 
 void App::saveBooks() {
     makeDirs(CONFIG_DIR);
