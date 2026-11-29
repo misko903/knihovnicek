@@ -81,6 +81,10 @@ Http::~Http() { curl_global_cleanup(); }
 
 int Http::perform(void* handle, std::string& err) {
     CURL* c = static_cast<CURL*>(handle);
+    if (debug_) {
+        curl_easy_setopt(c, CURLOPT_VERBOSE, 1L);
+        curl_easy_setopt(c, CURLOPT_STDERR, debug_);
+    }
     if (!caFile_.empty()) curl_easy_setopt(c, CURLOPT_CAINFO, caFile_.c_str());
     int rc = curl_easy_perform(c);
     if (isCaError(rc) && !caResolved_) {

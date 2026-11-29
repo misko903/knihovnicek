@@ -1,5 +1,6 @@
 // Small HTTPS client on top of libcurl.
 #pragma once
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -14,6 +15,8 @@ class Http {
 public:
     Http();
     ~Http();
+    // curl's verbose output goes to this file (diagnostics); nullptr switches it off.
+    void setDebugFile(FILE* f) { debug_ = f; }
     Http(const Http&) = delete;
     Http& operator=(const Http&) = delete;
 
@@ -30,6 +33,7 @@ private:
     int perform(void* curl, std::string& err);
     std::string caFile_;  // empty: system default
     bool caResolved_ = false;
+    FILE* debug_ = nullptr;
 };
 
 }  // namespace kn
