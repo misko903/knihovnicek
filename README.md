@@ -33,7 +33,7 @@ Načítavanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie je v sloven�
 3. Odpojte čítačku a v menu **Aplikácie** spustite **knihovnicek** (po prvom
    spustení a reštarte sa zobrazuje ako **Knihovníček** s ikonou).
 4. Pri prvom spustení sa aplikácia opýta na e-mail a heslo do Palmknihy a
-   potom stiahne vaše výpožičky.
+   potom načíta vaše výpožičky.
 
 Pri prvom spustení sa Knihovníček zapíše do menu aplikácií s vlastnou ikonou
 (medzi aplikácie PocketBooku; do súboru `system/config/desktop/view.json`, pôvodný
@@ -45,7 +45,7 @@ súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštart
 | --- | --- |
 | E-mail / heslo Palmknihy | prihlásenie do účtu Palmknihy |
 | Priečinok | kam sa sťahujú knihy; predvolene `Knihovnicek` vo vnútornej pamäti |
-| Sťahovať nové výpožičky pri spustení | po spustení sa pripojí na Wi-Fi a stiahne nové výpožičky (predvolene zapnuté) |
+| Sťahovať nové výpožičky pri spustení | po spustení sa pripojí na Wi-Fi a stiahne nové výpožičky (predvolene vypnuté) |
 | Mazať prepadnuté knihy pri spustení | po spustení zmaže súbory výpožičiek, ktorým skončila lehota (predvolene vypnuté) |
 | Kontrolovať aktualizácie automaticky | raz denne pri spustení zistí, či je nová verzia, a ponúkne jej inštaláciu (predvolene zapnuté) |
 

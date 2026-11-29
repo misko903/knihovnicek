@@ -12,7 +12,7 @@ struct Settings {
     std::string email, password, dir = DEFAULT_DIR;
     bool autoUpdate = true;         // check for a new version once a day
     long long updateChecked = 0;    // time of the last automatic check
-    bool autoDownload = true;       // download new loans when the application starts
+    bool autoDownload = false;      // download new loans when the application starts
     bool autoClean = false;         // delete files of expired loans when the application starts
     bool hasLogin() const { return !email.empty() && !password.empty(); }
     bool parse(const std::string& text);

@@ -39,12 +39,12 @@ TEST(settings_ignores_junk_and_empty_dir) {
 
 TEST(settings_start_actions) {
     kn::Settings s;
-    CHECK(s.autoDownload);   // new loans are downloaded at start by default
+    CHECK(!s.autoDownload);  // nothing is downloaded at start unless asked for
     CHECK(!s.autoClean);     // files are never deleted unless asked for
-    s.autoDownload = false;
+    s.autoDownload = true;
     s.autoClean = true;
     kn::Settings t;
     t.parse(s.serialize());
-    CHECK(!t.autoDownload);
+    CHECK(t.autoDownload);
     CHECK(t.autoClean);
 }

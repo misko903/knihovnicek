@@ -33,7 +33,7 @@ Slovak, Czech and English, following the language of the e-reader.
 3. Disconnect the e-reader and start **knihovnicek** from **Applications** (after
    the first start and a restart it shows as **Knihovníček** with its icon).
 4. On the first start it asks for your Palmknihy e-mail and password and then
-   downloads your loans.
+   loads your loans.
 
 On the first start Knihovníček adds itself to the applications menu with its own
 icon (among the PocketBook applications; in `system/config/desktop/view.json`, the
@@ -46,7 +46,7 @@ restarting the e-reader.
 | --- | --- |
 | Palmknihy e-mail / password | login to your Palmknihy account |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
-| Download new loans at start | after start it connects to Wi-Fi and downloads new loans (on by default) |
+| Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
 | Delete expired books at start | after start it deletes the files of expired loans (off by default) |
 | Check for updates automatically | once a day at start it looks for a new version and offers to install it (on by default) |
 
