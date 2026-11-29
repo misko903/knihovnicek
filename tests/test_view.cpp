@@ -28,7 +28,7 @@ TEST(pager_row_at) {
     CHECK_EQ(p.itemAt(100), 0);
     CHECK_EQ(p.itemAt(350), 2);
     p.next();
-    CHECK_EQ(p.itemAt(150), 10);
+    CHECK_EQ(p.itemAt(150), 9);
     p.next();
     CHECK_EQ(p.itemAt(150), 18);
     CHECK_EQ(p.itemAt(250), 19);
