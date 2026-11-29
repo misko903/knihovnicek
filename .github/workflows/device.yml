@@ -50,7 +50,7 @@ jobs:
         run: |
           mkdir -p dist/applications/knihovnicek
           cp build-arm/*.app dist/applications/
-          cp assets/cacert.pem dist/applications/knihovnicek/
+          cp assets/cacert.pem assets/icon.bmp assets/icon_f.bmp dist/applications/knihovnicek/
           cp LICENSE dist/applications/knihovnicek/
       - uses: actions/upload-artifact@v4
         with:

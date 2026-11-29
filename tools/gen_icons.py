@@ -50,10 +50,36 @@ def main(ttf, css):
         for i in range(0, len(data), 32):
             out.append("".join("%d," % b for b in data[i:i + 32]))
         out.append("},")
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "ui", "icon_data.inc")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(root, "src", "ui", "icon_data.inc")
     with open(path, "w", newline="\n") as f:
         f.write("\n".join(out) + "\n")
     print("wrote", path, len(ICONS), "icons")
+    app_icons(text, ttf, os.path.join(root, "assets"))
+
+
+APP_ICON = "bookshelf"
+APP_SIZE = 100  # PocketBook desktop icons: 100x100, 8-bit gray BMP
+
+
+def app_icons(css_text, ttf, outdir):
+    """icon.bmp (black on white) and icon_f.bmp (focused: white in a black circle) for view.json."""
+    m = re.search(r"\.mdi-%s::before \{\s*content: \"\\([0-9A-F]+)\"" % APP_ICON, css_text)
+    glyph = chr(int(m.group(1), 16))
+    scale = 4  # draw large, then downscale for smooth edges
+    big = APP_SIZE * scale
+    font = ImageFont.truetype(ttf, big * 3 // 4)
+    normal = Image.new("L", (big, big), 255)
+    ImageDraw.Draw(normal).text((big // 2, big // 2), glyph, font=font, fill=0, anchor="mm")
+    focused = Image.new("L", (big, big), 255)
+    d = ImageDraw.Draw(focused)
+    d.ellipse((0, 0, big - 1, big - 1), fill=0)
+    small = ImageFont.truetype(ttf, big * 9 // 16)
+    d.text((big // 2, big // 2), glyph, font=small, fill=255, anchor="mm")
+    for name, img in (("icon.bmp", normal), ("icon_f.bmp", focused)):
+        p = os.path.join(outdir, name)
+        img.resize((APP_SIZE, APP_SIZE), Image.LANCZOS).save(p)
+        print("wrote", p)
 
 
 if __name__ == "__main__":
