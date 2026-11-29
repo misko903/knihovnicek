@@ -76,6 +76,7 @@ private:
     void downloadNew();
     void download(const std::vector<long long>& ids);
     void bookDialog(long long palmId);
+    void confirmLogout();
     void openBook(const std::string& path);
     void deleteBook(long long palmId);
     void cleanExpired();

@@ -252,12 +252,7 @@ void App::buildRows() {
                              },
                              Icon::Update});
             if (settings_.hasLogin())
-                rows_.push_back({T("logout"), "", [this] {
-                                     settings_.email.clear();
-                                     settings_.password.clear();
-                                     saveSettings();
-                                     draw();
-                                 }, Icon::Logout});
+                rows_.push_back({T("logout"), T("logout_sub"), [this] { confirmLogout(); }, Icon::Logout});
             break;
         case Screen::Folder:
             buildFolderRows();
@@ -756,6 +751,21 @@ void App::deleteBook(long long palmId) {
                    store_.deleteBook(palmId, now());
                    saveBooks();
                    appLog("deleted %lld", palmId);
+               }
+               draw();
+           });
+}
+
+// Forgetting the login needs a confirmation; "Cancel" is the first (preselected) button so a
+// stray tap or OK press keeps the login.
+void App::confirmLogout() {
+    dialog(ICON_QUESTION, Tf("confirm_logout", settings_.email.c_str()), T("cancel"), T("forget"), nullptr,
+           [this](int button) {
+               if (button == 2) {
+                   settings_.email.clear();
+                   settings_.password.clear();
+                   saveSettings();
+                   appLog("login forgotten");
                }
                draw();
            });
