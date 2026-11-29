@@ -36,3 +36,15 @@ TEST(settings_ignores_junk_and_empty_dir) {
     CHECK_EQ(t.email, std::string("x@y.cz"));
     CHECK_EQ(t.dir, std::string("/mnt/ext1/Knihovnicek"));
 }
+
+TEST(settings_start_actions) {
+    kn::Settings s;
+    CHECK(s.autoDownload);   // new loans are downloaded at start by default
+    CHECK(!s.autoClean);     // files are never deleted unless asked for
+    s.autoDownload = false;
+    s.autoClean = true;
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK(!t.autoDownload);
+    CHECK(t.autoClean);
+}

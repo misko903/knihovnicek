@@ -15,6 +15,7 @@
 #include "icons.h"
 #include "i18n.h"
 #include "palm_client.h"
+#include "view.h"
 #include "paths.h"
 #include "update.h"
 #include "util.h"
@@ -26,12 +27,14 @@ namespace {
 const char* const LOG_PATH = "/mnt/ext1/system/knihovnicek.log";
 const long MAX_LOG = 256 * 1024;
 const char* const CONFIG_DIR = "/mnt/ext1/system/config";
+const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
 
 App* theApp = nullptr;
 FILE* logFile = nullptr;
 std::function<void()> laterFn;
 std::function<void(bool)> keyboardDone;  // argument: false when the keyboard was cancelled
 std::function<void(int)> dialogDone;
+bool dialogOpen = false;  // a Dialog is on screen
 char kbdBuf[512];
 ifont* titleFont = nullptr;
 ifont* rowFont = nullptr;
@@ -107,6 +110,7 @@ void popupMenu(const std::string& header, const std::vector<std::pair<int, std::
 
 void dialogTrampoline(int button) {
     appLog("dialog button %d", button);
+    dialogOpen = false;
     auto fn = std::move(dialogDone);
     dialogDone = nullptr;
     if (fn) later([fn, button] { fn(button); });
@@ -115,6 +119,7 @@ void dialogTrampoline(int button) {
 void dialog(int icon, const std::string& text, const char* b1, const char* b2, const char* b3,
             std::function<void(int)> done) {
     dialogDone = std::move(done);
+    dialogOpen = true;
     if (b3)
         Dialog3(icon, T("title"), text.c_str(), b1, b2, b3, dialogTrampoline);
     else
@@ -211,14 +216,17 @@ void App::show(Screen s) {
 void App::buildRows() {
     rows_.clear();
     switch (screen_) {
-        case Screen::Main:
-            rows_.push_back({T("my_loans"), "", [this] { openLoans(); }, Icon::Books});
+        case Screen::Main: {
+            int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
+            rows_.push_back({T("my_loans"), soon > 0 ? Tf("expiring_n", soon) : std::string(),
+                             [this] { openLoans(); }, Icon::Books});
             rows_.push_back({T("download_new"), "", [this] { downloadNew(); }, Icon::Download});
             rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
             rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }, Icon::Gear});
             rows_.push_back({T("about"), "", [this] { about(); }, Icon::Info});
             rows_.push_back({T("exit_app"), "", [] { CloseApp(); }, Icon::Exit});
             break;
+        }
         case Screen::Loans: {
             auto todo = store_.toDownload(now());
             if (!todo.empty()) {
@@ -251,6 +259,20 @@ void App::buildRows() {
                                  draw();
                              },
                              Icon::Update});
+            rows_.push_back({T("auto_download"), settings_.autoDownload ? T("on") : T("off"),
+                             [this] {
+                                 settings_.autoDownload = !settings_.autoDownload;
+                                 saveSettings();
+                                 draw();
+                             },
+                             Icon::Download});
+            rows_.push_back({T("auto_clean"), settings_.autoClean ? T("on") : T("off"),
+                             [this] {
+                                 settings_.autoClean = !settings_.autoClean;
+                                 saveSettings();
+                                 draw();
+                             },
+                             Icon::Trash});
             if (settings_.hasLogin())
                 rows_.push_back({T("logout"), T("logout_sub"), [this] { confirmLogout(); }, Icon::Logout});
             break;
@@ -447,8 +469,7 @@ int App::onEvent(int type, int par1, int par2) {
             if (!started_) {
                 started_ = true;
                 registerDesktop();
-                if (!settings_.hasLogin()) later([this] { askLogin(nullptr); });
-                else later([this] { maybeCheckUpdate(true); });
+                later([this] { startActions(); });
             }
             break;
         case EVT_POINTERUP:
@@ -607,6 +628,49 @@ void App::fetchLoans(std::function<void()> then) {
         });
 }
 
+// At start: forget expired books (when enabled), then welcome a new user or download new loans
+// (when enabled); the update check follows.
+void App::startActions() {
+    if (settings_.autoClean) {
+        int n = store_.cleanExpired(now());
+        if (n > 0) {
+            saveBooks();
+            draw();
+        }
+        appLog("start: clean expired: %d", n);
+    }
+    if (!settings_.hasLogin()) {
+        welcome();
+        return;
+    }
+    if (settings_.autoDownload) syncNew();
+    else maybeCheckUpdate(true);
+}
+
+// First start: what the application needs, then the e-mail and password, then the loans.
+void App::welcome() {
+    dialog(ICON_INFORMATION, T("welcome"), T("continue"), T("cancel"), nullptr, [this](int button) {
+        draw();
+        if (button != 1) return;
+        askLogin([this] {
+            if (settings_.autoDownload) syncNew();
+            else openLoans();
+        });
+    });
+}
+
+// Downloads new loans without asking; with nothing new it just stays on the main screen.
+void App::syncNew() {
+    if (!online()) return;
+    fetchLoans([this] {
+        std::vector<long long> ids;
+        for (Book* b : store_.toDownload(now())) ids.push_back(b->palmId);
+        appLog("start: new loans: %d", static_cast<int>(ids.size()));
+        if (ids.empty()) show(Screen::Main);
+        else download(ids);
+    });
+}
+
 void App::openLoans() {
     if (!settings_.hasLogin()) {
         askLogin([this] { openLoans(); });
@@ -683,7 +747,7 @@ void App::download(const std::vector<long long>& ids) {
                 } else if (r.err != "cancelled") {
                     appLog("download %lld failed: %s", r.palmId, r.err.c_str());
                     ++failedN;
-                    failed += title + ": " + (r.err == "pending" ? T("pending") : r.err) + "\n";
+                    failed += title + ": " + errorText(r.err) + "\n";
                 }
             }
             saveBooks();
@@ -853,7 +917,7 @@ void App::maybeCheckUpdate(bool connect) {
 
 void App::pollUpdateCheck() {
     // wait for the thread, and for the user to finish any running task
-    if (!updateDone_.load() || task_) {
+    if (!updateDone_.load() || task_ || dialogOpen || keyboardDone || menuDone) {
         SetHardTimer("kn_update", updateTimer, 1000);
         return;
     }
@@ -989,9 +1053,7 @@ void App::saveSettings() {
 
 void App::error(const std::string& err) {
     appLog("error: %s", err.c_str());
-    if (err == "bad_login") info(ICON_ERROR, T("bad_login"));
-    else if (err.find("curl 28") == 0) info(ICON_ERROR, T("timeout"));
-    else info(ICON_ERROR, Tf("error", err.c_str()));
+    info(ICON_ERROR, errorText(err));
 }
 
 }  // namespace kn

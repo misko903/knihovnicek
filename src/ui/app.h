@@ -72,6 +72,9 @@ private:
     void editText(const char* title, std::string* value, bool password);
     bool online();
     void fetchLoans(std::function<void()> then);  // login + rents, then merge + save
+    void startActions();
+    void welcome();
+    void syncNew();
     void openLoans();
     void downloadNew();
     void download(const std::vector<long long>& ids);

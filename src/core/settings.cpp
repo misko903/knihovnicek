@@ -51,6 +51,8 @@ bool Settings::parse(const std::string& text) {
         else if (key == "password") password = value;
         else if (key == "dir" && !value.empty()) dir = value;
         else if (key == "auto_update") autoUpdate = value != "0";
+        else if (key == "auto_download") autoDownload = value != "0";
+        else if (key == "auto_clean") autoClean = value != "0";
         else if (key == "update_checked") updateChecked = std::strtoll(value.c_str(), nullptr, 10);
     }
     return true;
@@ -58,7 +60,8 @@ bool Settings::parse(const std::string& text) {
 
 std::string Settings::serialize() const {
     return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
-           "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) + "\n";
+           "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
+           "\nauto_download=" + (autoDownload ? "1" : "0") + "\nauto_clean=" + (autoClean ? "1" : "0") + "\n";
 }
 
 }  // namespace kn

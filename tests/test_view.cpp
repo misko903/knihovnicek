@@ -1,3 +1,5 @@
+#include <vector>
+
 #include "books.h"
 #include "i18n.h"
 #include "test.h"
@@ -98,4 +100,38 @@ TEST(busy_percent_unknown_size_moves_but_never_finishes) {
     CHECK(c > b);
     CHECK(d < 100);
     CHECK(d >= 90);
+}
+
+TEST(expiring_soon_counts_active_loans_ending_within_days) {
+    kn::BookStore s(noFiles());
+    std::vector<kn::Rent> rents(4);
+    rents[0].palmId = 1;
+    rents[0].endTime = "2026-12-02T09:00:00Z";  // in 23 h
+    rents[1].palmId = 2;
+    rents[1].endTime = "2026-12-04T09:00:00Z";  // in ~3 days
+    rents[2].palmId = 3;
+    rents[2].endTime = "2026-12-20T09:00:00Z";  // later
+    rents[3].palmId = 4;
+    rents[3].endTime = "2026-11-30T09:00:00Z";  // already expired
+    s.merge(rents);
+    CHECK_EQ(kn::expiringSoon(s, NOW, 3), 2);
+    CHECK_EQ(kn::expiringSoon(s, NOW, 1), 1);
+    s.deleteBook(1, NOW);  // deleted by the user: not counted
+    CHECK_EQ(kn::expiringSoon(s, NOW, 1), 0);
+}
+
+TEST(error_text_is_friendly) {
+    kn::setLang("en");
+    CHECK_EQ(kn::errorText("bad_login"), std::string(kn::T("bad_login")));
+    CHECK_EQ(kn::errorText("curl 28: Timeout was reached"), std::string(kn::T("timeout")));
+    CHECK_EQ(kn::errorText("curl 6: Couldn't resolve host name"), std::string(kn::T("err_no_server")));
+    CHECK_EQ(kn::errorText("curl 7: Couldn't connect to server"), std::string(kn::T("err_no_server")));
+    CHECK_EQ(kn::errorText("curl 60: SSL peer certificate (CA: system)"), std::string(kn::T("err_tls")));
+    CHECK_EQ(kn::errorText("curl 23: Failed writing received data"), std::string(kn::T("err_storage")));
+    CHECK_EQ(kn::errorText("cannot write /x.part: No space left"), std::string(kn::T("err_storage")));
+    CHECK_EQ(kn::errorText("Palmknihy: HTTP 502"), std::string(kn::T("err_server")));
+    CHECK_EQ(kn::errorText("HTTP 503 <html>"), std::string(kn::T("err_server")));
+    CHECK_EQ(kn::errorText("Palmknihy: invalid answer"), std::string(kn::T("err_server")));
+    CHECK_EQ(kn::errorText("pending"), std::string(kn::T("pending")));
+    CHECK_EQ(kn::errorText("something odd"), std::string("Error: something odd"));
 }

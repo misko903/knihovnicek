@@ -15,7 +15,7 @@ If you use KOReader, there is also the [Knihovníček plugin for KOReader](https
 
 What it does:
 
-- **My loans** – your current Palmknihy loans (with their expiry date); tap a
+- **My loans** – your current Palmknihy loans (with their expiry date; loans ending within 3 days are shown on the main screen); tap a
   book to download, open or delete it,
 - **Download new loans** – downloads every e-book you do not have yet,
 - **Delete expired books** – deletes the files of loans that have expired,
@@ -32,7 +32,8 @@ Slovak, Czech and English, following the language of the e-reader.
    adds `applications/knihovnicek.app` and the folder `applications/knihovnicek/`.
 3. Disconnect the e-reader and start **knihovnicek** from **Applications** (after
    the first start and a restart it shows as **Knihovníček** with its icon).
-4. On the first start it asks for your Palmknihy e-mail and password.
+4. On the first start it asks for your Palmknihy e-mail and password and then
+   downloads your loans.
 
 On the first start Knihovníček adds itself to the applications menu with its own
 icon (among the PocketBook applications; in `system/config/desktop/view.json`, the
@@ -45,6 +46,9 @@ restarting the e-reader.
 | --- | --- |
 | Palmknihy e-mail / password | login to your Palmknihy account |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
+| Download new loans at start | after start it connects to Wi-Fi and downloads new loans (on by default) |
+| Delete expired books at start | after start it deletes the files of expired loans (off by default) |
+| Check for updates automatically | once a day at start it looks for a new version and offers to install it (on by default) |
 
 Changing the folder does not move books you already have – they stay where they
 are and can still be opened and deleted from the application.

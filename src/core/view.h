@@ -33,4 +33,10 @@ int busyPercent(long long now, long long total, int elapsedSeconds);
 // "downloaded · until 08.12.2026", "not downloaded · expired"...
 std::string bookStatus(const BookStore& store, const Book& b, long long now);
 
+// Visible loans that are not expired yet but end within the given number of days.
+int expiringSoon(BookStore& store, long long now, int days);
+
+// Text for the user instead of a technical error ("curl 6: ...", "HTTP 502", "bad_login"...).
+std::string errorText(const std::string& err);
+
 }  // namespace kn

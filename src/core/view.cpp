@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
 #include "i18n.h"
 #include "util.h"
@@ -54,6 +56,36 @@ std::string bookStatus(const BookStore& store, const Book& b, long long now) {
     else if (parseTime(b.endTime, end))
         s += " · " + Tf("expires", formatDate(end).c_str());
     return s;
+}
+
+int expiringSoon(BookStore& store, long long now, int days) {
+    int n = 0;
+    for (const Book* b : store.visible()) {
+        long long end = 0;
+        if (!store.isExpired(*b, now) && parseTime(b->endTime, end) && end - now <= days * 86400LL) ++n;
+    }
+    return n;
+}
+
+namespace {
+bool startsWith(const std::string& s, const char* prefix) { return s.compare(0, std::strlen(prefix), prefix) == 0; }
+int curlCode(const std::string& err) { return startsWith(err, "curl ") ? std::atoi(err.c_str() + 5) : -1; }
+}  // namespace
+
+std::string errorText(const std::string& err) {
+    int curl = curlCode(err);
+    if (err == "bad_login") return T("bad_login");
+    if (err == "pending") return T("pending");
+    if (curl == 28) return T("timeout");
+    if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_server");
+    if (curl == 35 || curl == 51 || curl == 53 || curl == 58 || curl == 60 || curl == 77 || curl == 83)
+        return T("err_tls");
+    if (curl == 23 || startsWith(err, "cannot write") || startsWith(err, "write failed") ||
+        startsWith(err, "rename failed"))
+        return T("err_storage");
+    if (startsWith(err, "Palmknihy: ") || (startsWith(err, "HTTP 5") && err.size() >= 8))
+        return T("err_server");
+    return Tf("error", err.c_str());
 }
 
 }  // namespace kn
