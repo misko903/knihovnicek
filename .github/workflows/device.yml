@@ -32,7 +32,9 @@ jobs:
           rm -rf "$SDK/.git"
       - name: Prepare toolchain
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libtinfo5 >/dev/null 2>&1 || sudo apt-get install -y -qq libtinfo6 >/dev/null
+          # the SDK's clang needs libtinfo.so.5, which Ubuntu 24.04 no longer ships
+          lib=/usr/lib/x86_64-linux-gnu
+          [ -e $lib/libtinfo.so.5 ] || sudo ln -s $lib/libtinfo.so.6 $lib/libtinfo.so.5
           "$SDK/SDK-B288/bin/update_path.sh"
       - name: Build
         run: |
