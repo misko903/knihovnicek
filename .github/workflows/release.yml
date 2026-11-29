@@ -31,10 +31,10 @@ jobs:
         run: |
           (cd dist && zip -r ../knihovnicek-pocketbook.zip applications)
           # the application alone, for the self-update
-          cp dist/applications/knihovnicek.app knihovnicek.app
+          cp dist/applications/knihovnicek.app knihovnicek.bin  # GitHub refuses ".app" assets
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             knihovnicek-pocketbook.zip
-            knihovnicek.app
+            knihovnicek.bin
           generate_release_notes: true

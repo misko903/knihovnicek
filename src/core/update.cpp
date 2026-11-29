@@ -9,7 +9,7 @@
 namespace kn {
 
 const char* const UPDATE_API = "https://api.github.com/repos/misko903/knihovnicek/releases/latest";
-const char* const UPDATE_ASSET = "knihovnicek.app";
+const char* const UPDATE_ASSET = "knihovnicek.bin";  // GitHub does not allow ".app" assets
 
 namespace {
 

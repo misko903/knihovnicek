@@ -24,7 +24,7 @@ TEST(update_parse_release) {
     std::string err;
     CHECK(kn::parseRelease(R"({"tag_name":"v0.2.0","assets":[
         {"name":"knihovnicek-pocketbook.zip","browser_download_url":"https://x/zip"},
-        {"name":"knihovnicek.app","browser_download_url":"https://x/app"}]})",
+        {"name":"knihovnicek.bin","browser_download_url":"https://x/app"}]})",
                            r, err));
     CHECK_EQ(r.version, std::string("v0.2.0"));
     CHECK_EQ(r.url, std::string("https://x/app"));

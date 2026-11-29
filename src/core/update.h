@@ -1,4 +1,4 @@
-// Self-update from the latest GitHub release (asset "knihovnicek.app"); logic of
+// Self-update from the latest GitHub release (asset "knihovnicek.bin" = knihovnicek.app); logic of
 // knihovnicek.koplugin/nk_update.lua.
 #pragma once
 #include <string>
@@ -6,7 +6,7 @@
 namespace kn {
 
 extern const char* const UPDATE_API;    // GitHub API: latest release of misko903/knihovnicek
-extern const char* const UPDATE_ASSET;  // "knihovnicek.app"
+extern const char* const UPDATE_ASSET;  // "knihovnicek.bin"
 
 struct Release {
     std::string version;  // tag, e.g. "v0.2.0"
