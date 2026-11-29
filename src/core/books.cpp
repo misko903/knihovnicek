@@ -1,0 +1,169 @@
+#include "books.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <memory>
+
+#include "cJSON.h"
+#include "util.h"
+
+namespace kn {
+
+namespace {
+
+const char* statusName(Status s) {
+    switch (s) {
+        case Status::Ok: return "ok";
+        case Status::Deleted: return "deleted";
+        default: return "new";
+    }
+}
+
+Status statusFrom(const std::string& s) {
+    if (s == "ok") return Status::Ok;
+    if (s == "deleted") return Status::Deleted;
+    return Status::New;
+}
+
+std::string str(const cJSON* obj, const char* key) {
+    const cJSON* v = cJSON_GetObjectItemCaseSensitive(obj, key);
+    return cJSON_IsString(v) && v->valuestring ? v->valuestring : "";
+}
+
+long long number(const cJSON* obj, const char* key, long long fallback) {
+    const cJSON* v = cJSON_GetObjectItemCaseSensitive(obj, key);
+    return cJSON_IsNumber(v) ? static_cast<long long>(v->valuedouble) : fallback;
+}
+
+}  // namespace
+
+BookStore::BookStore(Fs fs) : fs_(std::move(fs)) {}
+
+bool BookStore::load(const std::string& json) {
+    books_.clear();
+    std::unique_ptr<cJSON, void (*)(cJSON*)> j(cJSON_Parse(json.c_str()), cJSON_Delete);
+    if (!j || !cJSON_IsObject(j.get())) return false;
+    const cJSON* item = nullptr;
+    cJSON_ArrayForEach(item, j.get()) {
+        if (!cJSON_IsObject(item)) continue;
+        Book b;
+        b.palmId = number(item, "palm_id", 0);
+        if (b.palmId == 0) continue;
+        b.variantPalmId = number(item, "variant_palm_id", 1);
+        b.title = str(item, "title");
+        b.authors = str(item, "authors");
+        b.endTime = str(item, "end_time");
+        b.filename = str(item, "filename");
+        b.dir = str(item, "dir");
+        b.status = statusFrom(str(item, "status"));
+        books_[b.palmId] = b;
+    }
+    return true;
+}
+
+std::string BookStore::save() const {
+    std::unique_ptr<cJSON, void (*)(cJSON*)> j(cJSON_CreateObject(), cJSON_Delete);
+    for (const auto& kv : books_) {
+        const Book& b = kv.second;
+        cJSON* o = cJSON_CreateObject();
+        cJSON_AddNumberToObject(o, "palm_id", static_cast<double>(b.palmId));
+        cJSON_AddNumberToObject(o, "variant_palm_id", static_cast<double>(b.variantPalmId));
+        cJSON_AddStringToObject(o, "title", b.title.c_str());
+        cJSON_AddStringToObject(o, "authors", b.authors.c_str());
+        cJSON_AddStringToObject(o, "end_time", b.endTime.c_str());
+        cJSON_AddStringToObject(o, "filename", b.filename.c_str());
+        cJSON_AddStringToObject(o, "dir", b.dir.c_str());
+        cJSON_AddStringToObject(o, "status", statusName(b.status));
+        cJSON_AddItemToObject(j.get(), std::to_string(b.palmId).c_str(), o);
+    }
+    char* s = cJSON_Print(j.get());
+    std::string out = s ? s : "{}";
+    cJSON_free(s);
+    return out;
+}
+
+void BookStore::merge(const std::vector<Rent>& rents) {
+    for (const Rent& r : rents) {
+        Book& b = books_[r.palmId];
+        b.palmId = r.palmId;
+        b.variantPalmId = r.variantPalmId;
+        b.title = r.title.empty() ? (b.title.empty() ? "?" : b.title) : r.title;
+        b.authors = r.authors;
+        if (!r.endTime.empty()) b.endTime = r.endTime;
+    }
+}
+
+std::vector<Book*> BookStore::visible() {
+    std::vector<Book*> list;
+    for (auto& kv : books_)
+        if (kv.second.status != Status::Deleted) list.push_back(&kv.second);
+    std::stable_sort(list.begin(), list.end(),
+                     [](const Book* a, const Book* b) { return toLower(a->title) < toLower(b->title); });
+    return list;
+}
+
+std::vector<Book*> BookStore::toDownload(long long now) {
+    std::vector<Book*> list;
+    for (Book* b : visible())
+        if (!isExpired(*b, now) && !fileExists(*b)) list.push_back(b);
+    return list;
+}
+
+bool BookStore::isExpired(const Book& b, long long now) const {
+    long long t = 0;
+    return parseTime(b.endTime, t) && t < now;
+}
+
+std::string BookStore::filePath(const Book& b) const {
+    return b.filename.empty() ? "" : b.dir + "/" + b.filename;
+}
+
+bool BookStore::fileExists(const Book& b) const {
+    return !b.filename.empty() && fs_.exists && fs_.exists(filePath(b));
+}
+
+Book* BookStore::find(long long palmId) {
+    auto it = books_.find(palmId);
+    return it == books_.end() ? nullptr : &it->second;
+}
+
+void BookStore::markDownloaded(long long palmId, const std::string& filename, const std::string& dir) {
+    Book* b = find(palmId);
+    if (!b) return;
+    b->filename = filename;
+    b->dir = dir;
+    b->status = Status::Ok;
+}
+
+void BookStore::removeFile(Book& b) {
+    if (fileExists(b) && fs_.remove) fs_.remove(filePath(b));
+    b.filename.clear();
+}
+
+void BookStore::deleteBook(long long palmId, long long now) {
+    Book* b = find(palmId);
+    if (!b) return;
+    removeFile(*b);
+    if (isExpired(*b, now))
+        books_.erase(palmId);
+    else
+        b->status = Status::Deleted;
+}
+
+int BookStore::cleanExpired(long long now) {
+    int removed = 0;
+    for (auto it = books_.begin(); it != books_.end();) {
+        if (isExpired(it->second, now)) {
+            if (fileExists(it->second)) {
+                removeFile(it->second);
+                ++removed;
+            }
+            it = books_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    return removed;
+}
+
+}  // namespace kn
