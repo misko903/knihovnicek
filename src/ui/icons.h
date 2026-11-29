@@ -1,4 +1,4 @@
-// Icons drawn with lines and rectangles (independent of the fonts on the device).
+// Icons (Material Design Icons, pre-rendered bitmaps; independent of the fonts on the device).
 #pragma once
 
 namespace kn {
