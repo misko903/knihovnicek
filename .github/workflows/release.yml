@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -B build && cmake --build build -j && ./build/ktests
+
+  device:
+    uses: ./.github/workflows/device.yml
+    with:
+      version: ${{ github.ref_name }}
+
+  release:
+    needs: [tests, device]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: knihovnicek-pocketbook
+          path: dist
+      - name: Zip
+        run: (cd dist && zip -r ../knihovnicek-pocketbook.zip applications)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: knihovnicek-pocketbook.zip
+          generate_release_notes: true

@@ -2,6 +2,7 @@ name: Device build
 
 on:
   push:
+    branches: ["**"]  # tags are built by release.yml
   workflow_call:
     inputs:
       version:
@@ -49,9 +50,9 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist/applications/knihovnicek
-          cp build-arm/*.app dist/applications/
+          cp build-arm/knihovnicek.app dist/applications/
           cp assets/cacert.pem assets/icon.bmp assets/icon_f.bmp dist/applications/knihovnicek/
-          cp LICENSE dist/applications/knihovnicek/
+          cp LICENSE README.md README.cs.md README.en.md third_party/MDI-LICENSE dist/applications/knihovnicek/
       - uses: actions/upload-artifact@v4
         with:
           name: knihovnicek-pocketbook

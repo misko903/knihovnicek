@@ -1,0 +1,98 @@
+# Knihovníček pro PocketBook
+
+[Slovensky](README.md) · **Česky** · [English](README.en.md)
+
+### 📚 Půjčujte si e-knihy z knihovny přímo ve čtečce PocketBook. Funguje se slovenskými i českými knihovnami!
+
+Půjčujte si e-knihy ze **slovenských a českých knihoven** (přes Palmknihy)
+a mějte je ve čtečce na jedno ťuknutí – bez počítače, bez kabelu, bez
+přeposílání souborů. Výpůjčky se stáhnou do čtečky a otevírají se v běžné
+čtečce PocketBooku.
+
+Knihovníček je samostatná aplikace pro čtečky **PocketBook** (firmware 6.x).
+Nepotřebuje KOReader, server ani počítač: s Palmknihy komunikuje přímo ze čtečky.
+Pokud používáte KOReader, existuje i [plugin Knihovníček pro KOReader](https://github.com/misko903/knihovnicek.koplugin).
+
+Co umí:
+
+- **Moje výpůjčky** – seznam aktuálních výpůjček z Palmknihy (s datem
+  vypršení); ťuknutím knihu stáhnete, otevřete nebo smažete,
+- **Stáhnout nové výpůjčky** – stáhne všechny e-knihy, které ještě nemáte,
+- **Smazat prošlé knihy** – smaže soubory výpůjček, kterým skončila lhůta,
+- **Nastavení** – přihlášení do Palmknihy a složka pro knihy (i na SD kartě).
+
+Načítání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
+češtině a angličtině podle jazyka čtečky.
+
+## Instalace
+
+1. Stáhněte `knihovnicek-pocketbook.zip` z [Releases](../../releases).
+2. Připojte čtečku k počítači přes USB a obsah zipu rozbalte do **kořene**
+   čtečky (složka `applications` se sloučí s existující). Přibude
+   `applications/knihovnicek.app` a složka `applications/knihovnicek/`.
+3. Odpojte čtečku a v nabídce **Aplikace** spusťte **knihovnicek** (po prvním
+   spuštění a restartu se zobrazuje jako **Knihovníček** s ikonou).
+4. Při prvním spuštění se aplikace zeptá na e-mail a heslo do Palmknihy.
+
+Při prvním spuštění se Knihovníček zapíše i do nabídky aplikací s vlastní ikonou
+(do souboru `system/config/desktop/view.json`; původní soubor si uloží jako
+`view.json.knihovnicek.bak`). Ikona se ukáže po restartu čtečky.
+
+## Nastavení
+
+| Položka | Význam |
+| --- | --- |
+| E-mail / heslo Palmknihy | přihlášení do účtu Palmknihy |
+| Složka | kam se stahují knihy; výchozí `Knihovnicek` ve vnitřní paměti |
+
+Při změně složky se už stažené knihy nepřesouvají – zůstanou, kde jsou, a
+z aplikace je lze dál otevírat i mazat.
+
+Údaje se ukládají jako prostý text v `system/config/knihovnicek.cfg`
+(stav výpůjček v `knihovnicek-books.json`). Záznam o činnosti (při
+potížích ho pošlete) je v `system/knihovnicek.log`.
+
+## Jak se půjčují e-knihy
+
+E-knihu si můžete vypůjčit přímo na webu své knihovny – Knihovníček
+pak výpůjčku stáhne do čtečky. Návod na registraci a půjčování e-knih
+(včetně propojení knihovního účtu s Palmknihy) najdete na webu vaší knihovny.
+
+## Omezení
+
+Aplikace zatím:
+
+- běží na PocketBookách s firmwarem 6.x (vyzkoušeno na PocketBook Verse Pro),
+- pracuje jen s e-knihami (audioknihy přeskakuje),
+- neumí vyhledávat v katalogu knihovny (to umí [plugin pro KOReader](https://github.com/misko903/knihovnicek.koplugin)).
+
+Aktivní výpůjčku, jejíž soubor smažete, aplikace skryje až do vypršení lhůty,
+takže se už znovu nestahuje.
+
+## Původ a poděkování
+
+Komunikace s Palmknihy vychází z projektu [Neknihy](https://github.com/thalman/neknihy),
+který vytvořil **Tomáš Halman** ([@thalman](https://github.com/thalman)), přes fork
+[Neknihy NextGen](https://github.com/misko903/neknihy) a plugin
+[knihovnicek.koplugin](https://github.com/misko903/knihovnicek.koplugin) (autor: misko903).
+
+Ikony: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Pictogrammers,
+Apache 2.0, viz `third_party/MDI-LICENSE`). JSON: [cJSON](https://github.com/DaveGamble/cJSON) (MIT).
+
+## Vývoj
+
+Logika nezávislá na čtečce (`src/core`) se testuje na počítači:
+
+```bash
+cmake -B build && cmake --build build && ./build/ktests
+```
+
+Na Windows bez kompilátoru: `python tools/hosttest.py` (potřebuje `pip install ziglang`).
+
+Aplikace pro čtečku se kompiluje v GitHub Actions oficiálním
+[PocketBook SDK](https://github.com/pocketbook/SDK_6.3.0) (větev 6.5, toolchain B288).
+Vydání vznikne pushnutím tagu `vX.Y.Z`.
+
+## Licence
+
+GPL-3.0 (viz [LICENSE](LICENSE)).
