@@ -13,7 +13,10 @@ namespace {
 
 struct Text {
     const char* key;
-    const char* lang[3];  // en, cs, sk
+    const char* en;
+    const char* cs;
+    const char* sk;
+    const char* get(int lang) const { return lang == 2 ? sk : lang == 1 ? cs : en; }
 };
 
 const Text TEXTS[] = {
@@ -31,7 +34,7 @@ void setLang(const std::string& code) {
 
 const char* T(const char* key) {
     for (const Text& t : TEXTS)
-        if (std::strcmp(t.key, key) == 0) return t.lang[current];
+        if (std::strcmp(t.key, key) == 0) return t.get(current);
     return key;
 }
 
