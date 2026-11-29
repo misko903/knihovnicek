@@ -145,10 +145,6 @@ std::string mediumFont() {
             for (const char* f : {"Roboto-Medium", "Roboto-SemiBold"})
                 if (fileExistsOnDisk(std::string(dir) + "/" + f + ".ttf")) names.push_back(f);
     }
-    std::string all;
-    for (const auto& n : names)
-        if (containsNoCase(n, "medium") || containsNoCase(n, "semibold")) all += n + " ";
-    appLog("fonts: default %s; medium/semibold: %s", regular.c_str(), all.c_str());
     for (const char* weight : {"medium", "semibold"}) {
         for (const auto& n : names)
             if (containsNoCase(n, weight) && !containsNoCase(n, "italic") && toLower(n).find(toLower(family)) == 0)
