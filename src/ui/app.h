@@ -93,6 +93,7 @@ private:
 
     // helpers
     void registerDesktop();
+    void restartApp();
     void saveBooks();
     void saveSettings();
     void error(const std::string& err);

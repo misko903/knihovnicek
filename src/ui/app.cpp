@@ -1012,15 +1012,29 @@ void App::installUpdate(const Release& rel) {
                 return;
             }
             appLog("update: installed %s", rel.version.c_str());
-            dialog(ICON_INFORMATION, Tf("update_done", rel.version.c_str()), T("exit_app"), T("later"), nullptr,
+            dialog(ICON_INFORMATION, Tf("update_done", rel.version.c_str()), T("restart"), T("later"), nullptr,
                    [this](int button) {
-                       if (button == 1) CloseApp();
+                       if (button == 1) restartApp();
                        else draw();
                    });
         });
 }
 
 // --- helpers ------------------------------------------------------------------------------
+
+// Starts the (just replaced) program as a new task and closes this one. NewTask is looked up at
+// run time (a firmware without it only closes the application).
+void App::restartApp() {
+    using NewTaskFn = int (*)(const char*, const char* const[], const char*, const char*, const ibitmap*, unsigned int);
+    auto newTask = reinterpret_cast<NewTaskFn>(dlsym(RTLD_DEFAULT, "NewTask"));
+    int rc = -1;
+    if (newTask) {
+        const char* const args[] = {APP_PATH, nullptr};
+        rc = newTask(APP_PATH, args, "knihovnicek", T("title"), nullptr, TASK_MAKEACTIVE);
+    }
+    appLog("restart: NewTask %s rc=%d", newTask ? "found" : "missing", rc);
+    CloseApp();
+}
 
 // Adds the application with its icon to the desktop's view.json (see desktop.h). Keeps a backup
 // of the original file and writes nothing when the backup fails or the file has an unknown shape.
