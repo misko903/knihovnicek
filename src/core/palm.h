@@ -13,6 +13,11 @@ struct Rent {
     std::string title, authors, endTime;
 };
 
+// Authors for display: each person once, even when Palmknihy lists several spellings of the name
+// ("Arthur Conan Doyle, Sir Arthur Conan Doyle, Sir Doyle"); titles such as "Sir" are kept as
+// written in the first spelling.
+std::string joinAuthors(const std::vector<std::string>& names);
+
 struct FileInfo {
     bool ready = false;
     std::string url, baseName;

@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <memory>
 #include <set>
+#include <vector>
 
 #include "cJSON.h"
 #include "util.h"
@@ -41,22 +42,112 @@ bool num(const cJSON* obj, const char* key, long long& out) {
 }
 
 std::string authorsOf(const cJSON* book) {
-    std::string names;
-    std::set<std::string> seen;
+    std::vector<std::string> names;
     const cJSON* persons = cJSON_GetObjectItemCaseSensitive(book, "persons");
     const cJSON* p = nullptr;
     cJSON_ArrayForEach(p, persons) {
         const cJSON* a = cJSON_GetObjectItemCaseSensitive(p, "author");
         if (str(p, "type") != "author" || !cJSON_IsObject(a)) continue;
-        std::string full = trim(str(a, "firstname") + " " + str(a, "surname"));
-        if (full.empty() || !seen.insert(full).second) continue;
-        if (!names.empty()) names += ", ";
-        names += full;
+        names.push_back(str(a, "firstname") + " " + str(a, "surname"));
     }
-    return names;
+    return joinAuthors(names);
+}
+
+// Words of a name, lower case (ASCII), without titles such as "Sir"; spaces, no-break spaces and
+// invisible characters separate words.
+std::vector<std::string> nameWords(const std::string& name) {
+    std::vector<std::string> words;
+    std::string w;
+    auto flush = [&] {
+        std::string l = toLower(w);
+        if (!l.empty() && l != "sir" && l != "dr." && l != "dr" && l != "prof." && l != "ing." && l != "mgr.")
+            words.push_back(l);
+        w.clear();
+    };
+    for (size_t i = 0; i < name.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(name[i]);
+        if (c == ' ' || c == '\t' || c == ',') {
+            flush();
+        } else if (c == 0xC2 && i + 1 < name.size() && static_cast<unsigned char>(name[i + 1]) == 0xA0) {
+            flush();  // no-break space
+            ++i;
+        } else if (c == 0xE2 && i + 2 < name.size() && static_cast<unsigned char>(name[i + 1]) == 0x80 &&
+                   (static_cast<unsigned char>(name[i + 2]) >= 0x8B && static_cast<unsigned char>(name[i + 2]) <= 0x8F)) {
+            flush();  // zero-width space / joiners / direction marks
+            i += 2;
+        } else if (c == 0xEF && i + 2 < name.size() && static_cast<unsigned char>(name[i + 1]) == 0xBB &&
+                   static_cast<unsigned char>(name[i + 2]) == 0xBF) {
+            i += 2;  // BOM
+        } else {
+            w += name[i];
+        }
+    }
+    flush();
+    return words;
+}
+
+std::string cleanName(const std::string& name) {
+    std::string out;
+    std::vector<std::string> raw;
+    std::string w;
+    // keep the original spelling, only normalise the separators
+    for (size_t i = 0; i <= name.size(); ++i) {
+        unsigned char c = i < name.size() ? static_cast<unsigned char>(name[i]) : ' ';
+        size_t skip = 0;
+        if (c == 0xC2 && i + 1 < name.size() && static_cast<unsigned char>(name[i + 1]) == 0xA0) skip = 1;
+        else if (c == 0xE2 && i + 2 < name.size() && static_cast<unsigned char>(name[i + 1]) == 0x80 &&
+                 static_cast<unsigned char>(name[i + 2]) >= 0x8B && static_cast<unsigned char>(name[i + 2]) <= 0x8F)
+            skip = 2;
+        else if (c == 0xEF && i + 2 < name.size() && static_cast<unsigned char>(name[i + 1]) == 0xBB &&
+                 static_cast<unsigned char>(name[i + 2]) == 0xBF) {
+            i += 2;
+            continue;
+        }
+        if (c == ' ' || c == '\t' || skip) {
+            if (!w.empty()) raw.push_back(w);
+            w.clear();
+            i += skip;
+        } else {
+            w += name[i];
+        }
+    }
+    for (const auto& r : raw) out += (out.empty() ? "" : " ") + r;
+    return out;
+}
+
+// The same person written differently: same last word (surname) somewhere in the other name and
+// first names starting alike ("Arthur" / "Artur"), or no first name at all ("Sir Doyle").
+bool samePerson(const std::vector<std::string>& a, const std::vector<std::string>& b) {
+    if (a.empty() || b.empty()) return false;
+    auto has = [](const std::vector<std::string>& ws, const std::string& w) {
+        for (const auto& x : ws)
+            if (x == w) return true;
+        return false;
+    };
+    if (!has(b, a.back()) && !has(a, b.back())) return false;
+    if (a.size() == 1 || b.size() == 1) return true;
+    return a.front().compare(0, 3, b.front(), 0, 3) == 0;
 }
 
 }  // namespace
+
+std::string joinAuthors(const std::vector<std::string>& names) {
+    std::vector<std::vector<std::string>> kept;
+    std::string out;
+    for (const auto& n : names) {
+        std::string name = cleanName(n);
+        std::vector<std::string> words = nameWords(name);
+        if (words.empty()) continue;
+        bool dup = false;
+        for (const auto& k : kept)
+            if (samePerson(k, words)) dup = true;
+        if (dup) continue;
+        kept.push_back(words);
+        if (!out.empty()) out += ", ";
+        out += name;
+    }
+    return out;
+}
 
 bool parseLogin(const std::string& body, std::string& token, std::string& err) {
     Json j = parse(body);

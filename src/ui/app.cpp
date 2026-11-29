@@ -238,7 +238,7 @@ void App::buildRows() {
             for (Book* b : store_.visible()) {
                 long long id = b->palmId;
                 std::string sub = bookStatus(store_, *b, now());
-                if (!b->authors.empty()) sub = b->authors + " · " + sub;
+                if (!b->authors.empty()) sub += " · " + b->authors;  // the date first: long author lists get cut
                 rows_.push_back({b->title, sub, [this, id] { bookDialog(id); },
                                  store_.fileExists(*b) ? Icon::BookFull : Icon::BookEmpty});
             }

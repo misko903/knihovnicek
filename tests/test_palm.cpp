@@ -114,3 +114,20 @@ TEST(login_body_escaped) {
         cJSON_Delete(j);
     }
 }
+
+TEST(authors_one_person_many_spellings) {
+    CHECK_EQ(kn::joinAuthors({"Arthur Conan Doyle", "Sir Artur Conan Doyle", "Sir Arthur Conan Doyle", "Sir Doyle",
+                              "Artur Conan Doyle"}),
+             std::string("Arthur Conan Doyle"));
+    CHECK_EQ(kn::joinAuthors({"Agatha Christie", "Agatha Christie\xC2\xA0", "Agatha Christie Mallowanov\xC3\xA1"}),
+             std::string("Agatha Christie"));
+    CHECK_EQ(kn::joinAuthors({"Arthur Conan Doyle", "Sir Arthur Conan Doyle", "Gilbert Keith Chesterton",
+                              "Edgar Wallace"}),
+             std::string("Arthur Conan Doyle, Gilbert Keith Chesterton, Edgar Wallace"));
+}
+
+TEST(authors_same_surname_different_people) {
+    CHECK_EQ(kn::joinAuthors({"Karel \xC4\x8C" "apek", "Josef \xC4\x8C" "apek"}),
+             std::string("Karel \xC4\x8C" "apek, Josef \xC4\x8C" "apek"));
+    CHECK_EQ(kn::joinAuthors({" Jana  Nov\xC3\xA1 ", "", "Jana Nov\xC3\xA1"}), std::string("Jana Nov\xC3\xA1"));
+}
