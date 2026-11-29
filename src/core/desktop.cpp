@@ -11,7 +11,12 @@ const char* const VIEW_JSON_PATH = "/mnt/ext1/system/config/desktop/view.json";
 
 namespace {
 
-const char* const ID = "U_knihovnicek";
+// The firmware lists every program in /mnt/ext1/applications as "UR_<name>" among the user
+// applications and starts it itself; an entry with this key only sets its title and icons.
+const char* const ID = "UR_knihovnicek";
+// Written by the first version: an own entry with a relative path (could not be started) that
+// was put among the PocketBook applications.
+const char* const OLD_ID = "U_knihovnicek";
 
 cJSON* item(cJSON* parent, const char* key) { return cJSON_GetObjectItemCaseSensitive(parent, key); }
 
@@ -21,10 +26,22 @@ cJSON* pathObject(const char* path) {
     return o;
 }
 
-bool inArray(cJSON* array, const char* value) {
-    cJSON* a = nullptr;
-    cJSON_ArrayForEach(a, array) if (cJSON_IsString(a) && std::strcmp(a->valuestring, value) == 0) return true;
-    return false;
+// Removes every occurrence of value from the "apps" arrays of the groups; true when found.
+bool removeFromGroups(cJSON* root, const char* value) {
+    bool removed = false;
+    cJSON* g = nullptr;
+    cJSON_ArrayForEach(g, item(item(root, "view"), "groups")) {
+        cJSON* apps = item(g, "apps");
+        if (!cJSON_IsArray(apps)) continue;
+        for (int i = cJSON_GetArraySize(apps) - 1; i >= 0; --i) {
+            cJSON* a = cJSON_GetArrayItem(apps, i);
+            if (cJSON_IsString(a) && std::strcmp(a->valuestring, value) == 0) {
+                cJSON_DeleteItemFromArray(apps, i);
+                removed = true;
+            }
+        }
+    }
+    return removed;
 }
 
 }  // namespace
@@ -33,39 +50,20 @@ bool addDesktopEntry(const std::string& viewJson, std::string& out) {
     std::unique_ptr<cJSON, void (*)(cJSON*)> root(cJSON_Parse(viewJson.c_str()), cJSON_Delete);
     if (!root || !cJSON_IsObject(root.get())) return false;
     cJSON* apps = item(root.get(), "applications");
-    cJSON* groups = item(item(root.get(), "view"), "groups");
-    if (!cJSON_IsObject(apps) || !cJSON_IsArray(groups) || cJSON_GetArraySize(groups) == 0) return false;
+    if (!cJSON_IsObject(apps)) return false;
 
     bool changed = false;
+    if (item(apps, OLD_ID)) {
+        cJSON_DeleteItemFromObjectCaseSensitive(apps, OLD_ID);
+        changed = true;
+    }
+    if (removeFromGroups(root.get(), OLD_ID)) changed = true;
     if (!item(apps, ID)) {
         cJSON* e = cJSON_CreateObject();
-        cJSON_AddStringToObject(e, "path", "applications/knihovnicek.app");
         cJSON_AddStringToObject(e, "title", "Knihovníček");
         cJSON_AddItemToObject(e, "icon", pathObject("applications/knihovnicek/icon.bmp"));
         cJSON_AddItemToObject(e, "focused_icon", pathObject("applications/knihovnicek/icon_f.bmp"));
         cJSON_AddItemToObject(apps, ID, e);
-        changed = true;
-    }
-
-    bool listed = false;
-    cJSON* target = nullptr;
-    cJSON* g = nullptr;
-    cJSON_ArrayForEach(g, groups) {
-        if (!cJSON_IsObject(g)) continue;
-        if (inArray(item(g, "apps"), ID)) listed = true;
-        cJSON* title = item(g, "title");
-        if (!target && cJSON_IsString(title) && std::strcmp(title->valuestring, "@General") == 0) target = g;
-    }
-    if (!listed) {
-        if (!target) target = cJSON_GetArrayItem(groups, 0);
-        if (!cJSON_IsObject(target)) return false;
-        cJSON* list = item(target, "apps");
-        if (!list) {
-            list = cJSON_CreateArray();
-            cJSON_AddItemToObject(target, "apps", list);
-        }
-        if (!cJSON_IsArray(list)) return false;
-        cJSON_AddItemToArray(list, cJSON_CreateString(ID));
         changed = true;
     }
     if (!changed) return false;
