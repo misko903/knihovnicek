@@ -1,0 +1,6 @@
+file(GLOB KCORE_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
+add_library(kcore STATIC ${KCORE_SOURCES} ${CMAKE_SOURCE_DIR}/third_party/cjson/cJSON.c)
+target_include_directories(kcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/third_party/cjson)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(kcore PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra>)
+endif()
