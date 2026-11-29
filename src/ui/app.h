@@ -82,7 +82,7 @@ private:
     void openFolderBrowser();
     void newFolder();
     void about();
-    void maybeCheckUpdate();
+    void maybeCheckUpdate(bool connect);
     void checkUpdateNow();
     void offerUpdate(const Release& rel);
     void installUpdate(const Release& rel);

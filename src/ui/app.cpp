@@ -457,7 +457,7 @@ int App::onEvent(int type, int par1, int par2) {
                 started_ = true;
                 registerDesktop();
                 if (!settings_.hasLogin()) later([this] { askLogin(nullptr); });
-                else later([this] { maybeCheckUpdate(); });
+                else later([this] { maybeCheckUpdate(true); });
             }
             break;
         case EVT_POINTERUP:
@@ -612,7 +612,7 @@ void App::fetchLoans(std::function<void()> then) {
             store_.merge(*rents);
             saveBooks();
             then();
-            later([this] { maybeCheckUpdate(); });  // the network is up now anyway
+            later([this] { maybeCheckUpdate(false); });  // the network is up now anyway
         });
 }
 
@@ -811,12 +811,22 @@ void App::about() {
 
 // --- updates ------------------------------------------------------------------------------
 
-// Automatic check: at most once a day, only when enabled, for release builds, and only when the
-// e-reader is online already (it never switches Wi-Fi on just for this). Runs silently.
-void App::maybeCheckUpdate() {
+// Automatic check: at most once a day, only when enabled and for release builds. At start
+// (connect == true) it switches Wi-Fi on quietly when needed; otherwise only when already online.
+void App::maybeCheckUpdate(bool connect) {
     if (!settings_.autoUpdate || updateThread_.joinable() || !isReleaseVersion(KN_VERSION) ||
-        !updateDue(settings_.updateChecked, now()) || (QueryNetwork() & NET_CONNECTED) == 0)
+        !updateDue(settings_.updateChecked, now()))
         return;
+    if ((QueryNetwork() & NET_CONNECTED) == 0) {
+        if (!connect) return;
+        // NetConnectSilent is looked up at run time: a firmware without it must not stop the start
+        using ConnectFn = int (*)(const char*);
+        auto silent = reinterpret_cast<ConnectFn>(dlsym(RTLD_DEFAULT, "NetConnectSilent"));
+        int rc = silent ? silent(nullptr) : NetConnect(nullptr);
+        appLog("update: %s rc=%d", silent ? "NetConnectSilent" : "NetConnect", rc);
+        draw();
+        if (rc != NET_OK) return;
+    }
     appLog("update: automatic check");
     updateDone_ = false;
     updateThread_ = std::thread([this] {
