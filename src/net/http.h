@@ -43,7 +43,13 @@ public:
     bool download(const std::string& url, const std::string& finalPathNoExt, long timeoutSec, std::string& ext,
                   std::string& err);
 
+    // Downloads url into path (via path + ".part", removed on failure).
+    bool fetchFile(const std::string& url, const std::string& path, long timeoutSec, std::string& err);
+
 private:
+    bool fetchPart(const std::string& url, const std::string& part, long timeoutSec, HttpResponse& r,
+                   std::string& err);
+    bool finishPart(const std::string& part, const std::string& final, std::string& err);
     // Runs the prepared handle; retries with a bundled CA file when the system one fails.
     int perform(void* curl, std::string& err);
     std::string caFile_;  // empty: system default

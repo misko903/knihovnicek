@@ -161,6 +161,29 @@ bool Http::request(const std::string& method, const std::string& url, const std:
 bool Http::download(const std::string& url, const std::string& finalPathNoExt, long timeoutSec, std::string& ext,
                     std::string& err) {
     std::string part = finalPathNoExt + ".part";
+    HttpResponse r;
+    if (!fetchPart(url, part, timeoutSec, r, err)) return false;
+    ext = extensionFor(r.contentType, r.contentDisposition);
+    return finishPart(part, finalPathNoExt + ext, err);
+}
+
+bool Http::fetchFile(const std::string& url, const std::string& path, long timeoutSec, std::string& err) {
+    HttpResponse r;
+    return fetchPart(url, path + ".part", timeoutSec, r, err) && finishPart(path + ".part", path, err);
+}
+
+bool Http::finishPart(const std::string& part, const std::string& final, std::string& err) {
+    std::remove(final.c_str());
+    if (std::rename(part.c_str(), final.c_str()) != 0) {
+        err = "rename failed: " + std::string(std::strerror(errno));
+        std::remove(part.c_str());
+        return false;
+    }
+    return true;
+}
+
+bool Http::fetchPart(const std::string& url, const std::string& part, long timeoutSec, HttpResponse& r,
+                     std::string& err) {
     FILE* f = std::fopen(part.c_str(), "wb");
     if (!f) {
         err = "cannot write " + part + ": " + std::strerror(errno);
@@ -173,7 +196,7 @@ bool Http::download(const std::string& url, const std::string& finalPathNoExt, l
         err = "curl_easy_init failed";
         return false;
     }
-    HttpResponse r;
+    r = HttpResponse();
     common(c, timeoutSec);
     curl_easy_setopt(c, CURLOPT_URL, url.c_str());
     curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, writeFile);
@@ -187,14 +210,6 @@ bool Http::download(const std::string& url, const std::string& finalPathNoExt, l
     if (rc != CURLE_OK || r.code >= 300 || !closed) {
         std::remove(part.c_str());
         if (rc == CURLE_OK) err = r.code >= 300 ? "HTTP " + std::to_string(r.code) : "write failed";
-        return false;
-    }
-    ext = extensionFor(r.contentType, r.contentDisposition);
-    std::string final = finalPathNoExt + ext;
-    std::remove(final.c_str());
-    if (std::rename(part.c_str(), final.c_str()) != 0) {
-        err = "rename failed: " + std::string(std::strerror(errno));
-        std::remove(part.c_str());
         return false;
     }
     return true;

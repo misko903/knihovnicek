@@ -4,6 +4,7 @@
 #include <inkview.h>
 #include <sys/stat.h>
 
+#include <cerrno>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -15,6 +16,7 @@
 #include "i18n.h"
 #include "palm_client.h"
 #include "paths.h"
+#include "update.h"
 #include "util.h"
 
 namespace kn {
@@ -43,6 +45,23 @@ void laterTrampoline() {
 
 void taskTimer() {
     if (theApp) theApp->pollTask();
+}
+
+void updateTimer() {
+    if (theApp) theApp->pollUpdateCheck();
+}
+
+const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
+
+// GitHub's answer about the latest release (runs in a thread).
+bool fetchRelease(Http& http, Release& out, std::string& err) {
+    HttpResponse r;
+    if (!http.request("GET", UPDATE_API, {"Accept: application/vnd.github+json"}, "", 30, r, err)) return false;
+    if (r.code >= 300) {
+        err = "GitHub: HTTP " + std::to_string(r.code);
+        return false;
+    }
+    return parseRelease(r.body, out, err);
 }
 
 void keyboardTrampoline(char* text) {
@@ -228,6 +247,14 @@ void App::buildRows() {
             rows_.push_back({T("password"), settings_.password.empty() ? T("unset") : "••••••",
                              [this] { editText(T("password"), &settings_.password, true); }, Icon::Key});
             rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }, Icon::Folder});
+            rows_.push_back({T("auto_updates"), settings_.autoUpdate ? T("on") : T("off"),
+                             [this] {
+                                 settings_.autoUpdate = !settings_.autoUpdate;
+                                 saveSettings();
+                                 appLog("auto update: %s", settings_.autoUpdate ? "on" : "off");
+                                 draw();
+                             },
+                             Icon::Update});
             if (settings_.hasLogin())
                 rows_.push_back({T("logout"), "", [this] {
                                      settings_.email.clear();
@@ -430,6 +457,7 @@ int App::onEvent(int type, int par1, int par2) {
                 started_ = true;
                 registerDesktop();
                 if (!settings_.hasLogin()) later([this] { askLogin(nullptr); });
+                else later([this] { maybeCheckUpdate(); });
             }
             break;
         case EVT_POINTERUP:
@@ -452,6 +480,7 @@ int App::onEvent(int type, int par1, int par2) {
             break;
         case EVT_EXIT:
             appLog("exit");
+            if (updateThread_.joinable()) updateThread_.detach();  // never wait for GitHub here
             if (task_) {
                 task_->cancel = true;
                 if (thread_.joinable()) thread_.join();
@@ -583,6 +612,7 @@ void App::fetchLoans(std::function<void()> then) {
             store_.merge(*rents);
             saveBooks();
             then();
+            later([this] { maybeCheckUpdate(); });  // the network is up now anyway
         });
 }
 
@@ -772,7 +802,143 @@ void App::newFolder() {
     });
 }
 
-void App::about() { info(ICON_INFORMATION, Tf("about_text", KN_VERSION)); }
+void App::about() {
+    dialog(ICON_INFORMATION, Tf("about_text", KN_VERSION), T("check_updates"), T("close"), nullptr, [this](int button) {
+        draw();
+        if (button == 1) checkUpdateNow();
+    });
+}
+
+// --- updates ------------------------------------------------------------------------------
+
+// Automatic check: at most once a day, only when enabled, for release builds, and only when the
+// e-reader is online already (it never switches Wi-Fi on just for this). Runs silently.
+void App::maybeCheckUpdate() {
+    if (!settings_.autoUpdate || updateThread_.joinable() || !isReleaseVersion(KN_VERSION) ||
+        !updateDue(settings_.updateChecked, now()) || (QueryNetwork() & NET_CONNECTED) == 0)
+        return;
+    appLog("update: automatic check");
+    updateDone_ = false;
+    updateThread_ = std::thread([this] {
+        Http http;
+        Release rel;
+        std::string err;
+        bool ok = fetchRelease(http, rel, err);
+        {
+            std::lock_guard<std::mutex> lock(updateMutex_);
+            updateOk_ = ok;
+            updateRelease_ = rel;
+            updateErr_ = err;
+        }
+        updateDone_ = true;
+    });
+    SetHardTimer("kn_update", updateTimer, 1000);
+}
+
+void App::pollUpdateCheck() {
+    // wait for the thread, and for the user to finish any running task
+    if (!updateDone_.load() || task_) {
+        SetHardTimer("kn_update", updateTimer, 1000);
+        return;
+    }
+    updateThread_.join();
+    Release rel;
+    bool ok;
+    {
+        std::lock_guard<std::mutex> lock(updateMutex_);
+        ok = updateOk_;
+        rel = updateRelease_;
+        if (!ok) appLog("update: check failed: %s", updateErr_.c_str());
+    }
+    if (!ok) return;  // try again next time
+    settings_.updateChecked = now();
+    saveSettings();
+    appLog("update: latest %s, installed %s", rel.version.c_str(), KN_VERSION);
+    if (isNewer(rel.version, KN_VERSION) && !rel.url.empty()) offerUpdate(rel);
+}
+
+void App::checkUpdateNow() {
+    if (!online()) return;
+    auto rel = std::make_shared<Release>();
+    run(T("update_checking"),
+        [rel](Task& t, std::string& err) {
+            Http http;
+            http.setCancel(&t.cancel);
+            return fetchRelease(http, *rel, err);
+        },
+        [this, rel](bool ok, const std::string& err) {
+            draw();
+            if (!ok) {
+                if (err != "cancelled") error(err);
+                return;
+            }
+            settings_.updateChecked = now();
+            saveSettings();
+            appLog("update: latest %s, installed %s", rel->version.c_str(), KN_VERSION);
+            if (!isNewer(rel->version, KN_VERSION)) info(ICON_INFORMATION, Tf("up_to_date", KN_VERSION));
+            else if (rel->url.empty()) info(ICON_INFORMATION, Tf("update_no_file", rel->version.c_str()));
+            else offerUpdate(*rel);
+        });
+}
+
+void App::offerUpdate(const Release& rel) {
+    dialog(ICON_QUESTION, Tf("update_available", rel.version.c_str(), KN_VERSION), T("update_install"), T("later"),
+           nullptr, [this, rel](int button) {
+               draw();
+               if (button == 1) installUpdate(rel);
+           });
+}
+
+// Downloads the new program next to the running one, checks it is an ARM program, and replaces
+// the running file (Linux keeps the old one open until the application exits).
+void App::installUpdate(const Release& rel) {
+    if (!online()) return;
+    std::string url = rel.url;
+    run(T("update_installing"),
+        [url](Task& t, std::string& err) {
+            Http http;
+            http.setCancel(&t.cancel);
+            http.setProgress(&t.now, &t.total);
+            std::string tmp = std::string(APP_PATH) + ".new";
+            if (!http.fetchFile(url, tmp, 300, err)) return false;
+            std::string head;
+            FILE* f = std::fopen(tmp.c_str(), "rb");
+            long long size = 0;
+            if (f) {
+                char buf[16];
+                size_t n = std::fread(buf, 1, sizeof buf, f);
+                head.assign(buf, n);
+                std::fseek(f, 0, SEEK_END);
+                size = std::ftell(f);
+                std::fclose(f);
+            }
+            if (!looksLikeApp(head, size)) {
+                std::remove(tmp.c_str());
+                err = "invalid download";
+                return false;
+            }
+            chmod(tmp.c_str(), 0755);
+            if (std::rename(tmp.c_str(), APP_PATH) != 0) {
+                err = std::string("rename failed: ") + std::strerror(errno);
+                std::remove(tmp.c_str());
+                return false;
+            }
+            return true;
+        },
+        [this, rel](bool ok, const std::string& err) {
+            draw();
+            if (!ok) {
+                if (err != "cancelled") error(err);
+                return;
+            }
+            appLog("update: installed %s", rel.version.c_str());
+            dialog(ICON_INFORMATION, Tf("update_done", rel.version.c_str()), T("exit_app"), T("later"), nullptr,
+                   [this](int button) {
+                       if (button == 1) CloseApp();
+                       else draw();
+                   });
+        });
+}
 
 // --- helpers ------------------------------------------------------------------------------
 

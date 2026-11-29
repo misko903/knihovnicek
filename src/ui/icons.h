@@ -24,6 +24,7 @@ enum class Icon {
     Back,       // header "‹"
     Next,       // pager "›"
     Exit,       // leave the application
+    Update,     // automatic updates
 };
 
 // Draws the icon into the square (x, y, size, size).

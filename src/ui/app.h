@@ -12,6 +12,7 @@
 #include "books.h"
 #include "icons.h"
 #include "settings.h"
+#include "update.h"
 #include "view.h"
 
 namespace kn {
@@ -22,6 +23,7 @@ public:
     int onEvent(int type, int par1, int par2);
     void pollTask();    // timer: updates the progress window, finishes the background task
     void cancelTask();  // the Cancel button of the progress window
+    void pollUpdateCheck();  // timer: result of the automatic update check
 
     // State shared with the background task.
     struct Task {
@@ -80,6 +82,10 @@ private:
     void openFolderBrowser();
     void newFolder();
     void about();
+    void maybeCheckUpdate();
+    void checkUpdateNow();
+    void offerUpdate(const Release& rel);
+    void installUpdate(const Release& rel);
 
     // helpers
     void registerDesktop();
@@ -101,6 +107,12 @@ private:
     std::string progressShown_;
     int progressPercent_ = -1;
     int lastTapX_ = 0, lastTapY_ = 0;
+    std::thread updateThread_;
+    std::atomic<bool> updateDone_{false};
+    std::mutex updateMutex_;
+    bool updateOk_ = false;
+    Release updateRelease_;
+    std::string updateErr_;
     int width_ = 0, height_ = 0, headerH_ = 0, footerH_ = 0, rowH_ = 0, margin_ = 0;
 };
 

@@ -28,8 +28,13 @@ jobs:
           name: knihovnicek-pocketbook
           path: dist
       - name: Zip
-        run: (cd dist && zip -r ../knihovnicek-pocketbook.zip applications)
+        run: |
+          (cd dist && zip -r ../knihovnicek-pocketbook.zip applications)
+          # the application alone, for the self-update
+          cp dist/applications/knihovnicek.app knihovnicek.app
       - uses: softprops/action-gh-release@v2
         with:
-          files: knihovnicek-pocketbook.zip
+          files: |
+            knihovnicek-pocketbook.zip
+            knihovnicek.app
           generate_release_notes: true

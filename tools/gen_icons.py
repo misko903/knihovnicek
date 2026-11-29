@@ -31,6 +31,7 @@ ICONS = [
     ("Back", "chevron-left"),
     ("Next", "chevron-right"),
     ("Exit", "power"),
+    ("Update", "update"),
 ]
 
 

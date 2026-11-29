@@ -10,6 +10,8 @@ extern const char* const BOOKS_PATH;      // "/mnt/ext1/system/config/knihovnice
 
 struct Settings {
     std::string email, password, dir = DEFAULT_DIR;
+    bool autoUpdate = true;         // check for a new version once a day
+    long long updateChecked = 0;    // time of the last automatic check
     bool hasLogin() const { return !email.empty() && !password.empty(); }
     bool parse(const std::string& text);
     std::string serialize() const;

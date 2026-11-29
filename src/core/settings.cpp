@@ -1,5 +1,6 @@
 #include "settings.h"
 
+#include <cstdlib>
 #include <sstream>
 
 namespace kn {
@@ -49,12 +50,15 @@ bool Settings::parse(const std::string& text) {
         if (key == "email") email = value;
         else if (key == "password") password = value;
         else if (key == "dir" && !value.empty()) dir = value;
+        else if (key == "auto_update") autoUpdate = value != "0";
+        else if (key == "update_checked") updateChecked = std::strtoll(value.c_str(), nullptr, 10);
     }
     return true;
 }
 
 std::string Settings::serialize() const {
-    return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) + "\n";
+    return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
+           "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) + "\n";
 }
 
 }  // namespace kn
