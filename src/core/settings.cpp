@@ -1,0 +1,60 @@
+#include "settings.h"
+
+#include <sstream>
+
+namespace kn {
+
+const char* const DEFAULT_DIR = "/mnt/ext1/Knihovnicek";
+const char* const SETTINGS_PATH = "/mnt/ext1/system/config/knihovnicek.cfg";
+const char* const BOOKS_PATH = "/mnt/ext1/system/config/knihovnicek-books.json";
+
+namespace {
+
+std::string escape(const std::string& s) {
+    std::string out;
+    for (char c : s) {
+        if (c == '\\') out += "\\\\";
+        else if (c == '\n') out += "\\n";
+        else if (c == '\r') out += "\\r";
+        else out += c;
+    }
+    return out;
+}
+
+std::string unescape(const std::string& s) {
+    std::string out;
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '\\' && i + 1 < s.size()) {
+            char n = s[++i];
+            out += n == 'n' ? '\n' : n == 'r' ? '\r' : n;
+        } else {
+            out += s[i];
+        }
+    }
+    return out;
+}
+
+}  // namespace
+
+bool Settings::parse(const std::string& text) {
+    *this = Settings();
+    std::istringstream in(text);
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (line.empty() || line[0] == '#') continue;
+        size_t eq = line.find('=');
+        if (eq == std::string::npos) continue;
+        std::string key = line.substr(0, eq), value = unescape(line.substr(eq + 1));
+        if (key == "email") email = value;
+        else if (key == "password") password = value;
+        else if (key == "dir" && !value.empty()) dir = value;
+    }
+    return true;
+}
+
+std::string Settings::serialize() const {
+    return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) + "\n";
+}
+
+}  // namespace kn
