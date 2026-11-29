@@ -19,10 +19,13 @@ const char* VIEW = R"({
     }
 })";
 
-// What version 1 wrote: a U_ entry with a relative path (not startable) in @General.
+// What earlier versions wrote: U_knihovnicek with a relative path (could not be started) in
+// @General, and UR_knihovnicek (the firmware does not accept icons for user apps).
 const char* OLD = R"({
     "applications": {
-        "U_knihovnicek": { "path": "applications/knihovnicek.app", "title": "Knihovníček" }
+        "_comment": [ "x" ],
+        "U_knihovnicek": { "path": "applications/knihovnicek.app", "title": "Knihovníček" },
+        "UR_knihovnicek": { "title": "Knihovníček", "icon": { "path": "applications/knihovnicek/icon.bmp" } }
     },
     "view": { "groups": [ { "title": "@General", "apps": [ "PB_Settings", "U_knihovnicek" ] } ] }
 })";
@@ -41,47 +44,33 @@ int countInGroups(cJSON* root, const char* id) {
 
 }  // namespace
 
-TEST(desktop_sets_icon_of_user_app) {
+TEST(desktop_clean_file_untouched) {
     std::string out;
-    CHECK(kn::addDesktopEntry(VIEW, out));
+    CHECK(!kn::removeDesktopEntries(VIEW, out));
+}
+
+TEST(desktop_removes_old_entries) {
+    std::string out;
+    CHECK(kn::removeDesktopEntries(OLD, out));
     cJSON* root = cJSON_Parse(out.c_str());
     CHECK(root != nullptr);
     if (!root) return;
-    cJSON* e = obj(obj(root, "applications"), "UR_knihovnicek");
-    CHECK(cJSON_IsObject(e));
-    CHECK(obj(e, "path") == nullptr);  // the firmware starts its own user apps
-    CHECK_EQ(std::string(obj(e, "title")->valuestring), std::string("Knihovníček"));
-    CHECK_EQ(std::string(obj(obj(e, "icon"), "path")->valuestring), std::string("applications/knihovnicek/icon.bmp"));
-    CHECK_EQ(std::string(obj(obj(e, "focused_icon"), "path")->valuestring),
-             std::string("applications/knihovnicek/icon_f.bmp"));
-    // not put among the PocketBook applications; the rest is kept
-    CHECK_EQ(countInGroups(root, "UR_knihovnicek"), 0);
-    CHECK_EQ(cJSON_GetArraySize(obj(cJSON_GetArrayItem(obj(obj(root, "view"), "groups"), 0), "apps")), 2);
-    CHECK_EQ(std::string(obj(root, "version")->valuestring), std::string("7"));
-    CHECK(cJSON_IsArray(obj(obj(root, "applications"), "_comment")));
-    cJSON_Delete(root);
-}
-
-TEST(desktop_removes_old_entry) {
-    std::string out;
-    CHECK(kn::addDesktopEntry(OLD, out));
-    cJSON* root = cJSON_Parse(out.c_str());
     CHECK(obj(obj(root, "applications"), "U_knihovnicek") == nullptr);
-    CHECK(cJSON_IsObject(obj(obj(root, "applications"), "UR_knihovnicek")));
+    CHECK(obj(obj(root, "applications"), "UR_knihovnicek") == nullptr);
+    CHECK(cJSON_IsArray(obj(obj(root, "applications"), "_comment")));
     CHECK_EQ(countInGroups(root, "U_knihovnicek"), 0);
     CHECK_EQ(countInGroups(root, "PB_Settings"), 1);
     cJSON_Delete(root);
 }
 
-TEST(desktop_second_run_changes_nothing) {
+TEST(desktop_second_cleanup_changes_nothing) {
     std::string once, twice;
-    CHECK(kn::addDesktopEntry(VIEW, once));
-    CHECK(!kn::addDesktopEntry(once, twice));
+    CHECK(kn::removeDesktopEntries(OLD, once));
+    CHECK(!kn::removeDesktopEntries(once, twice));
 }
 
 TEST(desktop_refuses_unknown_shapes) {
     std::string out;
-    CHECK(!kn::addDesktopEntry("{broken", out));
-    CHECK(!kn::addDesktopEntry("[]", out));
-    CHECK(!kn::addDesktopEntry(R"({"view":{"groups":[]}})", out));  // no applications
+    CHECK(!kn::removeDesktopEntries("{broken", out));
+    CHECK(!kn::removeDesktopEntries("[]", out));
 }

@@ -30,6 +30,7 @@ ICONS = [
     ("Logout", "logout"),
     ("Back", "chevron-left"),
     ("Next", "chevron-right"),
+    ("Exit", "power"),
 ]
 
 

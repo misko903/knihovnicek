@@ -30,13 +30,9 @@ Načítání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
 2. Připojte čtečku k počítači přes USB a obsah zipu rozbalte do **kořene**
    čtečky (složka `applications` se sloučí s existující). Přibude
    `applications/knihovnicek.app` a složka `applications/knihovnicek/`.
-3. Odpojte čtečku a v nabídce **Aplikace** spusťte **knihovnicek** (po prvním
-   spuštění a restartu se zobrazuje jako **Knihovníček** s ikonou).
+3. Odpojte čtečku a mezi vlastními aplikacemi v nabídce **Aplikace** spusťte
+   **knihovnicek**.
 4. Při prvním spuštění se aplikace zeptá na e-mail a heslo do Palmknihy.
-
-Při prvním spuštění se Knihovníček zapíše i do nabídky aplikací s vlastní ikonou
-(do souboru `system/config/desktop/view.json`; původní soubor si uloží jako
-`view.json.knihovnicek.bak`). Ikona se ukáže po restartu čtečky.
 
 ## Nastavení
 

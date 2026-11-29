@@ -54,3 +54,4 @@
 {"folder_name", "Folder name", "Název složky", "Názov priečinka"},
 {"bad_folder_name", "This folder name cannot be used.", "Tento název složky nelze použít.", "Tento názov priečinka sa nedá použiť."},
 {"cannot_open", "The book could not be opened (%d).", "Knihu nelze otevřít (%d).", "Knihu sa nepodarilo otvoriť (%d)."},
+{"exit_app", "Exit", "Ukončit", "Ukončiť"},

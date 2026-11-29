@@ -30,13 +30,9 @@ Slovak, Czech and English, following the language of the e-reader.
 2. Connect the e-reader over USB and unzip the archive into the **root** of
    the e-reader (the `applications` folder merges with the existing one). This
    adds `applications/knihovnicek.app` and the folder `applications/knihovnicek/`.
-3. Disconnect the e-reader and start **knihovnicek** from **Applications** (after
-   the first start and a restart it shows as **Knihovníček** with its icon).
+3. Disconnect the e-reader and start **knihovnicek** among your own applications
+   in **Applications**.
 4. On the first start it asks for your Palmknihy e-mail and password.
-
-On the first start Knihovníček also adds itself to the applications menu with its
-own icon (in `system/config/desktop/view.json`; the original file is kept as
-`view.json.knihovnicek.bak`). The icon appears after restarting the e-reader.
 
 ## Settings
 

@@ -168,6 +168,7 @@ void App::buildRows() {
             rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
             rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }, Icon::Gear});
             rows_.push_back({T("about"), "", [this] { about(); }, Icon::Info});
+            rows_.push_back({T("exit_app"), "", [] { CloseApp(); }, Icon::Exit});
             break;
         case Screen::Loans: {
             auto todo = store_.toDownload(now());
@@ -407,7 +408,7 @@ int App::onEvent(int type, int par1, int par2) {
             draw();
             if (!started_) {
                 started_ = true;
-                registerDesktop();
+                cleanDesktop();
                 if (!settings_.hasLogin()) later([this] { askLogin(nullptr); });
             }
             break;
@@ -756,23 +757,13 @@ void App::about() { info(ICON_INFORMATION, Tf("about_text", KN_VERSION)); }
 
 // --- helpers ------------------------------------------------------------------------------
 
-// Adds the application with its icon to the desktop's view.json (once; keeps a backup of the
-// original file and writes nothing when the backup fails or the file has an unknown shape).
-void App::registerDesktop() {
-    if (!fileExistsOnDisk("/mnt/ext1/applications/knihovnicek/icon.bmp")) return;
+// Removes the icon entries earlier versions wrote into the desktop's view.json (see desktop.h).
+// Writes nothing when the file cannot be parsed.
+void App::cleanDesktop() {
     std::string text, out;
-    if (!readFile(VIEW_JSON_PATH, text)) {
-        appLog("desktop: cannot read %s", VIEW_JSON_PATH);
-        return;
-    }
-    if (!addDesktopEntry(text, out)) return;
-    std::string backup = std::string(VIEW_JSON_PATH) + ".knihovnicek.bak";
-    if (!fileExistsOnDisk(backup) && !writeFileAtomic(backup, text)) {
-        appLog("desktop: cannot write backup %s", backup.c_str());
-        return;
-    }
+    if (!readFile(VIEW_JSON_PATH, text) || !removeDesktopEntries(text, out)) return;
     bool ok = writeFileAtomic(VIEW_JSON_PATH, out);
-    appLog("desktop: icon %s", ok ? "registered" : "NOT registered (write failed)");
+    appLog("desktop: old icon entries %s", ok ? "removed" : "NOT removed (write failed)");
 }
 
 void App::saveBooks() {

@@ -23,6 +23,7 @@ enum class Icon {
     Logout,
     Back,       // header "‹"
     Next,       // pager "›"
+    Exit,       // leave the application
 };
 
 // Draws the icon into the square (x, y, size, size).
