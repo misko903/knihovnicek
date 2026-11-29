@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "books.h"
+#include "icons.h"
 #include "settings.h"
 #include "view.h"
 
@@ -39,6 +40,7 @@ private:
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
+        Icon icon = Icon::None;
     };
     struct Result {
         long long palmId;

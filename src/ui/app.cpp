@@ -9,6 +9,7 @@
 #include <ctime>
 
 #include "fsutil.h"
+#include "icons.h"
 #include "i18n.h"
 #include "palm_client.h"
 #include "paths.h"
@@ -71,9 +72,9 @@ void info(int icon, const std::string& text) { dialog(icon, text, T("close"), nu
 long long now() { return static_cast<long long>(std::time(nullptr)); }
 
 void fonts(int h) {
-    if (!titleFont) titleFont = OpenFont(DEFAULTFONTB, h / 34, 1);
-    if (!rowFont) rowFont = OpenFont(DEFAULTFONTB, h / 44, 1);
-    if (!subFont) subFont = OpenFont(DEFAULTFONT, h / 54, 1);
+    if (!titleFont) titleFont = OpenFont(DEFAULTFONTB, h / 25, 1);
+    if (!rowFont) rowFont = OpenFont(DEFAULTFONTB, h / 32, 1);
+    if (!subFont) subFont = OpenFont(DEFAULTFONT, h / 40, 1);
 }
 
 }  // namespace
@@ -122,11 +123,11 @@ void App::buildRows() {
     rows_.clear();
     switch (screen_) {
         case Screen::Main:
-            rows_.push_back({T("my_loans"), "", [this] { openLoans(); }});
-            rows_.push_back({T("download_new"), "", [this] { downloadNew(); }});
-            rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }});
-            rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }});
-            rows_.push_back({T("about"), "", [this] { about(); }});
+            rows_.push_back({T("my_loans"), "", [this] { openLoans(); }, Icon::Books});
+            rows_.push_back({T("download_new"), "", [this] { downloadNew(); }, Icon::Download});
+            rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
+            rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }, Icon::Gear});
+            rows_.push_back({T("about"), "", [this] { about(); }, Icon::Info});
             break;
         case Screen::Loans: {
             auto todo = store_.toDownload(now());
@@ -134,30 +135,31 @@ void App::buildRows() {
                 std::vector<long long> ids;
                 for (Book* b : todo) ids.push_back(b->palmId);
                 rows_.push_back({std::string(T("download_all")) + " (" + std::to_string(ids.size()) + ")", "",
-                                 [this, ids] { download(ids); }});
+                                 [this, ids] { download(ids); }, Icon::Download});
             }
             for (Book* b : store_.visible()) {
                 long long id = b->palmId;
                 std::string sub = bookStatus(store_, *b, now());
                 if (!b->authors.empty()) sub = b->authors + " · " + sub;
-                rows_.push_back({b->title, sub, [this, id] { bookDialog(id); }});
+                rows_.push_back({b->title, sub, [this, id] { bookDialog(id); },
+                                 store_.fileExists(*b) ? Icon::BookFull : Icon::BookEmpty});
             }
             if (rows_.empty()) rows_.push_back({T("no_loans"), "", nullptr});
             break;
         }
         case Screen::Settings:
             rows_.push_back({T("email"), settings_.email.empty() ? T("unset") : settings_.email,
-                             [this] { editText(T("email"), &settings_.email, false); }});
+                             [this] { editText(T("email"), &settings_.email, false); }, Icon::Mail});
             rows_.push_back({T("password"), settings_.password.empty() ? T("unset") : "••••••",
-                             [this] { editText(T("password"), &settings_.password, true); }});
-            rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }});
+                             [this] { editText(T("password"), &settings_.password, true); }, Icon::Key});
+            rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }, Icon::Folder});
             if (settings_.hasLogin())
                 rows_.push_back({T("logout"), "", [this] {
                                      settings_.email.clear();
                                      settings_.password.clear();
                                      saveSettings();
                                      draw();
-                                 }});
+                                 }, Icon::Logout});
             break;
         case Screen::Folder:
             buildFolderRows();
@@ -170,15 +172,15 @@ void App::buildFolderRows() {
         rows_.push_back({T("storage_internal"), "/mnt/ext1", [this] {
                              folderDir_ = "/mnt/ext1";
                              show(Screen::Folder);
-                         }});
+                         }, Icon::Memory});
         if (isDir("/mnt/ext2"))
             rows_.push_back({T("storage_sd"), "/mnt/ext2", [this] {
                                  folderDir_ = "/mnt/ext2";
                                  show(Screen::Folder);
-                             }});
+                             }, Icon::SdCard});
         return;
     }
-    rows_.push_back({std::string("✓ ") + T("folder_choose"), folderDir_, [this] {
+    rows_.push_back({T("folder_choose"), folderDir_, [this] {
                          if (!dirWritable(folderDir_)) {
                              appLog("folder not writable: %s", folderDir_.c_str());
                              info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
@@ -188,13 +190,13 @@ void App::buildFolderRows() {
                          saveSettings();
                          appLog("folder: %s", folderDir_.c_str());
                          show(Screen::Settings);
-                     }});
-    rows_.push_back({std::string("+ ") + T("folder_new"), "", [this] { newFolder(); }});
-    rows_.push_back({std::string("‹ ") + T("folder_up"), "", [this] {
+                     }, Icon::Check});
+    rows_.push_back({T("folder_new"), "", [this] { newFolder(); }, Icon::Plus});
+    rows_.push_back({T("folder_up"), "", [this] {
                          std::string up = parentDir(folderDir_);
                          folderDir_ = storageRoot(up).empty() ? "" : up;
                          show(Screen::Folder);
-                     }});
+                     }, Icon::Up});
     auto dirs = listSubdirs(folderDir_);
     sortVisibleDirs(dirs);
     for (const auto& name : dirs) {
@@ -202,7 +204,7 @@ void App::buildFolderRows() {
         rows_.push_back({name, "", [this, path] {
                              folderDir_ = path;
                              show(Screen::Folder);
-                         }});
+                         }, Icon::Folder});
     }
 }
 
@@ -214,9 +216,9 @@ void App::draw() {
     width_ = ScreenWidth();
     height_ = ScreenHeight();
     margin_ = width_ / 25;
-    headerH_ = height_ / 10;
-    footerH_ = height_ / 13;
-    rowH_ = height_ / 11;
+    headerH_ = height_ / 9;
+    footerH_ = height_ / 11;
+    rowH_ = height_ / 8;
     fonts(height_);
 
     buildRows();
@@ -232,8 +234,9 @@ void App::draw() {
     SetFont(titleFont, BLACK);
     int tx = margin_;
     if (screen_ != Screen::Main) {
-        DrawTextRect(margin_, 0, headerH_, headerH_, "‹", ALIGN_LEFT | VALIGN_MIDDLE);
-        tx = margin_ + headerH_ * 2 / 3;
+        int s = headerH_ / 2;
+        drawIcon(Icon::Back, margin_ - s / 4, (headerH_ - s) / 2, s, BLACK);
+        tx = margin_ + s;
     }
     DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
     FillArea(0, headerH_ - 3, width_, 3, BLACK);
@@ -242,16 +245,21 @@ void App::draw() {
     for (int r = 0; r < pager_->perPage() && first + r < static_cast<int>(rows_.size()); ++r) {
         const Row& row = rows_[first + r];
         int y = headerH_ + r * rowH_;
-        int w = width_ - 2 * margin_;
+        int x = margin_;
+        if (row.icon != Icon::None) {
+            int s = rowH_ / 2;
+            drawIcon(row.icon, margin_, y + (rowH_ - s) / 2, s, BLACK);
+            x = margin_ + s + margin_ / 1;
+        }
+        int w = width_ - x - margin_;
         if (row.subtitle.empty()) {
             SetFont(rowFont, row.action ? BLACK : DGRAY);
-            DrawTextRect(margin_, y, w, rowH_, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+            DrawTextRect(x, y, w, rowH_, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
         } else {
             SetFont(rowFont, BLACK);
-            DrawTextRect(margin_, y + rowH_ / 8, w, rowH_ / 2, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+            DrawTextRect(x, y + rowH_ / 10, w, rowH_ / 2, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
             SetFont(subFont, DGRAY);
-            DrawTextRect(margin_, y + rowH_ / 2, w, rowH_ * 3 / 8, row.subtitle.c_str(),
-                         ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+            DrawTextRect(x, y + rowH_ / 2, w, rowH_ * 2 / 5, row.subtitle.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
         }
         DrawLine(margin_, y + rowH_ - 1, width_ - margin_, y + rowH_ - 1, LGRAY);
     }
@@ -259,9 +267,9 @@ void App::draw() {
     if (pager_->pageCount() > 1) {
         int fy = height_ - footerH_;
         FillArea(0, fy, width_, 2, BLACK);
-        SetFont(titleFont, BLACK);
-        DrawTextRect(margin_, fy, width_ / 3, footerH_, "‹", ALIGN_LEFT | VALIGN_MIDDLE);
-        DrawTextRect(width_ - margin_ - width_ / 3, fy, width_ / 3, footerH_, "›", ALIGN_RIGHT | VALIGN_MIDDLE);
+        int s = footerH_ / 2;
+        drawIcon(Icon::Back, margin_, fy + (footerH_ - s) / 2, s, BLACK);
+        drawIcon(Icon::Next, width_ - margin_ - s, fy + (footerH_ - s) / 2, s, BLACK);
         char buf[32];
         std::snprintf(buf, sizeof buf, "%d / %d", pager_->page() + 1, pager_->pageCount());
         SetFont(rowFont, BLACK);
