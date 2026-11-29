@@ -4,3 +4,4 @@ build-*/
 *.o
 /ktests*
 /sonda/
+/na-citacku/
