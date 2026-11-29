@@ -1,6 +1,8 @@
 #include "view.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 
 #include "i18n.h"
 #include "util.h"
@@ -30,6 +32,18 @@ int Pager::itemAt(int y) const {
     if (row >= perPage_) return -1;
     int idx = first() + row;
     return idx < count_ ? idx : -1;
+}
+
+std::string elapsedText(int seconds) {
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%d:%02d", seconds / 60, seconds % 60);
+    return buf;
+}
+
+int busyPercent(long long now, long long total, int elapsedSeconds) {
+    if (total > 0) return static_cast<int>(std::min(100LL, now * 100 / total));
+    // 95 * (1 - e^(-t/40)): half way after ~30 s, 90 % after ~2 min
+    return static_cast<int>(95.0 * (1.0 - std::exp(-elapsedSeconds / 40.0)));
 }
 
 std::string bookStatus(const BookStore& store, const Book& b, long long now) {

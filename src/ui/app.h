@@ -20,11 +20,13 @@ class App {
 public:
     App();
     int onEvent(int type, int par1, int par2);
-    void pollTask();  // timer: finishes the background task
+    void pollTask();    // timer: updates the progress window, finishes the background task
+    void cancelTask();  // the Cancel button of the progress window
 
     // State shared with the background task.
     struct Task {
         std::atomic<bool> cancel{false}, done{false};
+        std::atomic<long long> now{0}, total{0};  // bytes of the running download (0 = unknown)
         std::mutex mutex;
         std::string text;  // shown on the busy screen
         bool ok = false;
@@ -52,7 +54,7 @@ private:
     void buildRows();
     void buildFolderRows();
     void draw();
-    void drawBusy();
+    void updateProgress();
     void tap(int x, int y);
     void back();
 
@@ -95,9 +97,11 @@ private:
     std::unique_ptr<Task> task_;
     std::thread thread_;
     std::function<void(bool, const std::string&)> finish_;
-    std::string busyShown_;
+    long long taskStart_ = 0;
+    std::string progressShown_;
+    int progressPercent_ = -1;
+    int lastTapX_ = 0, lastTapY_ = 0;
     int width_ = 0, height_ = 0, headerH_ = 0, footerH_ = 0, rowH_ = 0, margin_ = 0;
-    int cancelX_ = 0, cancelY_ = 0, cancelW_ = 0, cancelH_ = 0;
 };
 
 // Runs fn from the event loop a moment later (outside keyboard and dialog callbacks).

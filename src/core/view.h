@@ -24,6 +24,12 @@ private:
     int top_, rowHeight_, perPage_, count_, page_ = 0;
 };
 
+// "2:05"
+std::string elapsedText(int seconds);
+// Percent for a progress bar: received/total when the size is known, else a bar that keeps
+// moving with the elapsed time but never reaches 100 (so it never looks stuck or finished).
+int busyPercent(long long now, long long total, int elapsedSeconds);
+
 // "downloaded · until 08.12.2026", "not downloaded · expired"...
 std::string bookStatus(const BookStore& store, const Book& b, long long now);
 

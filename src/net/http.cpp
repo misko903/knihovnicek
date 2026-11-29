@@ -74,10 +74,13 @@ void common(CURL* c, long timeoutSec) {
     curl_easy_setopt(c, CURLOPT_ACCEPT_ENCODING, "");
 }
 
-// Aborts the transfer once the cancel flag is set (also called while connecting).
-int progress(void* user, curl_off_t, curl_off_t, curl_off_t, curl_off_t) {
-    const auto* cancel = static_cast<const std::atomic<bool>*>(user);
-    return cancel && cancel->load() ? 1 : 0;
+// Reports the received bytes and aborts the transfer once the cancel flag is set (curl calls it
+// about once a second also while connecting).
+int progress(void* user, curl_off_t dltotal, curl_off_t dlnow, curl_off_t, curl_off_t) {
+    const auto* p = static_cast<const Http::Progress*>(user);
+    if (p->now) p->now->store(static_cast<long long>(dlnow));
+    if (p->total) p->total->store(static_cast<long long>(dltotal));
+    return p->cancel && p->cancel->load() ? 1 : 0;
 }
 
 }  // namespace
@@ -88,11 +91,11 @@ Http::~Http() {}
 
 int Http::perform(void* handle, std::string& err) {
     CURL* c = static_cast<CURL*>(handle);
-    if (cancel_) {
+    if (progress_.cancel || progress_.now || progress_.total) {
         curl_easy_setopt(c, CURLOPT_NOPROGRESS, 0L);
         curl_easy_setopt(c, CURLOPT_XFERINFOFUNCTION, progress);
-        curl_easy_setopt(c, CURLOPT_XFERINFODATA, cancel_);
-        if (cancel_->load()) {
+        curl_easy_setopt(c, CURLOPT_XFERINFODATA, &progress_);
+        if (progress_.cancel && progress_.cancel->load()) {
             err = "cancelled";
             return CURLE_ABORTED_BY_CALLBACK;
         }

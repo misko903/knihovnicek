@@ -78,3 +78,24 @@ TEST(book_status_expired_no_date) {
     b.endTime = "";
     CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("not downloaded"));
 }
+
+TEST(elapsed_text) {
+    CHECK_EQ(kn::elapsedText(0), std::string("0:00"));
+    CHECK_EQ(kn::elapsedText(23), std::string("0:23"));
+    CHECK_EQ(kn::elapsedText(125), std::string("2:05"));
+}
+
+TEST(busy_percent_known_size) {
+    CHECK_EQ(kn::busyPercent(50, 200, 3), 25);
+    CHECK_EQ(kn::busyPercent(200, 200, 3), 100);
+}
+
+TEST(busy_percent_unknown_size_moves_but_never_finishes) {
+    int a = kn::busyPercent(0, 0, 0), b = kn::busyPercent(0, 0, 10), c = kn::busyPercent(0, 0, 60),
+        d = kn::busyPercent(0, 0, 3600);
+    CHECK_EQ(a, 0);
+    CHECK(b > a);
+    CHECK(c > b);
+    CHECK(d < 100);
+    CHECK(d >= 90);
+}

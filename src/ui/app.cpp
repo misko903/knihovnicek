@@ -53,6 +53,39 @@ void keyboardTrampoline(char* text) {
     if (fn) later([fn, ok] { fn(ok); });
 }
 
+// The Cancel button of the system progress window.
+void progressTrampoline(int button) {
+    appLog("progress button %d", button);
+    if (theApp) theApp->cancelTask();
+}
+
+std::function<void(int)> menuDone;
+std::vector<imenu> menuItems;
+std::vector<std::string> menuTexts;
+
+void menuTrampoline(int index) {
+    appLog("menu %d", index);
+    auto fn = std::move(menuDone);
+    menuDone = nullptr;
+    if (fn) later([fn, index] { fn(index); });
+}
+
+// System popup menu: a header and items {index, text}; done gets the index or -1.
+void popupMenu(const std::string& header, const std::vector<std::pair<int, std::string>>& items, int x, int y,
+               std::function<void(int)> done) {
+    menuTexts.clear();
+    menuTexts.push_back(header);
+    for (const auto& it : items) menuTexts.push_back(it.second);
+    menuItems.clear();
+    menuItems.push_back(imenu{ITEM_HEADER, 0, const_cast<char*>(menuTexts[0].c_str()), nullptr});
+    for (size_t i = 0; i < items.size(); ++i)
+        menuItems.push_back(imenu{ITEM_ACTIVE, static_cast<short>(items[i].first),
+                                  const_cast<char*>(menuTexts[i + 1].c_str()), nullptr});
+    menuItems.push_back(imenu{0, 0, nullptr, nullptr});
+    menuDone = std::move(done);
+    OpenMenu(menuItems.data(), 0, x, y, menuTrampoline);
+}
+
 void dialogTrampoline(int button) {
     appLog("dialog button %d", button);
     auto fn = std::move(dialogDone);
@@ -251,12 +284,9 @@ void App::buildFolderRows() {
 }
 
 void App::draw() {
-    if (task_) {
-        drawBusy();
-        return;
-    }
+    if (task_) return;  // the system progress window is on top
     width_ = ScreenWidth();
-    height_ = ScreenHeight();
+    height_ = ScreenHeight() - PanelHeight();
     margin_ = width_ / 25;
     headerH_ = height_ / 9;
     footerH_ = height_ / 11;
@@ -317,48 +347,38 @@ void App::draw() {
         SetFont(rowFont, BLACK);
         DrawTextRect(0, fy, width_, footerH_, buf, ALIGN_CENTER | VALIGN_MIDDLE);
     }
+    DrawPanel(nullptr, "", nullptr, -1);  // system status bar: clock, battery
     FullUpdate();
 }
 
-void App::drawBusy() {
+void App::updateProgress() {
+    if (!task_) return;
     std::string text;
-    bool cancelling = task_->cancel.load();
     {
         std::lock_guard<std::mutex> lock(task_->mutex);
-        text = cancelling ? T("cancelling") : task_->text;
+        text = task_->text;
     }
-    busyShown_ = text;
-    int w = ScreenWidth(), h = ScreenHeight();
-    fonts(h);
-    ClearScreen();
-    SetFont(titleFont, BLACK);
-    DrawTextRect(w / 25, 0, w - 2 * w / 25, h / 10, T("title"), ALIGN_LEFT | VALIGN_MIDDLE);
-    FillArea(0, h / 10 - 3, w, 3, BLACK);
-    SetFont(rowFont, BLACK);
-    DrawTextRect(w / 10, h / 4, w * 8 / 10, h / 3, text.c_str(), ALIGN_CENTER | VALIGN_MIDDLE);
-    cancelW_ = w / 2;
-    cancelH_ = h / 12;
-    cancelX_ = (w - cancelW_) / 2;
-    cancelY_ = h * 2 / 3;
-    if (!cancelling) {
-        DrawRect(cancelX_, cancelY_, cancelW_, cancelH_, BLACK);
-        DrawRect(cancelX_ + 1, cancelY_ + 1, cancelW_ - 2, cancelH_ - 2, BLACK);
-        DrawTextRect(cancelX_, cancelY_, cancelW_, cancelH_, T("cancel"), ALIGN_CENTER | VALIGN_MIDDLE);
-    }
-    FullUpdate();
+    int elapsed = static_cast<int>(std::time(nullptr) - taskStart_);
+    int percent = busyPercent(task_->now.load(), task_->total.load(), elapsed);
+    std::string line = task_->cancel.load() ? std::string(T("cancelling")) : text + "
+" + elapsedText(elapsed);
+    if (line == progressShown_ && percent == progressPercent_) return;
+    progressShown_ = line;
+    progressPercent_ = percent;
+    UpdateProgressbar(line.c_str(), percent);
+}
+
+void App::cancelTask() {
+    if (!task_ || task_->cancel.load()) return;
+    appLog("cancel");
+    task_->cancel = true;
+    updateProgress();
 }
 
 void App::tap(int x, int y) {
-    if (task_) {
-        if (!task_->cancel.load() && x >= cancelX_ && x < cancelX_ + cancelW_ && y >= cancelY_ &&
-            y < cancelY_ + cancelH_) {
-            appLog("cancel");
-            task_->cancel = true;
-            drawBusy();
-        }
-        return;
-    }
-    if (!pager_) return;
+    if (task_ || !pager_) return;
+    lastTapX_ = x;
+    lastTapY_ = y;
     if (y < headerH_) {
         if (screen_ != Screen::Main && x < width_ / 3) back();
         return;
@@ -402,7 +422,7 @@ int App::onEvent(int type, int par1, int par2) {
     switch (type) {
         case EVT_INIT:
             setLang(currentLang() ? currentLang() : "");
-            SetPanelType(PANEL_DISABLED);
+            SetPanelType(PANEL_ENABLED);
             appLog("start %s, lang %s", KN_VERSION, currentLang() ? currentLang() : "?");
             break;
         case EVT_SHOW:
@@ -418,11 +438,7 @@ int App::onEvent(int type, int par1, int par2) {
             break;
         case EVT_KEYPRESS:
             if (task_) {
-                if (par1 == IV_KEY_BACK && !task_->cancel.load()) {
-                    appLog("cancel (key)");
-                    task_->cancel = true;
-                    drawBusy();
-                }
+                if (par1 == IV_KEY_BACK) cancelTask();
             } else if (par1 == IV_KEY_BACK) {
                 back();
             } else if (par1 == IV_KEY_HOME) {
@@ -456,7 +472,10 @@ void App::run(const std::string& text, std::function<bool(Task&, std::string&)> 
     task_->text = text;
     finish_ = std::move(finish);
     appLog("task: %s", text.c_str());
-    drawBusy();
+    taskStart_ = std::time(nullptr);
+    progressShown_ = text;
+    progressPercent_ = 0;
+    OpenProgressbar(ICON_INFORMATION, T("title"), text.c_str(), 0, progressTrampoline);
     Task* t = task_.get();
     thread_ = std::thread([t, work] {
         std::string err;
@@ -475,16 +494,12 @@ void App::run(const std::string& text, std::function<bool(Task&, std::string&)> 
 void App::pollTask() {
     if (!task_) return;
     if (!task_->done.load()) {
-        std::string text;
-        {
-            std::lock_guard<std::mutex> lock(task_->mutex);
-            text = task_->cancel.load() ? T("cancelling") : task_->text;
-        }
-        if (text != busyShown_) drawBusy();
+        updateProgress();
         SetHardTimer("kn_task", taskTimer, 300);
         return;
     }
     thread_.join();
+    CloseProgressbar();
     bool ok = task_->ok;
     std::string err = task_->err;
     task_.reset();
@@ -621,7 +636,10 @@ void App::download(const std::vector<long long>& ids) {
             http.setCancel(&t.cancel);
             PalmClient palm(http, email, password);
             if (!palm.login(err)) return false;
+            http.setProgress(&t.now, &t.total);
             for (size_t i = 0; i < books.size() && !t.cancel.load(); ++i) {
+                t.now = 0;
+                t.total = 0;
                 t.setText(Tf("downloading", static_cast<int>(i + 1), static_cast<int>(books.size()),
                              books[i].title.c_str()));
                 Result r{books[i].palmId, "", ""};
@@ -670,18 +688,19 @@ void App::bookDialog(long long palmId) {
     text += "\n" + bookStatus(store_, *b, now());
     if (store_.fileExists(*b)) {
         std::string path = store_.filePath(*b);
-        dialog(ICON_QUESTION, text, T("open"), T("delete_file"), T("close"), [this, palmId, path](int button) {
-            if (button == 1) openBook(path);
-            else if (button == 2) deleteBook(palmId);
-            else draw();
-        });
+        popupMenu(b->title, {{1, T("open")}, {2, T("delete_file")}}, lastTapX_, lastTapY_,
+                  [this, palmId, path](int index) {
+                      draw();
+                      if (index == 1) openBook(path);
+                      else if (index == 2) deleteBook(palmId);
+                  });
     } else if (store_.isExpired(*b, now())) {
         draw();
         info(ICON_INFORMATION, text);
     } else {
-        dialog(ICON_QUESTION, text, T("download"), T("close"), nullptr, [this, palmId](int button) {
-            if (button == 1) download({palmId});
-            else draw();
+        popupMenu(b->title, {{3, T("download")}}, lastTapX_, lastTapY_, [this, palmId](int index) {
+            draw();
+            if (index == 3) download({palmId});
         });
     }
 }

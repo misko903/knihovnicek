@@ -19,7 +19,17 @@ public:
     Http();
     ~Http();
     // While *cancel is true every transfer stops with err "cancelled".
-    void setCancel(const std::atomic<bool>* cancel) { cancel_ = cancel; }
+    void setCancel(const std::atomic<bool>* cancel) { progress_.cancel = cancel; }
+    // Bytes received / expected (0 when unknown) of the running transfer are stored here.
+    void setProgress(std::atomic<long long>* now, std::atomic<long long>* total) {
+        progress_.now = now;
+        progress_.total = total;
+    }
+    struct Progress {
+        const std::atomic<bool>* cancel = nullptr;
+        std::atomic<long long>* now = nullptr;
+        std::atomic<long long>* total = nullptr;
+    };
     // curl's verbose output goes to this file (diagnostics); nullptr switches it off.
     void setDebugFile(FILE* f) { debug_ = f; }
     Http(const Http&) = delete;
@@ -39,7 +49,7 @@ private:
     std::string caFile_;  // empty: system default
     bool caResolved_ = false;
     FILE* debug_ = nullptr;
-    const std::atomic<bool>* cancel_ = nullptr;
+    Progress progress_;
 };
 
 }  // namespace kn
