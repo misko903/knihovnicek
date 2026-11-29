@@ -32,10 +32,12 @@ jobs:
           rm -rf "$SDK/.git"
       - name: Prepare toolchain
         run: |
-          # the SDK's clang needs libtinfo.so.5, which Ubuntu 24.04 no longer ships
-          lib=/usr/lib/x86_64-linux-gnu
-          [ -e $lib/libtinfo.so.5 ] || sudo ln -s $lib/libtinfo.so.6 $lib/libtinfo.so.5
           "$SDK/SDK-B288/bin/update_path.sh"
+          # The SDK's clang needs ncurses 5 (libtinfo.so.5), which current Ubuntu does not ship:
+          # use the SDK's GCC 6.3 instead (the alternative arm_conf.cmake itself lists).
+          conf="$SDK/SDK-B288/share/cmake/arm_conf.cmake"
+          sed -i -e 's/-clang++"/-g++"/' -e 's/-clang"/-gcc"/' -e 's/ -Werror-return-type//' "$conf"
+          grep -nE "CMAKE_(C|CXX)_COMPILER |CMAKE_(C|CXX)_FLAGS " "$conf"
       - name: Build
         run: |
           cmake -B build-arm -DKN_DEVICE=ON -DKN_VERSION="${{ inputs.version || 'dev' }}" \
