@@ -211,3 +211,8 @@ TEST(absolute_location) {
     CHECK_EQ(kn::absoluteUrl(u, "/library/vkmr/search?q=1"), std::string("https://katalog.tsk.sk/library/vkmr/search?q=1"));
     CHECK_EQ(kn::absoluteUrl(u, "https://other.sk/x"), std::string("https://other.sk/x"));
 }
+
+TEST(strip_query_drops_session_id) {
+    CHECK_EQ(kn::stripQuery("https://h/library/vkmr/;jsessionid=ABC123"), std::string("https://h/library/vkmr/"));
+    CHECK_EQ(kn::stripQuery("https://h/x;jsessionid=A?b=1"), std::string("https://h/x"));
+}

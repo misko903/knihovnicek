@@ -129,7 +129,7 @@ bool isBotCheck(const std::string& location) {
     return contains(location, "i-am-not-a-robot") || contains(location, "i-am-a-robot");
 }
 
-std::string stripQuery(const std::string& url) { return url.substr(0, url.find('?')); }
+std::string stripQuery(const std::string& url) { return url.substr(0, url.find_first_of("?;")); }
 
 std::string absoluteUrl(const CatalogUrl& u, const std::string& location) {
     if (location.compare(0, 1, "/") == 0 && location.compare(0, 2, "//") != 0) return u.host + location;

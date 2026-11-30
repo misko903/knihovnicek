@@ -1195,9 +1195,10 @@ void App::borrow(long long workId) {
                     draw();
                     if (button == 1) downloadNew(true);
                 });
-            } else if (err == "cancelled") {
-                if (*posted) info(ICON_WARNING, T("borrow_unknown"));
-            } else {
+            } else if (borrowOutcomeUnknown(*posted, err)) {
+                appLog("borrow unknown: %s", err.c_str());
+                info(ICON_WARNING, T("borrow_unknown"));
+            } else if (err != "cancelled") {
                 appLog("borrow failed: %s", err.c_str());
                 info(ICON_WARNING, catalogErrorText(err));
             }

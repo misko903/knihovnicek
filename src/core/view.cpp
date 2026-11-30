@@ -98,4 +98,8 @@ std::string catalogErrorText(const std::string& err) {
     return errorText(err);
 }
 
+bool borrowOutcomeUnknown(bool posted, const std::string& err) {
+    return posted && (err == "cancelled" || startsWith(err, "curl "));
+}
+
 }  // namespace kn

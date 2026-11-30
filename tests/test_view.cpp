@@ -147,3 +147,13 @@ TEST(catalog_error_text) {
     CHECK_EQ(kn::catalogErrorText("curl 28: Timeout"), std::string(kn::T("timeout")));
     CHECK(kn::T("err_catalog") != std::string("err_catalog"));
 }
+
+TEST(borrow_outcome_unknown) {
+    CHECK(kn::borrowOutcomeUnknown(true, "cancelled"));
+    CHECK(kn::borrowOutcomeUnknown(true, "curl 28: Timeout was reached"));
+    CHECK(kn::borrowOutcomeUnknown(true, "curl 56: Recv failure"));
+    CHECK(!kn::borrowOutcomeUnknown(false, "cancelled"));
+    CHECK(!kn::borrowOutcomeUnknown(false, "curl 6: Could not resolve host"));
+    CHECK(!kn::borrowOutcomeUnknown(true, "cat_borrow"));
+    CHECK(!kn::borrowOutcomeUnknown(true, "cat_bad_login"));
+}

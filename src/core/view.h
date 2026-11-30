@@ -40,5 +40,8 @@ int expiringSoon(BookStore& store, long long now, int days);
 std::string errorText(const std::string& err);
 // Errors of the library catalogue (KatalogClient); falls back to errorText.
 std::string catalogErrorText(const std::string& err);
+// After a failed borrow: was the loan request sent and then cut off (cancel, network), so that the loan
+// may exist anyway?
+bool borrowOutcomeUnknown(bool posted, const std::string& err);
 
 }  // namespace kn

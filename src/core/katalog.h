@@ -28,7 +28,7 @@ std::string searchUrl(const CatalogUrl& u, const std::string& query, int page);
 std::string findCsrf(const std::string& html);
 // A redirect to the anti-bot page (i-am-not-a-robot / i-am-a-robot).
 bool isBotCheck(const std::string& location);
-std::string stripQuery(const std::string& url);
+std::string stripQuery(const std::string& url);  // also drops ";jsessionid=..." (logs never hold the session)
 // Location of a redirect as an absolute URL ("/x" -> "<host>/x").
 std::string absoluteUrl(const CatalogUrl& u, const std::string& location);
 // Token from the answer of /jsapi/pow/token ({"token": "<uuid>"}); "" when it is not there.
