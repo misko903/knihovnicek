@@ -11,15 +11,19 @@
 
 #include "books.h"
 #include "icons.h"
+#include "katalog.h"
 #include "settings.h"
 #include "update.h"
 #include "view.h"
 
 namespace kn {
 
+class KatalogClient;
+
 class App {
 public:
     App();
+    ~App();
     int onEvent(int type, int par1, int par2);
     void pollTask();    // timer: updates the progress window, finishes the background task
     void cancelTask();  // the Cancel button of the progress window
@@ -40,7 +44,7 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, Folder };
+    enum class Screen { Main, Loans, Settings, Folder, Results };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
@@ -76,7 +80,8 @@ private:
     void welcome();
     void syncNew();
     void openLoans();
-    void downloadNew();
+    // afterBorrow: right after a loan in the catalogue (the loan may not be in Palmknihy yet)
+    void downloadNew(bool afterBorrow = false);
     void download(const std::vector<long long>& ids);
     void bookDialog(long long palmId);
     void confirmLogout();
@@ -86,6 +91,13 @@ private:
     void openFolderBrowser();
     void newFolder();
     void about();
+    // library catalogue
+    KatalogClient& katalog();  // the client for the current settings (main thread, before run())
+    void editCatalogUrl();
+    void searchDialog();
+    void runSearch(const std::string& query, int page);
+    void confirmBorrow(const Work& w);
+    void borrow(long long workId);
     void maybeCheckUpdate(bool connect);
     void checkUpdateNow();
     void offerUpdate(const Release& rel);
@@ -103,6 +115,9 @@ private:
     std::unique_ptr<Pager> pager_;
     Settings settings_;
     BookStore store_;
+    std::unique_ptr<KatalogClient> katalog_;
+    SearchResult results_;    // Screen::Results
+    std::string lastQuery_;
     std::string folderDir_;  // folder browser: current folder, "" = storage list
     bool started_ = false;
     std::unique_ptr<Task> task_;

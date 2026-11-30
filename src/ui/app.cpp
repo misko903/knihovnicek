@@ -14,6 +14,7 @@
 #include "fsutil.h"
 #include "icons.h"
 #include "i18n.h"
+#include "katalog_client.h"
 #include "palm_client.h"
 #include "view.h"
 #include "paths.h"
@@ -179,6 +180,8 @@ void later(std::function<void()> fn) {
 }
 
 void appLog(const char* fmt, ...) {
+    static std::mutex logMutex;  // background tasks log too (KatalogClient)
+    std::lock_guard<std::mutex> lock(logMutex);
     if (!logFile) {
         struct stat st;
         bool big = stat(LOG_PATH, &st) == 0 && st.st_size > MAX_LOG;
@@ -205,6 +208,8 @@ App::App() : store_(diskFs()) {
     if (readFile(BOOKS_PATH, text) && !store_.load(text)) appLog("books file broken, starting empty");
 }
 
+App::~App() = default;
+
 // --- screens ------------------------------------------------------------------------------
 
 void App::show(Screen s) {
@@ -220,6 +225,7 @@ void App::buildRows() {
             int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
             rows_.push_back({T("my_loans"), soon > 0 ? Tf("expiring_n", soon) : std::string(),
                              [this] { openLoans(); }, Icon::Books});
+            rows_.push_back({T("search"), "", [this] { searchDialog(); }, Icon::Search});
             rows_.push_back({T("download_new"), "", [this] { downloadNew(); }, Icon::Download});
             rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
             rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }, Icon::Gear});
@@ -250,6 +256,12 @@ void App::buildRows() {
                              [this] { editText(T("email"), &settings_.email, false); }, Icon::Mail});
             rows_.push_back({T("password"), settings_.password.empty() ? T("unset") : "••••••",
                              [this] { editText(T("password"), &settings_.password, true); }, Icon::Key});
+            rows_.push_back({T("cat_url"), settings_.catUrl.empty() ? T("unset") : settings_.catUrl,
+                             [this] { editCatalogUrl(); }, Icon::Search});
+            rows_.push_back({T("cat_user"), settings_.catUser.empty() ? T("cat_user_default") : settings_.catUser,
+                             [this] { editText(T("cat_user"), &settings_.catUser, false); }, Icon::Mail});
+            rows_.push_back({T("cat_pass"), settings_.catPassword.empty() ? T("unset") : "••••••",
+                             [this] { editText(T("cat_pass"), &settings_.catPassword, true); }, Icon::Key});
             rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }, Icon::Folder});
             rows_.push_back({T("auto_updates"), settings_.autoUpdate ? T("on") : T("off"),
                              [this] {
@@ -279,6 +291,19 @@ void App::buildRows() {
         case Screen::Folder:
             buildFolderRows();
             break;
+        case Screen::Results: {
+            std::string query = results_.query;
+            int page = results_.page;
+            if (page > 1)
+                rows_.push_back({T("prev_page"), "", [this, query, page] { runSearch(query, page - 1); }});
+            for (const Work& w : results_.works)
+                rows_.push_back({w.title.empty() ? std::string("?") : w.title, joinAuthors(w.authors),
+                                 [this, w] { confirmBorrow(w); }, Icon::BookEmpty});
+            if (results_.works.empty()) rows_.push_back({T("no_ebooks_page"), "", nullptr});
+            if (page < results_.pages)
+                rows_.push_back({T("next_page"), "", [this, query, page] { runSearch(query, page + 1); }});
+            break;
+        }
     }
 }
 
@@ -342,6 +367,7 @@ void App::draw() {
     std::string title = screen_ == Screen::Loans      ? T("my_loans")
                         : screen_ == Screen::Settings ? T("settings")
                         : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
+                        : screen_ == Screen::Results  ? Tf("results", results_.total)
                                                       : T("title");
     SetFont(titleFont, BLACK);
     int tx = margin_;
@@ -680,18 +706,18 @@ void App::openLoans() {
     fetchLoans([this] { show(Screen::Loans); });
 }
 
-void App::downloadNew() {
+void App::downloadNew(bool afterBorrow) {
     if (!settings_.hasLogin()) {
-        askLogin([this] { downloadNew(); });
+        askLogin([this, afterBorrow] { downloadNew(afterBorrow); });
         return;
     }
     if (!online()) return;
-    fetchLoans([this] {
+    fetchLoans([this, afterBorrow] {
         std::vector<long long> ids;
         for (Book* b : store_.toDownload(now())) ids.push_back(b->palmId);
         if (ids.empty()) {
             draw();
-            info(ICON_INFORMATION, T("nothing_new"));
+            info(ICON_INFORMATION, T(afterBorrow ? "borrow_not_yet" : "nothing_new"));
             return;
         }
         download(ids);
@@ -1063,6 +1089,119 @@ void App::saveBooks() {
 void App::saveSettings() {
     makeDirs(CONFIG_DIR);
     if (!writeFileAtomic(SETTINGS_PATH, settings_.serialize())) appLog("cannot save %s", SETTINGS_PATH);
+}
+
+// --- library catalogue --------------------------------------------------------------------
+
+KatalogClient& App::katalog() {
+    const std::string& url = settings_.catUrl;
+    std::string user = settings_.catLogin();
+    if (!katalog_ || !katalog_->sameAs(url, user, settings_.catPassword)) {
+        CatalogUrl u;
+        parseCatalogUrl(url, u);
+        katalog_.reset(new KatalogClient(u, user, settings_.catPassword, appLog));
+    }
+    return *katalog_;
+}
+
+void App::editCatalogUrl() {
+    keyboard(T("cat_url"), settings_.catUrl, false, [this](bool ok, const std::string& text) {
+        draw();
+        if (!ok || text.empty()) return;
+        CatalogUrl u;
+        if (!parseCatalogUrl(text, u)) {
+            appLog("catalog address refused");
+            info(ICON_WARNING, T("bad_cat_url"));
+            return;
+        }
+        settings_.catUrl = u.text();
+        saveSettings();
+        appLog("catalog: %s", settings_.catUrl.c_str());
+        draw();
+    });
+}
+
+void App::searchDialog() {
+    if (settings_.catUrl.empty()) {
+        info(ICON_INFORMATION, T("no_cat_url"));
+        return;
+    }
+    keyboard(T("search_title"), lastQuery_, false, [this](bool ok, const std::string& query) {
+        draw();
+        if (!ok || query.empty()) return;
+        lastQuery_ = query;
+        runSearch(query, 1);
+    });
+}
+
+void App::runSearch(const std::string& query, int page) {
+    if (!online()) return;
+    KatalogClient* k = &katalog();
+    auto result = std::make_shared<SearchResult>();
+    run(T("searching"),
+        [k, query, page, result](Task& t, std::string& err) {
+            k->setCancel(&t.cancel);
+            return k->search(query, page, *result, err);
+        },
+        [this, result](bool ok, const std::string& err) {
+            if (!ok) {
+                draw();
+                if (err != "cancelled") {
+                    appLog("search failed: %s", err.c_str());
+                    info(ICON_WARNING, catalogErrorText(err));
+                }
+                return;
+            }
+            appLog("search: %d e-books, page %d/%d", static_cast<int>(result->works.size()), result->page,
+                   result->pages);
+            if (result->works.empty() && result->page == 1 && result->pages <= 1) {
+                draw();
+                info(ICON_INFORMATION, T("no_results"));
+                return;
+            }
+            results_ = *result;
+            show(Screen::Results);
+        });
+}
+
+void App::confirmBorrow(const Work& w) {
+    if (!settings_.hasCatLogin()) {
+        info(ICON_INFORMATION, T("no_cat_login"));
+        return;
+    }
+    long long id = w.workId;
+    dialog(ICON_QUESTION, Tf("borrow_q", w.title.c_str()), T("borrow"), T("cancel"), nullptr, [this, id](int button) {
+        draw();
+        if (button == 1) borrow(id);
+    });
+}
+
+void App::borrow(long long workId) {
+    if (!online()) return;
+    KatalogClient* k = &katalog();
+    auto posted = std::make_shared<bool>(false);  // written by the task, read after it has finished
+    run(T("borrowing"),
+        [k, workId, posted](Task& t, std::string& err) {
+            k->setCancel(&t.cancel);
+            bool sent = false;
+            bool ok = k->borrow(workId, sent, err);
+            *posted = sent;
+            return ok;
+        },
+        [this, posted](bool ok, const std::string& err) {
+            draw();
+            if (ok) {
+                dialog(ICON_INFORMATION, T("borrowed"), T("download_new"), T("later"), nullptr, [this](int button) {
+                    draw();
+                    if (button == 1) downloadNew(true);
+                });
+            } else if (err == "cancelled") {
+                if (*posted) info(ICON_WARNING, T("borrow_unknown"));
+            } else {
+                appLog("borrow failed: %s", err.c_str());
+                info(ICON_WARNING, catalogErrorText(err));
+            }
+        });
 }
 
 void App::error(const std::string& err) {
