@@ -96,6 +96,7 @@
 {"borrow_unknown", "It is not certain whether the book was borrowed. Check My loans.", "Není jisté, zda se kniha půjčila. Podívejte se do Mých výpůjček.", "Nie je isté, či sa kniha požičala. Pozrite Moje výpožičky."},
 {"cat_url", "Library catalogue", "Katalog knihovny", "Katalóg knižnice"},
 {"cat_custom", "Custom address…", "Vlastní adresa…", "Vlastná adresa…"},
+{"cat_custom_info", "Other library catalogues and how to find your library's address are described on GitHub:\ngithub.com/misko903/knihovnicek", "Další katalogy knihoven a návod, jak najít adresu své knihovny, najdete na GitHubu:\ngithub.com/misko903/knihovnicek", "Ďalšie katalógy knižníc a návod, ako nájsť adresu svojej knižnice, nájdete na GitHube:\ngithub.com/misko903/knihovnicek"},
 {"cat_address", "Catalogue address", "Adresa katalogu", "Adresa katalógu"},
 {"cat_pass", "Catalogue password", "Heslo do katalogu", "Heslo do katalógu"},
 {"no_cat_url", "Choose the library catalogue in Settings first.", "Nejdřív v Nastavení vyberte katalog knihovny.", "Najprv v Nastaveniach vyberte katalóg knižnice."},

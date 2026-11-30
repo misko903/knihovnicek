@@ -1123,7 +1123,11 @@ void App::chooseCatalog() {
         draw();
         const auto& known = knownCatalogs();
         if (index == CUSTOM_CATALOG) {
-            editCatalogUrl();
+            // where to find addresses first, then the keyboard
+            dialog(ICON_INFORMATION, T("cat_custom_info"), T("continue"), T("cancel"), nullptr, [this](int button) {
+                draw();
+                if (button == 1) editCatalogUrl();
+            });
         } else if (index >= 1 && index <= static_cast<int>(known.size())) {
             settings_.catUrl = known[index - 1].url;
             saveSettings();

@@ -130,6 +130,28 @@ On 30 November 2026 these catalogues had no e-books that could be borrowed. If a
 
 </details>
 
+### How to find your library's address
+
+If your library is not in the menu, find the address of its catalogue like this:
+
+1. On your library's website, open the **online catalogue** (the link is usually called
+   "Katalóg", "Katalog", "On-line katalóg" or "Vyhľadávanie/Vyhledávání").
+2. Check that it is **Tritius**: the browser tab says "Katalóg Tritius | …" or
+   "Katalog Tritius | …" and the page footer says "© Tritius Solutions". Other catalogues
+   (e.g. Clavius, KOHA, DaWinci, ARL, Verbis/Portaro) are not supported.
+3. Copy the address from the browser's address bar:
+   - if it contains `/library/<code>`, keep it up to the code, e.g. `https://katalog.tsk.sk/library/vkmr`,
+   - otherwise the beginning is enough, e.g. `https://tritius.knihovnatrinec.cz`.
+
+   Knihovníček removes the rest of the address (e.g. `/search?q=…` or `/detail/…`) itself; `https://` may be left out.
+4. Check that the library lends Palmknihy e-books: search the catalogue for e.g. `palmknihy`.
+   E-books that can be borrowed have a **Požičať E-knihu / Půjčit E-knihu** button. Without it,
+   Knihovníček finds nothing to borrow in that catalogue.
+5. In Knihovníček choose **Settings → Library catalogue → Custom address…**, enter the address
+   and then the **Catalogue password** (the login uses the same e-mail as Palmknihy).
+
+If another library works for you, tell us in [Issues](../../issues) and we will add it to the menu.
+
 ## How to borrow e-books
 
 You can also borrow an e-book right on your library's website – Knihovníček then

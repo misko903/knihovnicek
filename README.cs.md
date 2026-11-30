@@ -130,6 +130,28 @@ V těchto katalozích se 30. 11. 2026 nenašly žádné e-knihy, které by šlo 
 
 </details>
 
+### Jak najít adresu své knihovny
+
+Pokud vaše knihovna není v menu, adresu jejího katalogu zjistíte takto:
+
+1. Na webu knihovny otevřete **on-line katalog** (odkaz bývá nazván „Katalog“,
+   „On-line katalog“ nebo „Vyhledávání“).
+2. Ověřte, že jde o **Tritius**: na kartě prohlížeče je napsáno „Katalog Tritius | …“
+   a v patičce stránky „© Tritius Solutions“. Jiné katalogy (např. Clavius, KOHA, DaWinci,
+   ARL, Verbis/Portaro) Knihovníček neumí.
+3. Zkopírujte adresu z řádku prohlížeče:
+   - pokud obsahuje `/library/<kód>`, stačí po kód, např. `https://katalog.tsk.sk/library/vkmr`,
+   - jinak stačí začátek, např. `https://tritius.knihovnatrinec.cz`.
+
+   Zbytek adresy (např. `/search?q=…` nebo `/detail/…`) Knihovníček odstraní sám, `https://` není potřeba.
+4. Ověřte, že knihovna půjčuje e-knihy z Palmknihy: vyhledejte v katalogu např. `palmknihy`.
+   U e-knih, které lze vypůjčit, je tlačítko **Půjčit E-knihu**. Pokud tam není,
+   Knihovníček v tomto katalogu nic k vypůjčení nenajde.
+5. V Knihovníčku zvolte **Nastavení → Katalog knihovny → Vlastní adresa…**, zadejte adresu
+   a pak **Heslo do katalogu** (přihlašuje se stejným e-mailem jako do Palmknihy).
+
+Pokud vám jiná knihovna funguje, napište nám ji v [Issues](../../issues) a přidáme ji do menu.
+
 ## Jak se půjčují e-knihy
 
 E-knihu si můžete vypůjčit i přímo na webu své knihovny – Knihovníček
