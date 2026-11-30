@@ -25,6 +25,7 @@ enum class Icon {
     Next,       // pager "›"
     Exit,       // leave the application
     Update,     // automatic updates
+    Search,     // library catalogue
 };
 
 // Draws the icon into the square (x, y, size, size).
