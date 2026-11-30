@@ -47,7 +47,7 @@ súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštart
 | --- | --- |
 | E-mail (Palmknihy a mestská knižnica) | e-mail, ktorým sa prihlasujete do Palmknihy aj do mestskej knižnice |
 | Heslo Palmknihy | heslo do účtu Palmknihy |
-| Mestská knižnica – katalóg | výber z overených knižníc alebo **Vlastná adresa…** katalógu Tritius (pozri [Vyhľadávanie v knižnici](#vyhľadávanie-v-knižnici)) |
+| Mestská knižnica – katalóg | nepovinné – výber z overených knižníc alebo **Vlastná adresa…** katalógu Tritius (pozri [Vyhľadávanie v knižnici](#vyhľadávanie-v-knižnici)) |
 | Heslo do knižnice (väčšinou rodné číslo) | heslo, ktorým sa prihlasujete na webe knižnice – väčšinou rodné číslo; bez neho sa dá len hľadať, nie požičať |
 | Priečinok | kam sa sťahujú knihy; predvolene `Knihovnicek` vo vnútornej pamäti |
 | Sťahovať nové výpožičky pri spustení | po spustení sa pripojí na Wi-Fi a stiahne nové výpožičky (predvolene vypnuté) |
@@ -62,6 +62,10 @@ dajú sa z aplikácie ďalej otvárať aj mazať.
 problémoch ho pošlite) je v `system/knihovnicek.log`.
 
 ## Vyhľadávanie v knižnici
+
+> **Nastavenie knižnice je nepovinné.** Knihovníček funguje aj bez neho: sťahuje, otvára a maže
+> výpožičky z Palmknihy ako doteraz. Knižnicu (katalóg a heslo do knižnice) potrebujete len vtedy,
+> ak chcete e-knihy vyhľadávať a požičiavať priamo v čítačke.
 
 Ak vaša knižnica používa katalóg **Tritius** a požičiava e-knihy z Palmknihy,
 môžete si e-knihu nájsť a požičať priamo v čítačke:

@@ -48,7 +48,7 @@ restarting the e-reader.
 | --- | --- |
 | E-mail (Palmknihy and city library) | the e-mail you use for Palmknihy and for your city library |
 | Palmknihy password | your Palmknihy account password |
-| City library – catalogue | pick one of the verified libraries or a **Custom address…** of a Tritius catalogue (see [Searching the library](#searching-the-library)) |
+| City library – catalogue | optional – pick one of the verified libraries or a **Custom address…** of a Tritius catalogue (see [Searching the library](#searching-the-library)) |
 | Library password (usually your birth number) | the password you use on the library's website – usually your birth number; without it you can search but not borrow |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
 | Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
@@ -63,6 +63,10 @@ The data is stored as plain text in `system/config/knihovnicek.cfg`
 send it when reporting a problem) is in `system/knihovnicek.log`.
 
 ## Searching the library
+
+> **Setting a library is optional.** Knihovníček works without it: it downloads, opens and deletes
+> your Palmknihy loans as before. You only need the library (catalogue and library password) to
+> search for and borrow e-books right on the e-reader.
 
 If your library uses the **Tritius** catalogue and lends Palmknihy e-books, you can
 find and borrow an e-book right on the e-reader:
