@@ -146,4 +146,268 @@ CatResult classifyBorrow(long code, const std::string& location) {
     return CatResult::Unexpected;
 }
 
+// --- search results -------------------------------------------------------------------------------
+
+namespace {
+
+void appendUtf8(std::string& out, unsigned long cp) {
+    if (cp == 0 || cp > 0x10FFFF) return;
+    if (cp < 0x80) {
+        out += static_cast<char>(cp);
+    } else if (cp < 0x800) {
+        out += static_cast<char>(0xC0 | (cp >> 6));
+        out += static_cast<char>(0x80 | (cp & 0x3F));
+    } else if (cp < 0x10000) {
+        out += static_cast<char>(0xE0 | (cp >> 12));
+        out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+        out += static_cast<char>(0x80 | (cp & 0x3F));
+    } else {
+        out += static_cast<char>(0xF0 | (cp >> 18));
+        out += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
+        out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+        out += static_cast<char>(0x80 | (cp & 0x3F));
+    }
+}
+
+std::string decodeEntities(const std::string& s) {
+    static const struct { const char* name; const char* text; } NAMED[] = {
+        {"amp", "&"}, {"lt", "<"}, {"gt", ">"}, {"quot", "\""}, {"apos", "'"}, {"nbsp", " "},
+    };
+    std::string out;
+    for (size_t i = 0; i < s.size(); ++i) {
+        size_t semi = s[i] == '&' ? s.find(';', i) : std::string::npos;
+        if (semi == std::string::npos || semi - i > 10) {
+            out += s[i];
+            continue;
+        }
+        std::string ent = s.substr(i + 1, semi - i - 1);
+        bool done = false;
+        if (ent.size() > 1 && ent[0] == '#') {
+            bool hex = ent[1] == 'x' || ent[1] == 'X';
+            std::string digits = ent.substr(hex ? 2 : 1);
+            if (!digits.empty() && digits.find_first_not_of(hex ? "0123456789abcdefABCDEF" : "0123456789") ==
+                                       std::string::npos) {
+                unsigned long cp = std::stoul(digits, nullptr, hex ? 16 : 10);
+                if (cp == 0xA0) out += ' ';
+                else appendUtf8(out, cp);
+                done = true;
+            }
+        } else {
+            for (const auto& n : NAMED)
+                if (ent == n.name) {
+                    out += n.text;
+                    done = true;
+                }
+        }
+        if (done) i = semi;
+        else out += s[i];
+    }
+    return out;
+}
+
+bool hasClass(const std::string& tag, const std::string& cls) {
+    std::string classes;
+    return attr(tag, "class", classes) && (" " + classes + " ").find(" " + cls + " ") != std::string::npos;
+}
+
+// Text of every showitem-content span (up to its first </span>, as the plugin does).
+std::vector<std::string> contents(const std::string& segment) {
+    std::vector<std::string> items;
+    size_t pos = 0;
+    while ((pos = segment.find("showitem-content", pos)) != std::string::npos) {
+        size_t open = segment.rfind('<', pos), gt = segment.find('>', pos);
+        if (open == std::string::npos || gt == std::string::npos) break;
+        size_t close = segment.find("</span>", gt);
+        if (close == std::string::npos) break;
+        std::string t = htmlText(segment.substr(gt + 1, close - gt - 1));
+        if (!t.empty()) items.push_back(t);
+        pos = gt;
+    }
+    return items;
+}
+
+void addUnique(std::vector<std::string>& list, const std::string& t) {
+    for (const auto& x : list)
+        if (x == t) return;
+    list.push_back(t);
+}
+
+bool audio(const std::string& t) {
+    std::string l = toLower(t);
+    return contains(l, "audio") && !contains(l, "vizu");
+}
+
+long long digitsAfter(const std::string& s, size_t pos) {
+    long long n = 0;
+    while (pos < s.size() && std::isdigit(static_cast<unsigned char>(s[pos]))) n = n * 10 + (s[pos++] - '0');
+    return n;
+}
+
+// Does any href="..." of the block contain part?
+bool hasHref(const std::string& block, const char* part) {
+    size_t pos = 0;
+    while ((pos = block.find("href=", pos)) != std::string::npos) {
+        pos += 5;
+        if (pos >= block.size() || (block[pos] != '"' && block[pos] != '\'')) continue;
+        size_t end = block.find(block[pos], pos + 1);
+        if (end == std::string::npos) break;
+        if (block.substr(pos + 1, end - pos - 1).find(part) != std::string::npos) return true;
+        pos = end;
+    }
+    return false;
+}
+
+Work parseRecord(const std::string& block, long long workId) {
+    Work r;
+    r.workId = workId;
+    size_t wt = block.find("work-type");
+    if (wt != std::string::npos) {
+        size_t open = block.rfind('<', wt), gt = block.find('>', wt);
+        if (open != std::string::npos && gt != std::string::npos) {
+            std::string tag = block.substr(open, gt - open + 1), t;
+            if (attr(tag, "data-original-title", t) || attr(tag, "title", t)) {
+                t = trim(t);
+                while (!t.empty() && (t.back() == '-' || std::isspace(static_cast<unsigned char>(t.back()))))
+                    t.pop_back();
+                r.workType = t;
+            }
+        }
+    }
+    r.ebook = hasHref(block, "/eborrow/");
+    size_t palm = block.find("palmknihy.cz/kniha/");
+    if (palm != std::string::npos) r.palmId = digitsAfter(block, palm + 19);
+
+    // field segments: from <div class="Title|Authors|Publish_info|Keywords"> to the next of them
+    struct Mark { size_t pos; int field; };
+    static const char* const FIELDS[] = {"Title", "Authors", "Publish_info", "Keywords"};
+    std::vector<Mark> marks;
+    size_t pos = 0;
+    while ((pos = block.find("<div", pos)) != std::string::npos) {
+        size_t gt = block.find('>', pos);
+        if (gt == std::string::npos) break;
+        std::string tag = block.substr(pos, gt - pos + 1), cls;
+        if (attr(tag, "class", cls))
+            for (int f = 0; f < 4; ++f)
+                if (cls == FIELDS[f]) marks.push_back({pos, f});
+        pos = gt;
+    }
+    for (size_t i = 0; i < marks.size(); ++i) {
+        size_t stop = i + 1 < marks.size() ? marks[i + 1].pos : block.size();
+        std::string segment = block.substr(marks[i].pos, stop - marks[i].pos);
+        switch (marks[i].field) {
+            case 0:
+                if (r.title.empty()) r.title = htmlText(segment);
+                break;
+            case 2:
+                if (r.publishInfo.empty()) {
+                    auto c = contents(segment);
+                    if (!c.empty()) r.publishInfo = c[0];
+                }
+                break;
+            default:
+                for (const auto& t : contents(segment)) addUnique(marks[i].field == 1 ? r.authors : r.keywords, t);
+        }
+    }
+    if (!r.workType.empty()) {
+        r.audiobook = audio(r.workType);
+    } else {
+        for (const auto& k : r.keywords) r.audiobook = r.audiobook || audio(k);
+    }
+    return r;
+}
+
+int totalOf(const std::string& html) {
+    size_t info = html.find("pagination-info");
+    if (info == std::string::npos) return -1;
+    size_t gt = html.find('>', info), end = html.find("</div>", info);
+    if (gt == std::string::npos || end == std::string::npos || end < gt) return -1;
+    std::string text = htmlText(html.substr(gt + 1, end - gt - 1));
+    for (const char* word : {"celkom", "celkem", "of"}) {
+        size_t p = text.find(word);
+        if (p == std::string::npos) continue;
+        p += std::string(word).size();
+        while (p < text.size() && text[p] == ' ') ++p;
+        long long n = 0;
+        bool any = false;
+        for (; p < text.size(); ++p) {
+            char c = text[p];
+            if (std::isdigit(static_cast<unsigned char>(c))) {
+                n = n * 10 + (c - '0');
+                any = true;
+            } else if (!(any && (c == ' ' || c == '.' || c == ',') && p + 1 < text.size() &&
+                         std::isdigit(static_cast<unsigned char>(text[p + 1])))) {
+                break;
+            }
+        }
+        if (any) return static_cast<int>(n);
+    }
+    return -1;
+}
+
+}  // namespace
+
+std::string htmlText(const std::string& fragment) {
+    std::string noTags;
+    bool inTag = false;
+    for (char c : fragment) {
+        if (c == '<') inTag = true;
+        if (inTag) {
+            if (c == '>') {
+                inTag = false;
+                noTags += ' ';
+            }
+        } else {
+            noTags += c;
+        }
+    }
+    std::string s = decodeEntities(noTags), out;
+    for (size_t i = 0; i < s.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(s[i]);
+        bool space = std::isspace(c) != 0;
+        if (c == 0xC2 && i + 1 < s.size() && static_cast<unsigned char>(s[i + 1]) == 0xA0) {
+            space = true;
+            ++i;
+        }
+        if (space) {
+            if (!out.empty() && out.back() != ' ') out += ' ';
+        } else {
+            out += s[i];
+        }
+    }
+    return trim(out);
+}
+
+SearchPage parseSearch(const std::string& html) {
+    struct Start { size_t pos; long long id; };
+    std::vector<Start> starts;
+    size_t pos = 0;
+    while ((pos = html.find("data-work-id=\"", pos)) != std::string::npos) {
+        size_t open = html.rfind('<', pos), gt = html.find('>', pos);
+        if (open == std::string::npos || gt == std::string::npos) break;
+        std::string tag = html.substr(open, gt - open + 1);
+        if (tag.compare(0, 4, "<div") == 0 && hasClass(tag, "result"))
+            starts.push_back({open, digitsAfter(html, pos + 14)});
+        pos = gt;
+    }
+    SearchPage page;
+    for (size_t i = 0; i < starts.size(); ++i) {
+        size_t stop = i + 1 < starts.size() ? starts[i + 1].pos : html.size();
+        page.works.push_back(parseRecord(html.substr(starts[i].pos, stop - starts[i].pos), starts[i].id));
+    }
+    int total = totalOf(html);
+    page.total = total >= 0 ? total : static_cast<int>(page.works.size());
+    return page;
+}
+
+SearchResult filterBorrowable(const SearchPage& p, const std::string& query, int page) {
+    SearchResult r;
+    r.query = query;
+    r.page = page;
+    for (const Work& w : p.works)
+        if (w.ebook && !w.audiobook) r.works.push_back(w);
+    r.pages = p.total > 0 ? (p.total + KATALOG_PAGE_SIZE - 1) / KATALOG_PAGE_SIZE : 1;
+    r.total = r.pages == 1 ? static_cast<int>(r.works.size()) : p.total;
+    return r;
+}
+
 }  // namespace kn

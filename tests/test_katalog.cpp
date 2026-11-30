@@ -104,3 +104,96 @@ TEST(classify_borrow) {
     CHECK(kn::classifyBorrow(302, "https://h/library/vkmr/eborrow/1?error") == kn::CatResult::Unexpected);
     CHECK(kn::classifyBorrow(200, "") == kn::CatResult::Unexpected);
 }
+
+TEST(html_text) {
+    CHECK_EQ(kn::htmlText(" <b>Ka&amp;Ko</b>\n  &#269;&#x161;&nbsp;x &quot;y&quot; "),
+             std::string("Ka&Ko \xC4\x8D\xC5\xA1 x \"y\""));
+}
+
+TEST(parse_search_tsk) {
+    kn::SearchPage p = kn::parseSearch(fixture("katalog-tsk-search.html"));
+    CHECK_EQ(p.total, 12);
+    CHECK_EQ(p.works.size(), size_t(12));
+    const kn::Work* w = nullptr;
+    for (const auto& x : p.works)
+        if (x.workId == 1477627) w = &x;
+    CHECK(w != nullptr);
+    if (w) {
+        CHECK_EQ(w->title, std::string("Obsluhoval jsem anglick\xC3\xA9ho kr\xC3\xA1le"));
+        CHECK_EQ(w->palmId, 386194LL);
+        CHECK(w->ebook);
+        CHECK(!w->audiobook);
+    }
+    for (const auto& x : p.works)
+        if (x.workId == 1439831)
+            CHECK_EQ(x.authors.empty() ? std::string() : x.authors[0], std::string("Frejtichov\xC3\xA1, Jarmila"));
+}
+
+TEST(parse_search_trinec) {
+    kn::SearchPage p = kn::parseSearch(fixture("katalog-trinec-search.html"));
+    CHECK_EQ(p.total, 97);
+    CHECK_EQ(p.works.size(), size_t(20));
+    int ebooks = 0;
+    for (const auto& x : p.works) ebooks += x.ebook ? 1 : 0;
+    CHECK_EQ(ebooks, 6);
+}
+
+TEST(parse_search_empty) {
+    kn::SearchPage p = kn::parseSearch(fixture("katalog-tsk-empty.html"));
+    CHECK_EQ(p.total, 0);
+    CHECK(p.works.empty());
+}
+
+TEST(filter_borrowable_trinec) {
+    kn::SearchResult r = kn::filterBorrowable(kn::parseSearch(fixture("katalog-trinec-search.html")), "Viewegh", 1);
+    CHECK_EQ(r.works.size(), size_t(6));
+    if (!r.works.empty()) CHECK_EQ(r.works[0].workId, 1910272LL);
+    CHECK_EQ(r.pages, 1);
+    CHECK_EQ(r.total, 6);
+    CHECK_EQ(r.query, std::string("Viewegh"));
+}
+
+TEST(filter_drops_audiobooks) {
+    kn::SearchPage p;
+    kn::Work a;
+    a.workId = 1;
+    a.ebook = true;
+    a.audiobook = true;
+    kn::Work b;
+    b.workId = 2;
+    b.ebook = true;
+    kn::Work c;
+    c.workId = 3;
+    p.total = 3;
+    p.works = {a, b, c};
+    kn::SearchResult r = kn::filterBorrowable(p, "q", 1);
+    CHECK_EQ(r.works.size(), size_t(1));
+    if (!r.works.empty()) CHECK_EQ(r.works[0].workId, 2LL);
+}
+
+TEST(filter_page_without_ebooks) {
+    kn::SearchPage p;
+    kn::Work c;
+    c.workId = 3;
+    p.total = 250;
+    p.works = {c};
+    kn::SearchResult r = kn::filterBorrowable(p, "q", 1);
+    CHECK(r.works.empty());
+    CHECK_EQ(r.pages, 3);
+    CHECK_EQ(r.total, 250);
+}
+
+TEST(audiobook_detection) {
+    std::string html =
+        "<div class=\"result\" data-work-id=\"5\"><span class=\"work-type\" title=\"Audioknihy - \"></span>"
+        "<a href=\"/eborrow/5\">x</a></div>"
+        "<div class=\"result\" data-work-id=\"6\"><span class=\"work-type\" title=\"Audiovizu\xC3\xA1ln\xC3\xAD - \"></span>"
+        "<a href=\"/eborrow/6\">x</a></div>";
+    kn::SearchPage p = kn::parseSearch(html);
+    CHECK_EQ(p.works.size(), size_t(2));
+    if (p.works.size() == 2) {
+        CHECK(p.works[0].audiobook);
+        CHECK_EQ(p.works[0].workType, std::string("Audioknihy"));
+        CHECK(!p.works[1].audiobook);
+    }
+}

@@ -36,4 +36,28 @@ CatResult classifyLogin(long code, const std::string& location);
 // Answer of POST <library>/request-eborrow.
 CatResult classifyBorrow(long code, const std::string& location);
 
+// HTML fragment -> text: tags become spaces, entities decoded, whitespace collapsed, trimmed.
+std::string htmlText(const std::string& fragment);
+
+struct Work {
+    long long workId = 0, palmId = 0;  // palmId 0 = unknown
+    std::string title, publishInfo, workType;
+    std::vector<std::string> authors, keywords;  // no duplicates, page order
+    bool ebook = false, audiobook = false;      // ebook: the record links to .../eborrow/...
+};
+struct SearchPage {
+    int total = 0;  // records of the whole search (all pages)
+    std::vector<Work> works;
+};
+SearchPage parseSearch(const std::string& html);
+
+struct SearchResult {
+    std::string query;
+    int page = 1, pages = 1, total = 0;
+    std::vector<Work> works;  // only e-books that can be borrowed
+};
+// Keeps borrowable e-books (no audiobooks). With one page total counts what is shown, otherwise it is the
+// catalogue's count of all records.
+SearchResult filterBorrowable(const SearchPage& p, const std::string& query, int page);
+
 }  // namespace kn
