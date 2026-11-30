@@ -48,7 +48,7 @@ restarting the e-reader.
 | --- | --- |
 | E-mail (Palmknihy and catalogue) | the e-mail you use for Palmknihy and for the library catalogue |
 | Palmknihy password | your Palmknihy account password |
-| Catalogue address | the address of your library's Tritius catalogue (see [Searching the library](#searching-the-library)) |
+| Library catalogue | pick one of the verified libraries or a **Custom address…** of a Tritius catalogue (see [Searching the library](#searching-the-library)) |
 | Catalogue password | the library catalogue password; without it you can search but not borrow |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
 | Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
@@ -67,8 +67,8 @@ send it when reporting a problem) is in `system/knihovnicek.log`.
 If your library uses the **Tritius** catalogue and lends Palmknihy e-books, you can
 find and borrow an e-book right on the e-reader:
 
-1. In **Settings**, enter the **Catalogue address** (`https://` may be left out) and the
-   **Catalogue password**. The catalogue login uses the same e-mail as Palmknihy.
+1. In **Settings**, tap **Library catalogue** and pick your library (another one can be typed
+   via **Custom address…**, `https://` may be left out). Then enter the **Catalogue password**. The catalogue login uses the same e-mail as Palmknihy.
 2. On the main screen, tap **Search the library** and enter a title or an author.
 3. Tap a book and confirm **Borrow**. The application then offers to download new loans
    (a new loan sometimes takes a moment to appear in Palmknihy).
@@ -84,7 +84,7 @@ Verified addresses (November 2026):
 | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
 | Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
 
-Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
+These libraries are offered right in the menu. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
 or `…/library/<code>`); if one works for you, let us know and we will add it here.
 
 ## How to borrow e-books

@@ -30,7 +30,6 @@ bez počítača.
 
 - Mestská knižnica v Bratislave (systém DaWinci, v neknihy len hľadanie).
 - Audioknihy (aplikácia ich ani nesťahuje), tlačené knihy.
-- Výber knižnice zo zoznamu (je len ručná adresa).
 - Ukladanie histórie hľadaní, obálky kníh vo výsledkoch, detail knihy.
 
 ## Čo by bol neúspech, aj keby to „fungovalo“
@@ -119,9 +118,11 @@ Oba katalógy (TSK aj Třinec) sú ten istý systém, majú rovnaké HTML a spr�
 
 Pribudnú dve položky pod *Heslo* (Palmknihy):
 
-- **Adresa katalógu**: text z klávesnice, predvolene prázdne. Pri uložení sa
-  znormalizuje (`parseCatalogUrl`). Neplatná adresa sa neuloží a zobrazí sa
-  hlásenie s príkladom.
+- **Katalóg knižnice**: menu s overenými knižnicami (`knownCatalogs()`, tie isté
+  ako v README) a položkou **Vlastná adresa…** (požiadavka misko903). Vlastná
+  adresa je text z klávesnice, pri uložení sa znormalizuje (`parseCatalogUrl`).
+  Neplatná adresa sa neuloží a zobrazí sa hlásenie s príkladom. V nastaveniach
+  sa ukazuje názov knižnice, pri vlastnej adrese adresa.
 - Do katalógu sa prihlasuje **rovnakým e-mailom ako do Palmknihy** (misko903:
   „sú vždy rovnaké“). Položka e-mailu sa preto volá **E-mail (Palmknihy a
   katalóg)** a samostatné meno do katalógu nie je.

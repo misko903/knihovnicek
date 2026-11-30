@@ -100,6 +100,23 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
     return true;
 }
 
+// Verified 2026-11-30: an anonymous search finds e-books that can be borrowed (README lists the same).
+const std::vector<KnownCatalog>& knownCatalogs() {
+    static const std::vector<KnownCatalog> list = {
+        {"Verejná knižnica M. Rešetku, Trenčín", "https://katalog.tsk.sk/library/vkmr"},
+        {"Hornonitrianska knižnica, Prievidza", "https://katalog.tsk.sk/library/hnkpd"},
+        {"Považská knižnica, Považská Bystrica", "https://katalog.tsk.sk/library/kniznicapb"},
+        {"Knihovna Třinec", "https://tritius.knihovnatrinec.cz"},
+    };
+    return list;
+}
+
+std::string catalogName(const std::string& url) {
+    for (const auto& c : knownCatalogs())
+        if (url == c.url) return c.name;
+    return std::string();
+}
+
 int ebookArea(const CatalogUrl& u) {
     return u.host == "https://katalog.tsk.sk" && u.code == "vkmr" ? 701 : -1;
 }

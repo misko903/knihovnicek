@@ -256,8 +256,12 @@ void App::buildRows() {
                              [this] { editText(T("email"), &settings_.email, false); }, Icon::Mail});
             rows_.push_back({T("password"), settings_.password.empty() ? T("unset") : "••••••",
                              [this] { editText(T("password"), &settings_.password, true); }, Icon::Key});
-            rows_.push_back({T("cat_url"), settings_.catUrl.empty() ? T("unset") : settings_.catUrl,
-                             [this] { editCatalogUrl(); }, Icon::Search});
+            {
+                std::string name = catalogName(settings_.catUrl);
+                rows_.push_back({T("cat_url"),
+                                 settings_.catUrl.empty() ? T("unset") : name.empty() ? settings_.catUrl : name,
+                                 [this] { chooseCatalog(); }, Icon::Search});
+            }
             rows_.push_back({T("cat_pass"), settings_.catPassword.empty() ? T("unset") : "••••••",
                              [this] { editText(T("cat_pass"), &settings_.catPassword, true); }, Icon::Key});
             rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }, Icon::Folder});
@@ -1102,8 +1106,34 @@ KatalogClient& App::katalog() {
     return *katalog_;
 }
 
+namespace {
+const int CUSTOM_CATALOG = 99;  // menu index of "Custom address…"
+}  // namespace
+
+void App::chooseCatalog() {
+    const auto& list = knownCatalogs();
+    std::vector<std::pair<int, std::string>> items;
+    for (size_t i = 0; i < list.size(); ++i) {
+        bool current = settings_.catUrl == list[i].url;
+        items.push_back({static_cast<int>(i) + 1, std::string(current ? "• " : "") + list[i].name});
+    }
+    items.push_back({CUSTOM_CATALOG, T("cat_custom")});
+    popupMenu(T("cat_url"), items, lastTapX_, lastTapY_, [this](int index) {
+        draw();
+        const auto& known = knownCatalogs();
+        if (index == CUSTOM_CATALOG) {
+            editCatalogUrl();
+        } else if (index >= 1 && index <= static_cast<int>(known.size())) {
+            settings_.catUrl = known[index - 1].url;
+            saveSettings();
+            appLog("catalog: %s", settings_.catUrl.c_str());
+            draw();
+        }
+    });
+}
+
 void App::editCatalogUrl() {
-    keyboard(T("cat_url"), settings_.catUrl, false, [this](bool ok, const std::string& text) {
+    keyboard(T("cat_address"), settings_.catUrl, false, [this](bool ok, const std::string& text) {
         draw();
         if (!ok || text.empty()) return;
         CatalogUrl u;

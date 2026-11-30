@@ -46,7 +46,7 @@ TEST(i18n_all_keys_in_all_languages) {
 TEST(i18n_catalog_keys) {
     const char* const keys[] = {"search", "search_title", "searching", "no_results", "no_ebooks_page", "results",
                                 "next_page", "prev_page", "borrow_q", "borrow", "borrowing", "borrowed",
-                                "borrow_not_yet", "borrow_unknown", "cat_url",
+                                "borrow_not_yet", "borrow_unknown", "cat_url", "cat_custom", "cat_address",
                                 "cat_pass", "no_cat_url", "bad_cat_url", "no_cat_login", "bad_cat_login",
                                 "err_bot_check", "err_catalog", "err_no_catalog", "err_borrow"};
     for (const char* lang : {"en", "cs", "sk"}) {

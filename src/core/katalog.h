@@ -19,6 +19,14 @@ struct CatalogUrl {
 // Accepts what people type or paste: missing or http:// scheme, spaces, a trailing /, the rest of a page
 // address after /library/<code>. false for anything that is not a catalogue address.
 bool parseCatalogUrl(const std::string& input, CatalogUrl& out);
+// Catalogues verified to lend Palmknihy e-books (offered in Settings; any other address can be typed).
+struct KnownCatalog {
+    const char* name;
+    const char* url;  // as CatalogUrl::text()
+};
+const std::vector<KnownCatalog>& knownCatalogs();
+// Name of a known catalogue, "" for any other address.
+std::string catalogName(const std::string& url);
 // Catalogue "area" holding only e-books where it is known (701 for VKMR Trenčín), otherwise -1 (all).
 int ebookArea(const CatalogUrl& u);
 std::string urlEncode(const std::string& s);  // unreserved characters kept, space -> %20

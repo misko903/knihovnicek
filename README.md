@@ -47,7 +47,7 @@ súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštart
 | --- | --- |
 | E-mail (Palmknihy a katalóg) | e-mail, ktorým sa prihlasujete do Palmknihy aj do katalógu knižnice |
 | Heslo Palmknihy | heslo do účtu Palmknihy |
-| Adresa katalógu | adresa katalógu Tritius vašej knižnice (pozri [Vyhľadávanie v knižnici](#vyhľadávanie-v-knižnici)) |
+| Katalóg knižnice | výber z overených knižníc alebo **Vlastná adresa…** katalógu Tritius (pozri [Vyhľadávanie v knižnici](#vyhľadávanie-v-knižnici)) |
 | Heslo do katalógu | heslo do katalógu knižnice; bez neho sa dá len hľadať, nie požičať |
 | Priečinok | kam sa sťahujú knihy; predvolene `Knihovnicek` vo vnútornej pamäti |
 | Sťahovať nové výpožičky pri spustení | po spustení sa pripojí na Wi-Fi a stiahne nové výpožičky (predvolene vypnuté) |
@@ -66,7 +66,8 @@ problémoch ho pošlite) je v `system/knihovnicek.log`.
 Ak vaša knižnica používa katalóg **Tritius** a požičiava e-knihy z Palmknihy,
 môžete si e-knihu nájsť a požičať priamo v čítačke:
 
-1. V **Nastaveniach** zadajte **Adresu katalógu** (stačí aj bez `https://`) a **Heslo do katalógu**.
+1. V **Nastaveniach** ťuknite na **Katalóg knižnice** a vyberte svoju knižnicu (inú zadáte cez
+   **Vlastná adresa…**, stačí aj bez `https://`). Potom zadajte **Heslo do katalógu**.
    Do katalógu sa prihlasuje rovnakým e-mailom ako do Palmknihy.
 2. Na hlavnej obrazovke ťuknite na **Vyhľadať v knižnici** a zadajte názov alebo autora.
 3. Ťuknite na knihu a potvrďte **Požičať**. Potom aplikácia ponúkne stiahnutie nových
@@ -83,7 +84,7 @@ Overené adresy (november 2026):
 | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
 | Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
 
-Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
+Tieto knižnice sú priamo v menu. Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
 alebo `…/library/<kód>`); ak vám funguje, dajte vedieť a pridáme ju sem.
 
 ## Ako sa požičiavajú e-knihy

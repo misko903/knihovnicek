@@ -216,3 +216,18 @@ TEST(strip_query_drops_session_id) {
     CHECK_EQ(kn::stripQuery("https://h/library/vkmr/;jsessionid=ABC123"), std::string("https://h/library/vkmr/"));
     CHECK_EQ(kn::stripQuery("https://h/x;jsessionid=A?b=1"), std::string("https://h/x"));
 }
+
+TEST(known_catalogs) {
+    const auto& list = kn::knownCatalogs();
+    CHECK_EQ(list.size(), size_t(4));
+    for (const auto& c : list) {
+        kn::CatalogUrl u;
+        CHECK(kn::parseCatalogUrl(c.url, u));
+        CHECK_EQ(u.text(), std::string(c.url));  // stored as is, matches what the settings keep
+        CHECK(std::string(c.name).size() > 0);
+    }
+    CHECK_EQ(kn::catalogName("https://tritius.knihovnatrinec.cz"), std::string("Knihovna T\xC5\x99inec"));
+    CHECK_EQ(kn::catalogName("https://katalog.tsk.sk/library/vkmr"),
+             std::string("Verejn\xC3\xA1 kni\xC5\xBEnica M. Re\xC5\xA1\x65tku, Tren\xC4\x8D\xC3\xADn"));
+    CHECK_EQ(kn::catalogName("https://katalog.tsk.sk/library/gmab"), std::string(""));
+}

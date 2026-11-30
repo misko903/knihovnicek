@@ -93,6 +93,7 @@ private:
     void about();
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
+    void chooseCatalog();   // menu: known libraries + a custom address
     void editCatalogUrl();
     void searchDialog();
     void runSearch(const std::string& query, int page);
