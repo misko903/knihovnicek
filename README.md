@@ -86,6 +86,8 @@ Overené adresy (november 2026):
 | Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` |
 | Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |
 | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
+| Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |
+| Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |
 | Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |
 | Městská knihovna Děčín | `https://decin.tritius.cz` |
 | Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |
@@ -115,6 +117,13 @@ V týchto katalógoch sa 30. 11. 2026 nenašli žiadne e-knihy, ktoré by sa dal
 | TN osvetové stredisko | `https://katalog.tsk.sk/library/tnos` |
 | Trenčianske múzeum | `https://katalog.tsk.sk/library/muzeumtn` |
 | VM v Považskej Bystrici | `https://katalog.tsk.sk/library/muzeumpb` |
+| Verejná knižnica Jána Bocatia, Košice | `https://vkjb.tritius.sk` |
+| Krajská knižnica v Žiline | `https://zsk.tritius.sk` |
+| Kysucká knižnica v Čadci | `https://zsk.tritius.sk/library/cadca` |
+| Liptovská knižnica, Liptovský Mikuláš | `https://zsk.tritius.sk/library/liptovskymikulas` |
+| Oravská knižnica, Dolný Kubín | `https://zsk.tritius.sk/library/dolnykubin` |
+| Turčianska knižnica v Martine | `https://zsk.tritius.sk/library/martin` |
+| Súborný katalóg Žilinského kraja | `https://zsk.tritius.sk/library/skzsk` |
 | Obecní knihovna Bocanovice | `https://tritius.knihovnatrinec.cz/library/Obk_bocanovice` |
 | Bukovec | `https://tritius.knihovnatrinec.cz/library/bukovec` |
 | Dolní Lomná | `https://tritius.knihovnatrinec.cz/library/dolnilomna` |

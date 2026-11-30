@@ -107,6 +107,8 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Verejná knižnica M. Rešetku, Trenčín", "https://katalog.tsk.sk/library/vkmr"},
         {"Hornonitrianska knižnica, Prievidza", "https://katalog.tsk.sk/library/hnkpd"},
         {"Považská knižnica, Považská Bystrica", "https://katalog.tsk.sk/library/kniznicapb"},
+        {"Knižnica Petržalka, Bratislava", "https://petrzalka.tritius.sk"},
+        {"Spišská knižnica, Spišská Nová Ves", "https://snv.tritius.sk"},
         {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz"},
         {"Městská knihovna Děčín", "https://decin.tritius.cz"},
         {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz"},
