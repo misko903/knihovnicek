@@ -50,11 +50,13 @@ size_t writeHeader(char* ptr, size_t size, size_t n, void* user) {
     if (line.compare(0, 5, "HTTP/") == 0) {  // a new answer (after a redirect)
         r->contentType.clear();
         r->contentDisposition.clear();
+        r->location.clear();
     } else if (colon != std::string::npos) {
         std::string name = toLower(line.substr(0, colon));
         std::string value = trim(line.substr(colon + 1));
         if (name == "content-type") r->contentType = value;
         else if (name == "content-disposition") r->contentDisposition = value;
+        else if (name == "location") r->location = value;
     }
     return size * n;
 }
@@ -64,9 +66,13 @@ struct Headers {
     ~Headers() { curl_slist_free_all(list); }
 };
 
-void common(CURL* c, long timeoutSec) {
+void common(CURL* c, long timeoutSec, bool follow, void* share) {
     curl_easy_setopt(c, CURLOPT_USERAGENT, USER_AGENT);
-    curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(c, CURLOPT_FOLLOWLOCATION, follow ? 1L : 0L);
+    if (share) {
+        curl_easy_setopt(c, CURLOPT_SHARE, static_cast<CURLSH*>(share));
+        curl_easy_setopt(c, CURLOPT_COOKIEFILE, "");  // switches the cookie engine on
+    }
     curl_easy_setopt(c, CURLOPT_MAXREDIRS, 10L);
     curl_easy_setopt(c, CURLOPT_CONNECTTIMEOUT, 30L);
     curl_easy_setopt(c, CURLOPT_TIMEOUT, timeoutSec);
@@ -87,7 +93,29 @@ int progress(void* user, curl_off_t dltotal, curl_off_t dlnow, curl_off_t, curl_
 
 void Http::globalInit() { curl_global_init(CURL_GLOBAL_DEFAULT); }
 Http::Http() {}
-Http::~Http() {}
+Http::~Http() {
+    if (share_) curl_share_cleanup(static_cast<CURLSH*>(share_));
+}
+
+void Http::enableCookies() {
+    if (share_) return;
+    CURLSH* sh = curl_share_init();
+    if (!sh) return;
+    curl_share_setopt(sh, CURLSHOPT_SHARE, CURL_LOCK_DATA_COOKIE);
+    share_ = sh;
+}
+
+void Http::setCookie(const std::string& host, const std::string& name, const std::string& value) {
+    if (!share_) return;
+    CURL* c = curl_easy_init();
+    if (!c) return;
+    curl_easy_setopt(c, CURLOPT_SHARE, static_cast<CURLSH*>(share_));
+    curl_easy_setopt(c, CURLOPT_COOKIEFILE, "");
+    // Netscape cookie file line: domain, include subdomains, path, secure, expiry, name, value
+    std::string line = host + "\tFALSE\t/\tFALSE\t0\t" + name + "\t" + value;
+    curl_easy_setopt(c, CURLOPT_COOKIELIST, line.c_str());
+    curl_easy_cleanup(c);
+}
 
 int Http::perform(void* handle, std::string& err) {
     CURL* c = static_cast<CURL*>(handle);
@@ -139,7 +167,7 @@ bool Http::request(const std::string& method, const std::string& url, const std:
     out = HttpResponse();
     Headers h;
     for (const auto& line : headers) h.list = curl_slist_append(h.list, line.c_str());
-    common(c, timeoutSec);
+    common(c, timeoutSec, follow_, share_);
     curl_easy_setopt(c, CURLOPT_URL, url.c_str());
     curl_easy_setopt(c, CURLOPT_HTTPHEADER, h.list);
     curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, writeString);
@@ -197,7 +225,7 @@ bool Http::fetchPart(const std::string& url, const std::string& part, long timeo
         return false;
     }
     r = HttpResponse();
-    common(c, timeoutSec);
+    common(c, timeoutSec, follow_, share_);
     curl_easy_setopt(c, CURLOPT_URL, url.c_str());
     curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, writeFile);
     curl_easy_setopt(c, CURLOPT_WRITEDATA, f);

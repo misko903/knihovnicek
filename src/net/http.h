@@ -10,6 +10,7 @@ namespace kn {
 struct HttpResponse {
     long code = 0;
     std::string body, contentType, contentDisposition;
+    std::string location;  // Location header of the last answer (redirects not followed)
 };
 
 class Http {
@@ -30,7 +31,14 @@ public:
         std::atomic<long long>* now = nullptr;
         std::atomic<long long>* total = nullptr;
     };
+    // Keeps cookies between this object's requests (off by default).
+    void enableCookies();
+    // Adds a cookie for host (without scheme, e.g. "katalog.tsk.sk"); needs enableCookies().
+    void setCookie(const std::string& host, const std::string& name, const std::string& value);
+    // false: redirects are returned (code 3xx + location) instead of followed. Default true.
+    void setFollowRedirects(bool follow) { follow_ = follow; }
     // curl's verbose output goes to this file (diagnostics); nullptr switches it off.
+    // Never on an object that sends passwords or cookies: verbose output prints the headers.
     void setDebugFile(FILE* f) { debug_ = f; }
     Http(const Http&) = delete;
     Http& operator=(const Http&) = delete;
@@ -55,6 +63,8 @@ private:
     std::string caFile_;  // empty: system default
     bool caResolved_ = false;
     FILE* debug_ = nullptr;
+    void* share_ = nullptr;  // CURLSH* holding the cookies, nullptr = no cookies
+    bool follow_ = true;
     Progress progress_;
 };
 
