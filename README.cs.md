@@ -86,7 +86,15 @@ Ověřené adresy (listopad 2026):
 | Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` |
 | Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |
 | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
+| Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |
+| Městská knihovna Děčín | `https://decin.tritius.cz` |
+| Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |
+| Městská knihovna Most | `https://most.tritius.cz` |
+| Knihovna města Olomouce | `https://tritius.kmol.cz` |
+| Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |
 | Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
+| Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |
+| Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |
 
 Tyto knihovny jsou přímo v menu. Adresa jiné knihovny s katalogem Tritius vypadá podobně (např. `https://tritius.<knihovna>.cz`
 nebo `…/library/<kód>`); pokud vám funguje, dejte vědět a přidáme ji sem.
@@ -168,7 +176,9 @@ Aplikace zatím:
 
 - běží na PocketBookách s firmwarem 6.x (vyzkoušeno na PocketBook Verse Pro),
 - pracuje jen s e-knihami (audioknihy přeskakuje),
-- hledá jen v katalozích Tritius (ne např. v Městské knihovně v Bratislavě).
+- hledá jen v katalozích Tritius (ne např. v Městské knihovně v Bratislavě),
+- neumí pracovat s katalogy Tritius chráněnými ověřením „Human Verification“ (CAPTCHA) –
+  např. Knihovna města Ostravy a Krajská knihovna Vysočiny.
 
 Aktivní výpůjčku, jejíž soubor smažete, aplikace skryje až do vypršení lhůty,
 takže se už znovu nestahuje.

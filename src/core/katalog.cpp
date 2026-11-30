@@ -101,12 +101,21 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 }
 
 // Verified 2026-11-30: an anonymous search finds e-books that can be borrowed (README lists the same).
+// Not offered: tritius.kmo.cz (Ostrava) and tritius.kkvysociny.cz sit behind a CAPTCHA ("/challenge").
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
         {"Verejná knižnica M. Rešetku, Trenčín", "https://katalog.tsk.sk/library/vkmr"},
         {"Hornonitrianska knižnica, Prievidza", "https://katalog.tsk.sk/library/hnkpd"},
         {"Považská knižnica, Považská Bystrica", "https://katalog.tsk.sk/library/kniznicapb"},
+        {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz"},
+        {"Městská knihovna Děčín", "https://decin.tritius.cz"},
+        {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz"},
+        {"Městská knihovna Most", "https://most.tritius.cz"},
+        {"Knihovna města Olomouce", "https://tritius.kmol.cz"},
+        {"Krajská knihovna v Pardubicích", "https://kkpce.tritius.cz"},
         {"Knihovna Třinec", "https://tritius.knihovnatrinec.cz"},
+        {"Knihovna BBB, Uherské Hradiště", "https://knihovnabbb.tritius.cz"},
+        {"Knihovna Ústeckého kraje, Ústí nad Labem", "https://tritius.knihovnauk.cz"},
     };
     return list;
 }
