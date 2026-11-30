@@ -87,6 +87,49 @@ Ověřené adresy (listopad 2026):
 Tyto knihovny jsou přímo v menu. Adresa jiné knihovny s katalogem Tritius vypadá podobně (např. `https://tritius.<knihovna>.cz`
 nebo `…/library/<kód>`); pokud vám funguje, dejte vědět a přidáme ji sem.
 
+<details>
+<summary>Další katalogy Tritius (bez e-knih k vypůjčení)</summary>
+
+V těchto katalozích se 30. 11. 2026 nenašly žádné e-knihy, které by šlo vypůjčit. Pokud to knihovna změní, lze je zadat přes **Vlastní adresa…**.
+
+| Knihovna | Adresa |
+| --- | --- |
+| CTK v Myjave | `https://katalog.tsk.sk/library/ctk` |
+| GMAB v Trenčíne | `https://katalog.tsk.sk/library/gmab` |
+| HNM v Prievidzi | `https://katalog.tsk.sk/library/hnm` |
+| Hvezdáreň v Partizánskom | `https://katalog.tsk.sk/library/hvezdaren` |
+| POS v Považskej Bystrici | `https://katalog.tsk.sk/library/pospb` |
+| RKC v Prievidzi | `https://katalog.tsk.sk/library/rkc` |
+| TN osvetové stredisko | `https://katalog.tsk.sk/library/tnos` |
+| Trenčianske múzeum | `https://katalog.tsk.sk/library/muzeumtn` |
+| VM v Považskej Bystrici | `https://katalog.tsk.sk/library/muzeumpb` |
+| Obecní knihovna Bocanovice | `https://tritius.knihovnatrinec.cz/library/Obk_bocanovice` |
+| Bukovec | `https://tritius.knihovnatrinec.cz/library/bukovec` |
+| Dolní Lomná | `https://tritius.knihovnatrinec.cz/library/dolnilomna` |
+| Dolní Tošanovice | `https://tritius.knihovnatrinec.cz/library/dolnitosanovic` |
+| Hnojník | `https://tritius.knihovnatrinec.cz/library/hnojnik` |
+| Horní Lomná | `https://tritius.knihovnatrinec.cz/library/hornilomna` |
+| Horní Tošanovice | `https://tritius.knihovnatrinec.cz/library/hornitosanovice` |
+| Hrádek | `https://tritius.knihovnatrinec.cz/library/hradek` |
+| Komorní Lhotka | `https://tritius.knihovnatrinec.cz/library/komornilhotka` |
+| Košařiska | `https://tritius.knihovnatrinec.cz/library/kosariska` |
+| Milíkov | `https://tritius.knihovnatrinec.cz/library/milikov` |
+| Mosty u Jablunkova | `https://tritius.knihovnatrinec.cz/library/mosty` |
+| Návsí | `https://tritius.knihovnatrinec.cz/library/navsi` |
+| Nýdek | `https://tritius.knihovnatrinec.cz/library/nydek` |
+| Písek | `https://tritius.knihovnatrinec.cz/library/pisek` |
+| Ropice | `https://tritius.knihovnatrinec.cz/library/ropice` |
+| Řeka | `https://tritius.knihovnatrinec.cz/library/reka` |
+| Smilovice | `https://tritius.knihovnatrinec.cz/library/smilovice` |
+| Střítež | `https://tritius.knihovnatrinec.cz/library/stritez` |
+| Třanovice | `https://tritius.knihovnatrinec.cz/library/tranovice` |
+| Vělopolí | `https://tritius.knihovnatrinec.cz/library/velopoli` |
+| Vendryně | `https://tritius.knihovnatrinec.cz/library/vendryne` |
+| Souborný katalog Třinecka | `https://tritius.knihovnatrinec.cz/library/skat` |
+| Výměnné soubory | `https://tritius.knihovnatrinec.cz/library/region` |
+
+</details>
+
 ## Jak se půjčují e-knihy
 
 E-knihu si můžete vypůjčit i přímo na webu své knihovny – Knihovníček
