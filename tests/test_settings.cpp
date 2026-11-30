@@ -56,13 +56,21 @@ TEST(settings_catalog_roundtrip) {
     CHECK_EQ(old.catLogin(), std::string("a@b.sk"));
     CHECK(!old.hasCatLogin());
     old.catUrl = "https://katalog.tsk.sk/library/vkmr";
-    old.catUser = "12345";
     old.catPassword = "p=1\n";
     kn::Settings t;
     t.parse(old.serialize());
     CHECK_EQ(t.catUrl, old.catUrl);
-    CHECK_EQ(t.catLogin(), std::string("12345"));
+    CHECK_EQ(t.catLogin(), std::string("a@b.sk"));
     CHECK_EQ(t.catPassword, std::string("p=1\n"));
     CHECK(t.hasCatLogin());
     CHECK_EQ(t.email, std::string("a@b.sk"));
+}
+
+TEST(settings_catalog_login_is_the_email) {
+    kn::Settings s;
+    s.parse("email=a@b.sk\ncat_user=12345\ncat_pass=x\n");  // cat_user from a test build is ignored
+    CHECK_EQ(s.catLogin(), std::string("a@b.sk"));
+    CHECK(s.serialize().find("cat_user") == std::string::npos);
+    s.email.clear();
+    CHECK(!s.hasCatLogin());
 }

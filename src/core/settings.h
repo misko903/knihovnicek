@@ -14,9 +14,9 @@ struct Settings {
     long long updateChecked = 0;    // time of the last automatic check
     bool autoDownload = false;      // download new loans when the application starts
     bool autoClean = false;         // delete files of expired loans when the application starts
-    std::string catUrl, catUser, catPassword;  // library catalogue (Tritius); catUser "" = the e-mail
+    std::string catUrl, catPassword;  // library catalogue (Tritius); it logs in with the same e-mail
     bool hasLogin() const { return !email.empty() && !password.empty(); }
-    std::string catLogin() const { return catUser.empty() ? email : catUser; }
+    std::string catLogin() const { return email; }
     bool hasCatLogin() const { return !catLogin().empty() && !catPassword.empty(); }
     bool parse(const std::string& text);
     std::string serialize() const;

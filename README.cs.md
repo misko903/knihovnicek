@@ -45,9 +45,9 @@ soubor si uloží jako `view.json.knihovnicek.bak`). Ikona se ukáže po restart
 
 | Položka | Význam |
 | --- | --- |
-| E-mail / heslo Palmknihy | přihlášení do účtu Palmknihy |
+| E-mail (Palmknihy a katalog) | e-mail, kterým se přihlašujete do Palmknihy i do katalogu knihovny |
+| Heslo Palmknihy | heslo do účtu Palmknihy |
 | Adresa katalogu | adresa katalogu Tritius vaší knihovny (viz [Hledání v knihovně](#hledání-v-knihovně)) |
-| Přihlašovací jméno do katalogu | e-mail nebo číslo čtenáře podle knihovny; když ho nezadáte, použije se e-mail Palmknihy |
 | Heslo do katalogu | heslo do katalogu knihovny; bez něj lze jen hledat, ne půjčovat |
 | Složka | kam se stahují knihy; výchozí `Knihovnicek` ve vnitřní paměti |
 | Stahovat nové výpůjčky při spuštění | po spuštění se připojí k Wi-Fi a stáhne nové výpůjčky (výchozí vypnuto) |
@@ -66,9 +66,8 @@ potížích ho pošlete) je v `system/knihovnicek.log`.
 Pokud vaše knihovna používá katalog **Tritius** a půjčuje e-knihy z Palmknihy,
 můžete si e-knihu najít a vypůjčit přímo ve čtečce:
 
-1. V **Nastavení** zadejte **Adresu katalogu** (stačí i bez `https://`), případně
-   **Přihlašovací jméno** (e-mail nebo číslo čtenáře – podle toho, jak se
-   přihlašujete na webu knihovny) a **Heslo do katalogu**.
+1. V **Nastavení** zadejte **Adresu katalogu** (stačí i bez `https://`) a **Heslo do katalogu**.
+   Do katalogu se přihlašuje stejným e-mailem jako do Palmknihy.
 2. Na hlavní obrazovce ťukněte na **Hledat v knihovně** a zadejte název nebo autora.
 3. Ťukněte na knihu a potvrďte **Půjčit**. Pak aplikace nabídne stažení nových
    výpůjček (nová výpůjčka se v Palmknihy někdy objeví až za chvíli).

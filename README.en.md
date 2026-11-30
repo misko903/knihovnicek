@@ -46,9 +46,9 @@ restarting the e-reader.
 
 | Item | Meaning |
 | --- | --- |
-| Palmknihy e-mail / password | login to your Palmknihy account |
+| E-mail (Palmknihy and catalogue) | the e-mail you use for Palmknihy and for the library catalogue |
+| Palmknihy password | your Palmknihy account password |
 | Catalogue address | the address of your library's Tritius catalogue (see [Searching the library](#searching-the-library)) |
-| Catalogue login | e-mail or reader number, depending on the library; when empty, the Palmknihy e-mail is used |
 | Catalogue password | the library catalogue password; without it you can search but not borrow |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
 | Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
@@ -67,9 +67,8 @@ send it when reporting a problem) is in `system/knihovnicek.log`.
 If your library uses the **Tritius** catalogue and lends Palmknihy e-books, you can
 find and borrow an e-book right on the e-reader:
 
-1. In **Settings**, enter the **Catalogue address** (`https://` may be left out) and, if
-   needed, the **Catalogue login** (e-mail or reader number – whatever you use on the
-   library's website) and the **Catalogue password**.
+1. In **Settings**, enter the **Catalogue address** (`https://` may be left out) and the
+   **Catalogue password**. The catalogue login uses the same e-mail as Palmknihy.
 2. On the main screen, tap **Search the library** and enter a title or an author.
 3. Tap a book and confirm **Borrow**. The application then offers to download new loans
    (a new loan sometimes takes a moment to appear in Palmknihy).

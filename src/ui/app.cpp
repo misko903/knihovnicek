@@ -258,8 +258,6 @@ void App::buildRows() {
                              [this] { editText(T("password"), &settings_.password, true); }, Icon::Key});
             rows_.push_back({T("cat_url"), settings_.catUrl.empty() ? T("unset") : settings_.catUrl,
                              [this] { editCatalogUrl(); }, Icon::Search});
-            rows_.push_back({T("cat_user"), settings_.catUser.empty() ? T("cat_user_default") : settings_.catUser,
-                             [this] { editText(T("cat_user"), &settings_.catUser, false); }, Icon::Mail});
             rows_.push_back({T("cat_pass"), settings_.catPassword.empty() ? T("unset") : "••••••",
                              [this] { editText(T("cat_pass"), &settings_.catPassword, true); }, Icon::Key});
             rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }, Icon::Folder});

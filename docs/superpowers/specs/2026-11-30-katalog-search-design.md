@@ -117,14 +117,14 @@ Oba katalógy (TSK aj Třinec) sú ten istý systém, majú rovnaké HTML a spr�
 
 ### Nastavenia (moje rozhodnutia)
 
-Pribudnú tri položky pod *Heslo* (Palmknihy):
+Pribudnú dve položky pod *Heslo* (Palmknihy):
 
 - **Adresa katalógu**: text z klávesnice, predvolene prázdne. Pri uložení sa
   znormalizuje (`parseCatalogUrl`). Neplatná adresa sa neuloží a zobrazí sa
   hlásenie s príkladom.
-- **Meno do katalógu**: predvolene prázdne, a vtedy sa použije e-mail
-  z Palmknihy (ako v plugine). Zobrazuje sa ako „(e-mail z Palmknihy)“. České
-  knižnice často prihlasujú číslom čitateľa, preto sa dá zmeniť.
+- Do katalógu sa prihlasuje **rovnakým e-mailom ako do Palmknihy** (misko903:
+  „sú vždy rovnaké“). Položka e-mailu sa preto volá **E-mail (Palmknihy a
+  katalóg)** a samostatné meno do katalógu nie je.
 - **Heslo do katalógu**: zobrazuje sa ako `••••••`.
 
 ### Obrazovky (moje rozhodnutia)
@@ -138,7 +138,7 @@ Knihovníček
  │                          → „Požičané“ + Stiahnuť nové výpožičky / Neskôr
  ├ Stiahnuť nové výpožičky
  ├ Zmazať prepadnuté knihy
- ├ Nastavenia              → … Adresa katalógu, Meno do katalógu, Heslo do katalógu
+ ├ Nastavenia              → E-mail (Palmknihy a katalóg), …, Adresa katalógu, Heslo do katalógu
  └ O aplikácii
 ```
 
@@ -178,8 +178,8 @@ e-knihy“ a ponúkne sa *Ďalšia strana*, prázdne výsledky sa nehlásia ako
 Do všetkých troch README pribudne sekcia o vyhľadávaní a tabuľka overených
 adries (TSK: kódy knižníc z `nk_katalog.lua` ako `https://katalog.tsk.sk/library/<kód>`;
 Třinec: `https://tritius.knihovnatrinec.cz` a pobočky `…/library/<kód>`, ak
-požičiavajú e-knihy). Pribudne aj poznámka, že prihlasovacie meno je e-mail
-alebo číslo čitateľa podľa knižnice.
+požičiavajú e-knihy). Pribudne aj poznámka, že do katalógu sa prihlasuje
+rovnakým e-mailom ako do Palmknihy.
 
 ## Čo zostáva na staviteľa
 
