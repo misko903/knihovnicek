@@ -26,7 +26,8 @@ vypožičané e-knihy z Palmknihy sa stiahnu do čítačky a otvoria sa v bežne
 
 ## Mimo prvej verzie
 
-- Vyhľadávanie a požičiavanie z katalógu tsk.sk (príde v ďalšej verzii).
+- Vyhľadávanie a požičiavanie z katalógu tsk.sk (príde v ďalšej verzii; návrh:
+  `2026-11-30-katalog-search-design.md`).
 - Samoaktualizácia a automatické mazanie prepadnutých kníh na pozadí.
 - Audioknihy (rovnako ako v plugine sa preskakujú).
 - Staré čítačky s firmvérom 5.x (prípadne neskôr ako samostatný build).

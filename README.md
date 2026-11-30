@@ -17,11 +17,13 @@ Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://gi
 
 - **Moje výpožičky** – zoznam aktuálnych výpožičiek z Palmknihy (s dátumom
   vypršania; výpožičky, ktoré končia do 3 dní, ukáže už na hlavnej obrazovke); ťuknutím knihu stiahnete, otvoríte alebo zmažete,
+- **Vyhľadať v knižnici** – nájde e-knihy v katalógu vašej knižnice (systém Tritius)
+  a ťuknutím si knihu požičiate; potom ju stiahnete ako ostatné výpožičky,
 - **Stiahnuť nové výpožičky** – stiahne všetky e-knihy, ktoré ešte nemáte,
 - **Zmazať prepadnuté knihy** – zmaže súbory výpožičiek, ktorým skončila lehota,
-- **Nastavenia** – prihlásenie do Palmknihy a priečinok na knihy (aj na SD karte).
+- **Nastavenia** – prihlásenie do Palmknihy, adresa katalógu knižnice a priečinok na knihy (aj na SD karte).
 
-Načítavanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie je v slovenčine,
+Načítavanie, hľadanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie je v slovenčine,
 češtine a angličtine podľa jazyka čítačky.
 
 ## Inštalácia
@@ -44,6 +46,9 @@ súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštart
 | Položka | Význam |
 | --- | --- |
 | E-mail / heslo Palmknihy | prihlásenie do účtu Palmknihy |
+| Adresa katalógu | adresa katalógu Tritius vašej knižnice (pozri [Vyhľadávanie v knižnici](#vyhľadávanie-v-knižnici)) |
+| Prihlasovacie meno do katalógu | e-mail alebo číslo čitateľa podľa knižnice; ak ho nezadáte, použije sa e-mail Palmknihy |
+| Heslo do katalógu | heslo do katalógu knižnice; bez neho sa dá len hľadať, nie požičať |
 | Priečinok | kam sa sťahujú knihy; predvolene `Knihovnicek` vo vnútornej pamäti |
 | Sťahovať nové výpožičky pri spustení | po spustení sa pripojí na Wi-Fi a stiahne nové výpožičky (predvolene vypnuté) |
 | Mazať prepadnuté knihy pri spustení | po spustení zmaže súbory výpožičiek, ktorým skončila lehota (predvolene vypnuté) |
@@ -56,9 +61,35 @@ dajú sa z aplikácie ďalej otvárať aj mazať.
 (stav výpožičiek v `knihovnicek-books.json`). Záznam o činnosti (pri
 problémoch ho pošlite) je v `system/knihovnicek.log`.
 
+## Vyhľadávanie v knižnici
+
+Ak vaša knižnica používa katalóg **Tritius** a požičiava e-knihy z Palmknihy,
+môžete si e-knihu nájsť a požičať priamo v čítačke:
+
+1. V **Nastaveniach** zadajte **Adresu katalógu** (stačí aj bez `https://`), prípadne
+   **Prihlasovacie meno** (e-mail alebo číslo čitateľa – podľa toho, ako sa
+   prihlasujete na webe knižnice) a **Heslo do katalógu**.
+2. Na hlavnej obrazovke ťuknite na **Vyhľadať v knižnici** a zadajte názov alebo autora.
+3. Ťuknite na knihu a potvrďte **Požičať**. Potom aplikácia ponúkne stiahnutie nových
+   výpožičiek (nová výpožička sa v Palmknihy niekedy objaví až o chvíľu).
+
+Zobrazujú sa len e-knihy, ktoré sa dajú požičať (audioknihy a tlačené knihy nie).
+
+Overené adresy (november 2026):
+
+| Knižnica / Knihovna / Library | Adresa / Address |
+| --- | --- |
+| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` |
+| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |
+| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
+| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
+
+Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
+alebo `…/library/<kód>`); ak vám funguje, dajte vedieť a pridáme ju sem.
+
 ## Ako sa požičiavajú e-knihy
 
-E-knihu si môžete požičať priamo na webovej stránke svojej knižnice – Knihovníček
+E-knihu si môžete požičať aj priamo na webovej stránke svojej knižnice – Knihovníček
 potom výpožičku stiahne do čítačky. Návod na registráciu a požičiavanie
 e-kníh (vrátane prepojenia knižničného účtu s Palmknihy) nájdete na webovej
 stránke vašej knižnice.
@@ -69,7 +100,7 @@ Aplikácia zatiaľ:
 
 - beží na PocketBookoch s firmvérom 6.x (vyskúšané na PocketBook Verse Pro),
 - pracuje len s e-knihami (audioknihy preskakuje),
-- nevie vyhľadávať v katalógu knižnice (to vie [plugin pre KOReader](https://github.com/misko903/knihovnicek.koplugin)).
+- vyhľadáva len v katalógoch Tritius (nie napr. v Mestskej knižnici v Bratislave).
 
 Aktívnu výpožičku, ktorej súbor zmažete, aplikácia skryje až do vypršania lehoty,
 takže sa už nesťahuje znova.

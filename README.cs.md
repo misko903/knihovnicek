@@ -17,11 +17,13 @@ Co umí:
 
 - **Moje výpůjčky** – seznam aktuálních výpůjček z Palmknihy (s datem
   vypršení; výpůjčky, které končí do 3 dnů, ukáže už na hlavní obrazovce); ťuknutím knihu stáhnete, otevřete nebo smažete,
+- **Hledat v knihovně** – najde e-knihy v katalogu vaší knihovny (systém Tritius)
+  a ťuknutím si knihu vypůjčíte; pak ji stáhnete jako ostatní výpůjčky,
 - **Stáhnout nové výpůjčky** – stáhne všechny e-knihy, které ještě nemáte,
 - **Smazat prošlé knihy** – smaže soubory výpůjček, kterým skončila lhůta,
-- **Nastavení** – přihlášení do Palmknihy a složka pro knihy (i na SD kartě).
+- **Nastavení** – přihlášení do Palmknihy, adresa katalogu knihovny a složka pro knihy (i na SD kartě).
 
-Načítání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
+Načítání, hledání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
 češtině a angličtině podle jazyka čtečky.
 
 ## Instalace
@@ -44,6 +46,9 @@ soubor si uloží jako `view.json.knihovnicek.bak`). Ikona se ukáže po restart
 | Položka | Význam |
 | --- | --- |
 | E-mail / heslo Palmknihy | přihlášení do účtu Palmknihy |
+| Adresa katalogu | adresa katalogu Tritius vaší knihovny (viz [Hledání v knihovně](#hledání-v-knihovně)) |
+| Přihlašovací jméno do katalogu | e-mail nebo číslo čtenáře podle knihovny; když ho nezadáte, použije se e-mail Palmknihy |
+| Heslo do katalogu | heslo do katalogu knihovny; bez něj lze jen hledat, ne půjčovat |
 | Složka | kam se stahují knihy; výchozí `Knihovnicek` ve vnitřní paměti |
 | Stahovat nové výpůjčky při spuštění | po spuštění se připojí k Wi-Fi a stáhne nové výpůjčky (výchozí vypnuto) |
 | Mazat prošlé knihy při spuštění | po spuštění smaže soubory výpůjček, kterým skončila lhůta (výchozí vypnuto) |
@@ -56,9 +61,35 @@ z aplikace je lze dál otevírat i mazat.
 (stav výpůjček v `knihovnicek-books.json`). Záznam o činnosti (při
 potížích ho pošlete) je v `system/knihovnicek.log`.
 
+## Hledání v knihovně
+
+Pokud vaše knihovna používá katalog **Tritius** a půjčuje e-knihy z Palmknihy,
+můžete si e-knihu najít a vypůjčit přímo ve čtečce:
+
+1. V **Nastavení** zadejte **Adresu katalogu** (stačí i bez `https://`), případně
+   **Přihlašovací jméno** (e-mail nebo číslo čtenáře – podle toho, jak se
+   přihlašujete na webu knihovny) a **Heslo do katalogu**.
+2. Na hlavní obrazovce ťukněte na **Hledat v knihovně** a zadejte název nebo autora.
+3. Ťukněte na knihu a potvrďte **Půjčit**. Pak aplikace nabídne stažení nových
+   výpůjček (nová výpůjčka se v Palmknihy někdy objeví až za chvíli).
+
+Zobrazují se jen e-knihy, které lze vypůjčit (audioknihy a tištěné knihy ne).
+
+Ověřené adresy (listopad 2026):
+
+| Knižnica / Knihovna / Library | Adresa / Address |
+| --- | --- |
+| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` |
+| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |
+| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
+| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
+
+Adresa jiné knihovny s katalogem Tritius vypadá podobně (např. `https://tritius.<knihovna>.cz`
+nebo `…/library/<kód>`); pokud vám funguje, dejte vědět a přidáme ji sem.
+
 ## Jak se půjčují e-knihy
 
-E-knihu si můžete vypůjčit přímo na webu své knihovny – Knihovníček
+E-knihu si můžete vypůjčit i přímo na webu své knihovny – Knihovníček
 pak výpůjčku stáhne do čtečky. Návod na registraci a půjčování e-knih
 (včetně propojení knihovního účtu s Palmknihy) najdete na webu vaší knihovny.
 
@@ -68,7 +99,7 @@ Aplikace zatím:
 
 - běží na PocketBookách s firmwarem 6.x (vyzkoušeno na PocketBook Verse Pro),
 - pracuje jen s e-knihami (audioknihy přeskakuje),
-- neumí vyhledávat v katalogu knihovny (to umí [plugin pro KOReader](https://github.com/misko903/knihovnicek.koplugin)).
+- hledá jen v katalozích Tritius (ne např. v Městské knihovně v Bratislavě).
 
 Aktivní výpůjčku, jejíž soubor smažete, aplikace skryje až do vypršení lhůty,
 takže se už znovu nestahuje.

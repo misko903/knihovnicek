@@ -17,11 +17,13 @@ What it does:
 
 - **My loans** – your current Palmknihy loans (with their expiry date; loans ending within 3 days are shown on the main screen); tap a
   book to download, open or delete it,
+- **Search the library** – finds e-books in your library's catalogue (Tritius)
+  and borrows one with a tap; you then download it like your other loans,
 - **Download new loans** – downloads every e-book you do not have yet,
 - **Delete expired books** – deletes the files of loans that have expired,
-- **Settings** – Palmknihy login and the folder for books (also on an SD card).
+- **Settings** – Palmknihy login, the library catalogue address and the folder for books (also on an SD card).
 
-Loading and downloading can be cancelled at any time. The interface is in
+Loading, searching and downloading can be cancelled at any time. The interface is in
 Slovak, Czech and English, following the language of the e-reader.
 
 ## Installation
@@ -45,6 +47,9 @@ restarting the e-reader.
 | Item | Meaning |
 | --- | --- |
 | Palmknihy e-mail / password | login to your Palmknihy account |
+| Catalogue address | the address of your library's Tritius catalogue (see [Searching the library](#searching-the-library)) |
+| Catalogue login | e-mail or reader number, depending on the library; when empty, the Palmknihy e-mail is used |
+| Catalogue password | the library catalogue password; without it you can search but not borrow |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
 | Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
 | Delete expired books at start | after start it deletes the files of expired loans (off by default) |
@@ -57,9 +62,35 @@ The data is stored as plain text in `system/config/knihovnicek.cfg`
 (the state of loans in `knihovnicek-books.json`). An activity log (please
 send it when reporting a problem) is in `system/knihovnicek.log`.
 
+## Searching the library
+
+If your library uses the **Tritius** catalogue and lends Palmknihy e-books, you can
+find and borrow an e-book right on the e-reader:
+
+1. In **Settings**, enter the **Catalogue address** (`https://` may be left out) and, if
+   needed, the **Catalogue login** (e-mail or reader number – whatever you use on the
+   library's website) and the **Catalogue password**.
+2. On the main screen, tap **Search the library** and enter a title or an author.
+3. Tap a book and confirm **Borrow**. The application then offers to download new loans
+   (a new loan sometimes takes a moment to appear in Palmknihy).
+
+Only e-books that can be borrowed are shown (no audiobooks or printed books).
+
+Verified addresses (November 2026):
+
+| Knižnica / Knihovna / Library | Adresa / Address |
+| --- | --- |
+| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` |
+| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |
+| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
+| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
+
+Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
+or `…/library/<code>`); if one works for you, let us know and we will add it here.
+
 ## How to borrow e-books
 
-You can borrow an e-book right on your library's website – Knihovníček then
+You can also borrow an e-book right on your library's website – Knihovníček then
 downloads the loan to your e-reader. Your library's website explains how to
 register and borrow e-books (including linking your library account with Palmknihy).
 
@@ -69,7 +100,7 @@ For now the application:
 
 - runs on PocketBooks with firmware 6.x (tested on a PocketBook Verse Pro),
 - works with e-books only (audiobooks are skipped),
-- cannot search the library catalogue (the [KOReader plugin](https://github.com/misko903/knihovnicek.koplugin) can).
+- searches Tritius catalogues only (not, e.g., the Bratislava City Library).
 
 An active loan whose file you delete is hidden until it expires, so it is not
 downloaded again.
