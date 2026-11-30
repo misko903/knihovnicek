@@ -118,7 +118,7 @@ Oba katalógy (TSK aj Třinec) sú ten istý systém, majú rovnaké HTML a spr�
 
 Pribudnú dve položky pod *Heslo* (Palmknihy):
 
-- **Katalóg knižnice**: menu s overenými knižnicami (`knownCatalogs()`, tie isté
+- **Mestská knižnica – katalóg**: menu s overenými knižnicami (`knownCatalogs()`, tie isté
   ako v README) a položkou **Vlastná adresa…** (požiadavka misko903). Vlastná
   adresa je text z klávesnice, pri uložení sa znormalizuje (`parseCatalogUrl`).
   Neplatná adresa sa neuloží a zobrazí sa hlásenie s príkladom. V nastaveniach
@@ -126,7 +126,7 @@ Pribudnú dve položky pod *Heslo* (Palmknihy):
 - Do katalógu sa prihlasuje **rovnakým e-mailom ako do Palmknihy** (misko903:
   „sú vždy rovnaké“). Položka e-mailu sa preto volá **E-mail (Palmknihy a
   katalóg)** a samostatné meno do katalógu nie je.
-- **Heslo do katalógu**: zobrazuje sa ako `••••••`.
+- **Heslo do knižnice (väčšinou rodné číslo)**: zobrazuje sa ako `••••••`.
 
 ### Obrazovky (moje rozhodnutia)
 
@@ -139,7 +139,7 @@ Knihovníček
  │                          → „Požičané“ + Stiahnuť nové výpožičky / Neskôr
  ├ Stiahnuť nové výpožičky
  ├ Zmazať prepadnuté knihy
- ├ Nastavenia              → E-mail (Palmknihy a katalóg), …, Adresa katalógu, Heslo do katalógu
+ ├ Nastavenia              → E-mail (Palmknihy a mestská knižnica), …, Mestská knižnica – katalóg, Heslo do knižnice
  └ O aplikácii
 ```
 

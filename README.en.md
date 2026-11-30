@@ -46,10 +46,10 @@ restarting the e-reader.
 
 | Item | Meaning |
 | --- | --- |
-| E-mail (Palmknihy and catalogue) | the e-mail you use for Palmknihy and for the library catalogue |
+| E-mail (Palmknihy and city library) | the e-mail you use for Palmknihy and for your city library |
 | Palmknihy password | your Palmknihy account password |
-| Library catalogue | pick one of the verified libraries or a **Custom address…** of a Tritius catalogue (see [Searching the library](#searching-the-library)) |
-| Catalogue password | the library catalogue password; without it you can search but not borrow |
+| City library – catalogue | pick one of the verified libraries or a **Custom address…** of a Tritius catalogue (see [Searching the library](#searching-the-library)) |
+| Library password (usually your birth number) | the password you use on the library's website – usually your birth number; without it you can search but not borrow |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
 | Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
 | Delete expired books at start | after start it deletes the files of expired loans (off by default) |
@@ -67,8 +67,8 @@ send it when reporting a problem) is in `system/knihovnicek.log`.
 If your library uses the **Tritius** catalogue and lends Palmknihy e-books, you can
 find and borrow an e-book right on the e-reader:
 
-1. In **Settings**, tap **Library catalogue** and pick your library (another one can be typed
-   via **Custom address…**, `https://` may be left out). Then enter the **Catalogue password**. The catalogue login uses the same e-mail as Palmknihy.
+1. In **Settings**, tap **City library – catalogue** and pick your library (another one can be typed
+   via **Custom address…**, `https://` may be left out). Then enter the **Library password**. The catalogue login uses the same e-mail as Palmknihy.
 2. On the main screen, tap **Search the library** and enter a title or an author.
 3. Tap a book and confirm **Borrow**. The application then offers to download new loans
    (a new loan sometimes takes a moment to appear in Palmknihy).
@@ -147,8 +147,8 @@ If your library is not in the menu, find the address of its catalogue like this:
 4. Check that the library lends Palmknihy e-books: search the catalogue for e.g. `palmknihy`.
    E-books that can be borrowed have a **Požičať E-knihu / Půjčit E-knihu** button. Without it,
    Knihovníček finds nothing to borrow in that catalogue.
-5. In Knihovníček choose **Settings → Library catalogue → Custom address…**, enter the address
-   and then the **Catalogue password** (the login uses the same e-mail as Palmknihy).
+5. In Knihovníček choose **Settings → City library – catalogue → Custom address…**, enter the address
+   and then the **Library password** (the login uses the same e-mail as Palmknihy).
 
 If another library works for you, tell us in [Issues](../../issues) and we will add it to the menu.
 

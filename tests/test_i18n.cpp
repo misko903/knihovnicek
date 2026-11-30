@@ -64,9 +64,12 @@ TEST(i18n_catalog_keys) {
 
 TEST(i18n_email_names_both_uses) {
     kn::setLang("sk");
-    CHECK_EQ(std::string(kn::T("email")), std::string("E-mail (Palmknihy a katal\xC3\xB3g)"));
+    CHECK_EQ(std::string(kn::T("email")), std::string("E-mail (Palmknihy a mestsk\xC3\xA1 kni\xC5\xBEnica)"));
+    CHECK_EQ(std::string(kn::T("cat_url")), std::string("Mestsk\xC3\xA1 kni\xC5\xBEnica \xE2\x80\x93 katal\xC3\xB3g"));
+    CHECK_EQ(std::string(kn::T("cat_pass")),
+             std::string("Heslo do kni\xC5\xBEnice (v\xC3\xA4\xC4\x8D\xC5\xA1inou rodn\xC3\xA9 \xC4\x8D\xC3\xADslo)"));
     kn::setLang("cs");
-    CHECK_EQ(std::string(kn::T("email")), std::string("E-mail (Palmknihy a katalog)"));
+    CHECK_EQ(std::string(kn::T("email")), std::string("E-mail (Palmknihy a m\xC4\x9Bstsk\xC3\xA1 knihovna)"));
     kn::setLang("en");
-    CHECK_EQ(std::string(kn::T("email")), std::string("E-mail (Palmknihy and catalogue)"));
+    CHECK_EQ(std::string(kn::T("email")), std::string("E-mail (Palmknihy and city library)"));
 }

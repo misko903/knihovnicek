@@ -45,10 +45,10 @@ soubor si uloží jako `view.json.knihovnicek.bak`). Ikona se ukáže po restart
 
 | Položka | Význam |
 | --- | --- |
-| E-mail (Palmknihy a katalog) | e-mail, kterým se přihlašujete do Palmknihy i do katalogu knihovny |
+| E-mail (Palmknihy a městská knihovna) | e-mail, kterým se přihlašujete do Palmknihy i do městské knihovny |
 | Heslo Palmknihy | heslo do účtu Palmknihy |
-| Katalog knihovny | výběr z ověřených knihoven nebo **Vlastní adresa…** katalogu Tritius (viz [Hledání v knihovně](#hledání-v-knihovně)) |
-| Heslo do katalogu | heslo do katalogu knihovny; bez něj lze jen hledat, ne půjčovat |
+| Městská knihovna – katalog | výběr z ověřených knihoven nebo **Vlastní adresa…** katalogu Tritius (viz [Hledání v knihovně](#hledání-v-knihovně)) |
+| Heslo do knihovny (většinou rodné číslo) | heslo, kterým se přihlašujete na webu knihovny – většinou rodné číslo; bez něj lze jen hledat, ne půjčovat |
 | Složka | kam se stahují knihy; výchozí `Knihovnicek` ve vnitřní paměti |
 | Stahovat nové výpůjčky při spuštění | po spuštění se připojí k Wi-Fi a stáhne nové výpůjčky (výchozí vypnuto) |
 | Mazat prošlé knihy při spuštění | po spuštění smaže soubory výpůjček, kterým skončila lhůta (výchozí vypnuto) |
@@ -66,8 +66,8 @@ potížích ho pošlete) je v `system/knihovnicek.log`.
 Pokud vaše knihovna používá katalog **Tritius** a půjčuje e-knihy z Palmknihy,
 můžete si e-knihu najít a vypůjčit přímo ve čtečce:
 
-1. V **Nastavení** ťukněte na **Katalog knihovny** a vyberte svou knihovnu (jinou zadáte přes
-   **Vlastní adresa…**, stačí i bez `https://`). Pak zadejte **Heslo do katalogu**.
+1. V **Nastavení** ťukněte na **Městská knihovna – katalog** a vyberte svou knihovnu (jinou zadáte přes
+   **Vlastní adresa…**, stačí i bez `https://`). Pak zadejte **Heslo do knihovny**.
    Do katalogu se přihlašuje stejným e-mailem jako do Palmknihy.
 2. Na hlavní obrazovce ťukněte na **Hledat v knihovně** a zadejte název nebo autora.
 3. Ťukněte na knihu a potvrďte **Půjčit**. Pak aplikace nabídne stažení nových
@@ -147,8 +147,8 @@ Pokud vaše knihovna není v menu, adresu jejího katalogu zjistíte takto:
 4. Ověřte, že knihovna půjčuje e-knihy z Palmknihy: vyhledejte v katalogu např. `palmknihy`.
    U e-knih, které lze vypůjčit, je tlačítko **Půjčit E-knihu**. Pokud tam není,
    Knihovníček v tomto katalogu nic k vypůjčení nenajde.
-5. V Knihovníčku zvolte **Nastavení → Katalog knihovny → Vlastní adresa…**, zadejte adresu
-   a pak **Heslo do katalogu** (přihlašuje se stejným e-mailem jako do Palmknihy).
+5. V Knihovníčku zvolte **Nastavení → Městská knihovna – katalog → Vlastní adresa…**, zadejte adresu
+   a pak **Heslo do knihovny** (přihlašuje se stejným e-mailem jako do Palmknihy).
 
 Pokud vám jiná knihovna funguje, napište nám ji v [Issues](../../issues) a přidáme ji do menu.
 
