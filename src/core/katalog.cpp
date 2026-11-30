@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstdio>
 
+#include "cJSON.h"
 #include "util.h"
 
 namespace kn {
@@ -129,6 +130,20 @@ bool isBotCheck(const std::string& location) {
 }
 
 std::string stripQuery(const std::string& url) { return url.substr(0, url.find('?')); }
+
+std::string absoluteUrl(const CatalogUrl& u, const std::string& location) {
+    if (location.compare(0, 1, "/") == 0 && location.compare(0, 2, "//") != 0) return u.host + location;
+    return location;
+}
+
+std::string parseBotToken(const std::string& json) {
+    cJSON* root = cJSON_Parse(json.c_str());
+    std::string token;
+    const cJSON* t = root ? cJSON_GetObjectItemCaseSensitive(root, "token") : nullptr;
+    if (cJSON_IsString(t) && t->valuestring) token = t->valuestring;
+    cJSON_Delete(root);
+    return token;
+}
 
 CatResult classifyLogin(long code, const std::string& location) {
     if (!isRedirect(code)) return CatResult::Unexpected;

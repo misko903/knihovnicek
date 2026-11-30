@@ -197,3 +197,17 @@ TEST(audiobook_detection) {
         CHECK(!p.works[1].audiobook);
     }
 }
+
+TEST(parse_bot_token) {
+    CHECK_EQ(kn::parseBotToken("{\n  \"token\" : \"35251e40-b6d9-499e-bf28-947ef7019ffc\"\n}"),
+             std::string("35251e40-b6d9-499e-bf28-947ef7019ffc"));
+    CHECK_EQ(kn::parseBotToken("<html>"), std::string(""));
+    CHECK_EQ(kn::parseBotToken("{\"token\": 5}"), std::string(""));
+}
+
+TEST(absolute_location) {
+    kn::CatalogUrl u;
+    kn::parseCatalogUrl("https://katalog.tsk.sk/library/vkmr", u);
+    CHECK_EQ(kn::absoluteUrl(u, "/library/vkmr/search?q=1"), std::string("https://katalog.tsk.sk/library/vkmr/search?q=1"));
+    CHECK_EQ(kn::absoluteUrl(u, "https://other.sk/x"), std::string("https://other.sk/x"));
+}

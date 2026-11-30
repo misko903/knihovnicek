@@ -5,7 +5,8 @@ function(kn_app name main)
     add_executable(${name} ${main}
         ${CMAKE_SOURCE_DIR}/src/ui/fsutil.cpp
         ${CMAKE_SOURCE_DIR}/src/net/http.cpp
-        ${CMAKE_SOURCE_DIR}/src/net/palm_client.cpp)
+        ${CMAKE_SOURCE_DIR}/src/net/palm_client.cpp
+        ${CMAKE_SOURCE_DIR}/src/net/katalog_client.cpp)
     set_target_properties(${name} PROPERTIES SUFFIX ".app")
     target_include_directories(${name} PRIVATE
         ${CMAKE_SOURCE_DIR}/src/net ${CMAKE_SOURCE_DIR}/src/ui

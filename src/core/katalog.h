@@ -29,6 +29,10 @@ std::string findCsrf(const std::string& html);
 // A redirect to the anti-bot page (i-am-not-a-robot / i-am-a-robot).
 bool isBotCheck(const std::string& location);
 std::string stripQuery(const std::string& url);
+// Location of a redirect as an absolute URL ("/x" -> "<host>/x").
+std::string absoluteUrl(const CatalogUrl& u, const std::string& location);
+// Token from the answer of /jsapi/pow/token ({"token": "<uuid>"}); "" when it is not there.
+std::string parseBotToken(const std::string& json);
 
 enum class CatResult { Ok, BadLogin, NeedLogin, BotCheck, Unexpected };
 // Answer of POST /process-login.
