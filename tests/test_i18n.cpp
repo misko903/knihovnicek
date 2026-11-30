@@ -42,3 +42,22 @@ TEST(i18n_all_keys_in_all_languages) {
         }
     }
 }
+
+TEST(i18n_catalog_keys) {
+    const char* const keys[] = {"search", "search_title", "searching", "no_results", "no_ebooks_page", "results",
+                                "next_page", "prev_page", "borrow_q", "borrow", "borrowing", "borrowed",
+                                "borrow_not_yet", "borrow_unknown", "cat_url", "cat_user", "cat_user_default",
+                                "cat_pass", "no_cat_url", "bad_cat_url", "no_cat_login", "bad_cat_login",
+                                "err_bot_check", "err_catalog", "err_no_catalog", "err_borrow"};
+    for (const char* lang : {"en", "cs", "sk"}) {
+        kn::setLang(lang);
+        for (const char* k : keys) {
+            if (std::string(kn::T(k)) == k) {
+                std::cerr << "missing " << lang << ":" << k << "\n";
+                CHECK(false);
+            }
+        }
+    }
+    kn::setLang("sk");
+    CHECK_EQ(kn::Tf("results", 6), std::string("V\xC3\xBDsledkov: 6"));
+}

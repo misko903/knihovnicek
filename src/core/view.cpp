@@ -88,4 +88,14 @@ std::string errorText(const std::string& err) {
     return Tf("error", err.c_str());
 }
 
+std::string catalogErrorText(const std::string& err) {
+    int curl = curlCode(err);
+    if (err == "cat_bad_login") return T("bad_cat_login");
+    if (err == "cat_bot_check") return T("err_bot_check");
+    if (err == "cat_borrow") return T("err_borrow");
+    if (err == "cat_no_csrf" || startsWith(err, "Katalog: ")) return T("err_catalog");
+    if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_catalog");
+    return errorText(err);
+}
+
 }  // namespace kn

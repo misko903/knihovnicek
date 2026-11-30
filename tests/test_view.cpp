@@ -135,3 +135,15 @@ TEST(error_text_is_friendly) {
     CHECK_EQ(kn::errorText("pending"), std::string(kn::T("pending")));
     CHECK_EQ(kn::errorText("something odd"), std::string("Error: something odd"));
 }
+
+TEST(catalog_error_text) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::catalogErrorText("cat_bad_login"), std::string(kn::T("bad_cat_login")));
+    CHECK_EQ(kn::catalogErrorText("cat_bot_check"), std::string(kn::T("err_bot_check")));
+    CHECK_EQ(kn::catalogErrorText("cat_borrow"), std::string(kn::T("err_borrow")));
+    CHECK_EQ(kn::catalogErrorText("cat_no_csrf"), std::string(kn::T("err_catalog")));
+    CHECK_EQ(kn::catalogErrorText("Katalog: HTTP 500"), std::string(kn::T("err_catalog")));
+    CHECK_EQ(kn::catalogErrorText("curl 6: Could not resolve host"), std::string(kn::T("err_no_catalog")));
+    CHECK_EQ(kn::catalogErrorText("curl 28: Timeout"), std::string(kn::T("timeout")));
+    CHECK(kn::T("err_catalog") != std::string("err_catalog"));
+}

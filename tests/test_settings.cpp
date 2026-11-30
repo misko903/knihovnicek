@@ -48,3 +48,21 @@ TEST(settings_start_actions) {
     CHECK(t.autoDownload);
     CHECK(t.autoClean);
 }
+
+TEST(settings_catalog_roundtrip) {
+    kn::Settings old;
+    CHECK(old.parse("email=a@b.sk\npassword=x\n"));  // a file from v0.1.2
+    CHECK(old.catUrl.empty());
+    CHECK_EQ(old.catLogin(), std::string("a@b.sk"));
+    CHECK(!old.hasCatLogin());
+    old.catUrl = "https://katalog.tsk.sk/library/vkmr";
+    old.catUser = "12345";
+    old.catPassword = "p=1\n";
+    kn::Settings t;
+    t.parse(old.serialize());
+    CHECK_EQ(t.catUrl, old.catUrl);
+    CHECK_EQ(t.catLogin(), std::string("12345"));
+    CHECK_EQ(t.catPassword, std::string("p=1\n"));
+    CHECK(t.hasCatLogin());
+    CHECK_EQ(t.email, std::string("a@b.sk"));
+}

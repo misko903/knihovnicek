@@ -38,5 +38,7 @@ int expiringSoon(BookStore& store, long long now, int days);
 
 // Text for the user instead of a technical error ("curl 6: ...", "HTTP 502", "bad_login"...).
 std::string errorText(const std::string& err);
+// Errors of the library catalogue (KatalogClient); falls back to errorText.
+std::string catalogErrorText(const std::string& err);
 
 }  // namespace kn
