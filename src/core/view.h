@@ -24,6 +24,10 @@ private:
     int top_, rowHeight_, perPage_, count_, page_ = 0;
 };
 
+// Bottom of the list area: the whole screen when all count rows fit on it, otherwise without the
+// paging footer (footerHeight) that is then drawn below the list.
+int pagerBottom(int top, int screenBottom, int footerHeight, int rowHeight, int count);
+
 // "2:05"
 std::string elapsedText(int seconds);
 // Percent for a progress bar: received/total when the size is known, else a bar that keeps

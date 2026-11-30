@@ -157,3 +157,12 @@ TEST(borrow_outcome_unknown) {
     CHECK(!kn::borrowOutcomeUnknown(true, "cat_borrow"));
     CHECK(!kn::borrowOutcomeUnknown(true, "cat_bad_login"));
 }
+
+TEST(pager_bottom_skips_footer_when_all_rows_fit) {
+    // rows from y=100, 125 px each; screen ends at 1000; the paging footer is 90 px
+    CHECK_EQ(kn::pagerBottom(100, 1000, 90, 125, 7), 1000);  // 7 rows fit in 900 px: no footer
+    CHECK_EQ(kn::pagerBottom(100, 1000, 90, 125, 8), 910);   // 8 rows: pages, footer reserved
+    CHECK_EQ(kn::pagerBottom(100, 1000, 90, 125, 0), 1000);
+    kn::Pager p(100, kn::pagerBottom(100, 1000, 90, 125, 7), 125, 7);
+    CHECK_EQ(p.pageCount(), 1);
+}

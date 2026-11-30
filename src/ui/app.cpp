@@ -223,9 +223,9 @@ void App::buildRows() {
     switch (screen_) {
         case Screen::Main: {
             int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
+            rows_.push_back({T("search"), "", [this] { searchDialog(); }, Icon::Search});
             rows_.push_back({T("my_loans"), soon > 0 ? Tf("expiring_n", soon) : std::string(),
                              [this] { openLoans(); }, Icon::Books});
-            rows_.push_back({T("search"), "", [this] { searchDialog(); }, Icon::Search});
             rows_.push_back({T("download_new"), "", [this] { downloadNew(); }, Icon::Download});
             rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
             rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }, Icon::Gear});
@@ -362,7 +362,8 @@ void App::draw() {
 
     buildRows();
     int page = pager_ ? pager_->page() : 0;
-    pager_.reset(new Pager(headerH_, height_ - footerH_, rowH_, static_cast<int>(rows_.size())));
+    int count = static_cast<int>(rows_.size());
+    pager_.reset(new Pager(headerH_, pagerBottom(headerH_, height_, footerH_, rowH_, count), rowH_, count));
     for (int i = 0; i < page; ++i) pager_->next();
 
     ClearScreen();

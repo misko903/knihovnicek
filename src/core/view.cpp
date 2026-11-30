@@ -28,6 +28,11 @@ void Pager::next() { page_ = std::min(page_ + 1, pageCount() - 1); }
 
 void Pager::prev() { page_ = std::max(page_ - 1, 0); }
 
+int pagerBottom(int top, int screenBottom, int footerHeight, int rowHeight, int count) {
+    int fit = (screenBottom - top) / std::max(1, rowHeight);
+    return count <= fit ? screenBottom : screenBottom - footerHeight;
+}
+
 int Pager::itemAt(int y) const {
     if (y < top_) return -1;
     int row = (y - top_) / rowHeight_;
