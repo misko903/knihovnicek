@@ -53,5 +53,7 @@ bool borrowOutcomeUnknown(bool posted, const std::string& err);
 std::string quotaText(const LoanQuota& q);
 // Line for the borrow question ("Môžete si požičať ešte 9 z 10."); "" without a known limit.
 std::string quotaQuestion(const LoanQuota& q);
+// "Moje výpožičky · ostáva 9 z 10"; the title alone when nothing is known.
+std::string withQuota(const std::string& title, const LoanQuota& q);
 
 }  // namespace kn
