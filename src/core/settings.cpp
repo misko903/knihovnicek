@@ -55,6 +55,8 @@ bool Settings::parse(const std::string& text) {
         else if (key == "auto_clean") autoClean = value != "0";
         else if (key == "cat_url") catUrl = value;
         else if (key == "cat_pass") catPassword = value;
+        else if (key == "cat_limit") catLimit = static_cast<int>(std::strtol(value.c_str(), nullptr, 10));
+        else if (key == "cat_limit_url") catLimitUrl = value;
         else if (key == "update_checked") updateChecked = std::strtoll(value.c_str(), nullptr, 10);
     }
     return true;
@@ -64,7 +66,8 @@ std::string Settings::serialize() const {
     return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
            "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
            "\nauto_download=" + (autoDownload ? "1" : "0") + "\nauto_clean=" + (autoClean ? "1" : "0") + "\ncat_url=" + escape(catUrl) +
-           "\ncat_pass=" + escape(catPassword) + "\n";
+           "\ncat_pass=" + escape(catPassword) + "\ncat_limit=" + std::to_string(catLimit) +
+           "\ncat_limit_url=" + escape(catLimitUrl) + "\n";
 }
 
 }  // namespace kn

@@ -1,7 +1,9 @@
 #include "katalog.h"
 
 #include <cctype>
+#include <algorithm>
 #include <cstdio>
+#include <cstring>
 
 #include "cJSON.h"
 #include "util.h"
@@ -451,6 +453,47 @@ SearchResult filterBorrowable(const SearchPage& p, const std::string& query, int
     r.pages = p.total > 0 ? (p.total + KATALOG_PAGE_SIZE - 1) / KATALOG_PAGE_SIZE : 1;
     r.total = r.pages == 1 ? static_cast<int>(r.works.size()) : p.total;
     return r;
+}
+
+int parseLoanLimit(const std::string& html) {
+    std::string text = toLower(htmlText(html));
+    for (size_t at = text.find("maxim"); at != std::string::npos; at = text.find("maxim", at + 1)) {
+        size_t end = std::min(text.size(), at + 60);
+        for (size_t i = at; i < end; ++i)
+            if (std::isdigit(static_cast<unsigned char>(text[i]))) return static_cast<int>(digitsAfter(text, i));
+    }
+    return -1;
+}
+
+int parseActiveEloans(const std::string& html) {
+    // the list is only on a page of a logged-in reader (menu link to it, no login form) ...
+    if (!contains(html, "profile/borrowings/eborrowings") || contains(html, "login-form") ||
+        contains(html, "name=\"password\""))
+        return -1;
+    // ... and it says how many loans it has, or that it has none
+    int total = totalOf(html);
+    if (total < 0) {
+        std::string lower = toLower(html);
+        bool empty = contains(lower, "žiadne záznamy") || contains(lower, "žádné záznamy") || contains(lower, "no records");
+        return empty ? 0 : -1;
+    }
+    // every loan is listed twice: one small table per loan (phones) and one wide table (class hidden-xs);
+    // the small ones are counted, their last cell is the state
+    const char* const open = "<table class=\" table";
+    int active = 0, rows = 0;
+    for (size_t at = html.find(open); at != std::string::npos; at = html.find(open, at + 1)) {
+        size_t end = html.find("</table>", at);
+        if (end == std::string::npos) break;
+        ++rows;
+        size_t td = html.rfind("<td", end);
+        if (td == std::string::npos || td < at) continue;
+        size_t gt = html.find('>', td);
+        if (gt == std::string::npos || gt > end) continue;
+        std::string state = toLower(htmlText(html.substr(gt + 1, end - gt - 1)));
+        for (const char* word : {"požičan", "vypůjčen", "borrowed"})
+            if (state.compare(0, std::strlen(word), word) == 0) ++active;
+    }
+    return rows < total ? -1 : active;  // with more loans than listed here an active one may be missing
 }
 
 }  // namespace kn

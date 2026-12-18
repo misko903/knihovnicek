@@ -72,4 +72,18 @@ struct SearchResult {
 // catalogue's count of all records.
 SearchResult filterBorrowable(const SearchPage& p, const std::string& query, int page);
 
+// How many e-books the reader may still borrow: limit at once (-1 unknown) and active e-loans (-1 unknown).
+struct LoanQuota {
+    int limit = -1;
+    int active = -1;
+    bool known() const { return active >= 0; }
+};
+// Limit from the e-loan page <library>/eborrow/<workId> ("... maximálne 10 dokumentov naraz."); -1 when the
+// page does not state it.
+int parseLoanLimit(const std::string& html);
+// Active e-loans on <library>/profile/borrowings/eborrowings (state "Požičané" / "Vypůjčeno" / "Borrowed");
+// -1 when the html is not that list (e.g. the login page after the session expired) or when it does not list
+// all loans (more pages).
+int parseActiveEloans(const std::string& html);
+
 }  // namespace kn

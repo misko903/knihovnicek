@@ -236,3 +236,45 @@ TEST(known_catalogs) {
     CHECK_EQ(kn::catalogName("https://tritius.kmo.cz"), std::string(""));  // behind a CAPTCHA, not offered
     CHECK_EQ(kn::catalogName("https://katalog.tsk.sk/library/gmab"), std::string(""));
 }
+
+TEST(loan_limit_from_eborrow_page) {
+    CHECK_EQ(kn::parseLoanLimit(fixture("katalog-tsk-eborrow.html")), 10);
+    CHECK_EQ(kn::parseLoanLimit("<p>Je možné vypůjčit si maximálně 3 dokumenty najednou.</p>"), 3);
+    CHECK_EQ(kn::parseLoanLimit("<p>Výpožičná doba je 31 dní.</p>"), -1);
+}
+
+TEST(active_eloans_counts_each_once) {
+    CHECK_EQ(kn::parseActiveEloans(fixture("katalog-tsk-eborrowings.html")), 1);  // 1 Požičané, 8 Vrátené
+}
+
+TEST(active_eloans_empty_list) {
+    CHECK_EQ(kn::parseActiveEloans("<a href=\"/library/vkmr/profile/borrowings/eborrowings\">E</a>"
+                                   "<div class=\"alert alert-block alert-warning\">Neboli nájdené žiadne záznamy.</div>"),
+             0);
+}
+
+TEST(active_eloans_unknown_on_other_page) {
+    CHECK_EQ(kn::parseActiveEloans(fixture("katalog-tsk-home.html")), -1);
+}
+
+TEST(active_eloans_unknown_on_login_page) {
+    // expired session: the login page with the list as target and a notice must not read as "0 borrowed"
+    CHECK_EQ(kn::parseActiveEloans("<a href=\"/library/vkmr/profile/borrowings/eborrowings\">E</a>"
+                                   "<div class=\"alert alert-danger\">Prihláste sa.</div>"
+                                   "<form id=\"login-form\" action=\"/process-login\">"
+                                   "<input name=\"target_url\" value=\"/library/vkmr/profile/borrowings/eborrowings\" />"
+                                   "<input type=\"password\" name=\"password\" /></form>"),
+             -1);
+    // another page of a logged-in reader: the menu links to the list, some notice is shown
+    CHECK_EQ(kn::parseActiveEloans("<a href=\"/library/vkmr/profile/borrowings/eborrowings\">E</a>"
+                                   "<div class=\"alert alert-info\">Knižnica bude zatvorená.</div>"),
+             -1);
+}
+
+TEST(active_eloans_unknown_when_list_is_not_complete) {
+    std::string html = fixture("katalog-tsk-eborrowings.html");
+    size_t at = html.find("z celkom 9");
+    CHECK(at != std::string::npos);
+    html.replace(at, 10, "z celkom 12");  // more loans than this page lists: an active one may be missing
+    CHECK_EQ(kn::parseActiveEloans(html), -1);
+}

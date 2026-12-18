@@ -109,6 +109,7 @@ private:
     void restartApp();
     void saveBooks();
     void saveSettings();
+    std::string resultsTitle() const;
     void error(const std::string& err);
 
     Screen screen_ = Screen::Main;
@@ -118,6 +119,7 @@ private:
     BookStore store_;
     std::unique_ptr<KatalogClient> katalog_;
     SearchResult results_;    // Screen::Results
+    LoanQuota quota_;         // e-loans left in the library catalogue, from the last loan download
     std::string lastQuery_;
     std::string folderDir_;  // folder browser: current folder, "" = storage list
     bool started_ = false;

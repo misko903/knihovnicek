@@ -166,3 +166,23 @@ TEST(pager_bottom_skips_footer_when_all_rows_fit) {
     kn::Pager p(100, kn::pagerBottom(100, 1000, 90, 125, 7), 125, 7);
     CHECK_EQ(p.pageCount(), 1);
 }
+
+TEST(quota_text) {
+    kn::setLang("sk");
+    kn::LoanQuota q;
+    CHECK_EQ(kn::quotaText(q), std::string(""));
+    q.active = 1;
+    CHECK_EQ(kn::quotaText(q), std::string("požičané: 1"));
+    CHECK_EQ(kn::quotaQuestion(q), std::string(""));
+    q.limit = 10;
+    CHECK_EQ(kn::quotaText(q), std::string("ostáva 9 z 10"));
+    CHECK_EQ(kn::quotaQuestion(q), std::string("Môžete si požičať ešte 9 z 10."));
+}
+
+TEST(quota_text_never_negative) {
+    kn::setLang("sk");
+    kn::LoanQuota q;
+    q.limit = 2;
+    q.active = 3;
+    CHECK_EQ(kn::quotaText(q), std::string("ostáva 0 z 2"));
+}

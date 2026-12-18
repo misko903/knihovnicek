@@ -26,6 +26,9 @@ public:
     // posted becomes true once the loan request has been started (its result is unknown after a cancel).
     // Errors as search, plus "cat_bad_login", "cat_no_csrf", "cat_borrow".
     bool borrow(long long workId, bool& posted, std::string& err);
+    // Active e-loans of the reader and, when knownLimit < 0, the library's limit (stays -1 when the e-loan
+    // page does not state it). Errors as borrow, plus "cat_quota" when the list of e-loans cannot be read.
+    bool loanQuota(int knownLimit, LoanQuota& out, std::string& err);
 
 private:
     // GET that passes the anti-bot check once and follows redirects itself.
@@ -40,6 +43,7 @@ private:
     Log log_;
     Http http_;
     bool loggedIn_ = false;
+    long timeout_ = 60;  // seconds per request
 };
 
 }  // namespace kn

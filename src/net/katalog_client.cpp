@@ -7,6 +7,7 @@ namespace kn {
 namespace {
 
 const long TIMEOUT = 60;
+const long QUOTA_TIMEOUT = 15;  // the loans wait for the quota: a slow catalogue must not hold them up long
 const int MAX_REDIRECTS = 5;
 
 bool isRedirect(long code) { return code == 301 || code == 302 || code == 303 || code == 307 || code == 308; }
@@ -27,7 +28,7 @@ bool KatalogClient::sameAs(const std::string& urlText, const std::string& user, 
 
 bool KatalogClient::passBotCheck(std::string& err) {
     HttpResponse r;
-    if (!http_.request("GET", url_.host + "/jsapi/pow/token", {"Accept: application/json"}, "", TIMEOUT, r, err))
+    if (!http_.request("GET", url_.host + "/jsapi/pow/token", {"Accept: application/json"}, "", timeout_, r, err))
         return false;
     std::string token = parseBotToken(r.body);
     if (r.code != 200 || token.empty()) {
@@ -42,7 +43,7 @@ bool KatalogClient::get(const std::string& url, HttpResponse& r, std::string& er
     std::string next = url;
     bool botPassed = false;
     for (int i = 0; i <= MAX_REDIRECTS; ++i) {
-        if (!http_.request("GET", next, {}, "", TIMEOUT, r, err)) return false;
+        if (!http_.request("GET", next, {}, "", timeout_, r, err)) return false;
         if (!isRedirect(r.code)) return true;
         if (isBotCheck(r.location)) {
             if (botPassed) {
@@ -61,7 +62,7 @@ bool KatalogClient::get(const std::string& url, HttpResponse& r, std::string& er
 }
 
 bool KatalogClient::post(const std::string& url, const std::string& body, HttpResponse& r, std::string& err) {
-    return http_.request("POST", url, {"Content-Type: application/x-www-form-urlencoded"}, body, TIMEOUT, r, err);
+    return http_.request("POST", url, {"Content-Type: application/x-www-form-urlencoded"}, body, timeout_, r, err);
 }
 
 bool KatalogClient::csrf(std::string& token, std::string& err) {
@@ -148,6 +149,43 @@ bool KatalogClient::borrow(long long workId, bool& posted, std::string& err) {
     }
     err = "cat_bad_login";
     return false;
+}
+
+bool KatalogClient::loanQuota(int knownLimit, LoanQuota& out, std::string& err) {
+    struct ShortTimeout {
+        long& t;
+        explicit ShortTimeout(long& v) : t(v) { t = QUOTA_TIMEOUT; }
+        ~ShortTimeout() { t = TIMEOUT; }
+    } shortTimeout(timeout_);
+    out = LoanQuota();
+    for (int attempt = 0; attempt < 2 && out.active < 0; ++attempt) {
+        if (!loggedIn_ && !login(err)) return false;
+        HttpResponse r;
+        if (!get(url_.text() + "/profile/borrowings/eborrowings?s=timeStart&sd=DESC&pageSize=100", r, err)) return false;
+        if (r.code >= 300) {
+            err = httpError(r.code);
+            return false;
+        }
+        out.active = parseActiveEloans(r.body);
+        if (out.active < 0) loggedIn_ = false;  // probably the login page: the session has expired
+    }
+    if (out.active < 0) {
+        err = "cat_quota";
+        return false;
+    }
+    out.limit = knownLimit;
+    if (out.limit < 0) {
+        // the limit is written on the e-loan page of any e-book
+        HttpResponse r;
+        if (!get(searchUrl(url_, "*", 1), r, err)) return false;
+        long long workId = 0;
+        for (const Work& w : parseSearch(r.body).works)
+            if (w.ebook && !workId) workId = w.workId;
+        if (workId && get(url_.text() + "/eborrow/" + std::to_string(workId), r, err) && r.code < 300)
+            out.limit = parseLoanLimit(r.body);
+    }
+    if (log_) log_("catalog quota: active %d, limit %d", out.active, out.limit);
+    return true;
 }
 
 }  // namespace kn
