@@ -118,4 +118,9 @@ std::string quotaQuestion(const LoanQuota& q) {
     return Tf("quota_left_q", std::max(0, q.limit - q.active), q.limit);
 }
 
+std::string withQuota(const std::string& title, const LoanQuota& q) {
+    std::string left = quotaText(q);
+    return left.empty() ? title : title + " · " + left;
+}
+
 }  // namespace kn

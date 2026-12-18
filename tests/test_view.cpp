@@ -186,3 +186,12 @@ TEST(quota_text_never_negative) {
     q.active = 3;
     CHECK_EQ(kn::quotaText(q), std::string("ostáva 0 z 2"));
 }
+
+TEST(title_with_quota) {
+    kn::setLang("sk");
+    kn::LoanQuota q;
+    CHECK_EQ(kn::withQuota("Moje výpožičky", q), std::string("Moje výpožičky"));
+    q.limit = 10;
+    q.active = 1;
+    CHECK_EQ(kn::withQuota("Moje výpožičky", q), std::string("Moje výpožičky · ostáva 9 z 10"));
+}

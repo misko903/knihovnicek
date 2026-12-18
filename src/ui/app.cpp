@@ -369,7 +369,7 @@ void App::draw() {
     for (int i = 0; i < page; ++i) pager_->next();
 
     ClearScreen();
-    std::string title = screen_ == Screen::Loans      ? T("my_loans")
+    std::string title = screen_ == Screen::Loans      ? withQuota(T("my_loans"), quota_)
                         : screen_ == Screen::Settings ? T("settings")
                         : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
                         : screen_ == Screen::Results  ? resultsTitle()
@@ -1177,8 +1177,7 @@ void App::editCatalogUrl() {
 
 // "Výsledkov: 42 · ostáva 9 z 10"
 std::string App::resultsTitle() const {
-    std::string left = quotaText(quota_);
-    return Tf("results", results_.total) + (left.empty() ? "" : " · " + left);
+    return withQuota(Tf("results", results_.total), quota_);
 }
 
 void App::searchDialog() {
