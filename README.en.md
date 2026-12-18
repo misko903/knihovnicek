@@ -79,8 +79,8 @@ find and borrow an e-book right on the e-reader:
 
 Only e-books that can be borrowed are shown (no audiobooks or printed books).
 
-At **My loans**, in the search results and before borrowing, the application shows how many more
-e-books you can borrow (e.g. “9 of 10 books left”). It reads the limit and your loans from the catalogue when
+At **My loans**, in the search results and before borrowing, the application shows how many
+e-books you have borrowed out of the library's limit (e.g. “borrowed 1 of 10”). It reads the limit and your loans from the catalogue when
 it downloads loans, so it needs the library password.
 
 Verified addresses (November 2026):

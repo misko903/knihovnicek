@@ -110,7 +110,7 @@ bool borrowOutcomeUnknown(bool posted, const std::string& err) {
 std::string quotaText(const LoanQuota& q) {
     if (!q.known()) return std::string();
     if (q.limit < 0) return Tf("quota_active", q.active);
-    return Tf("quota_left", std::max(0, q.limit - q.active), q.limit);
+    return Tf("quota_borrowed", q.active, q.limit);
 }
 
 std::string quotaQuestion(const LoanQuota& q) {

@@ -49,11 +49,11 @@ std::string catalogErrorText(const std::string& err);
 // may exist anyway?
 bool borrowOutcomeUnknown(bool posted, const std::string& err);
 
-// "ostáva 9 z 10", "požičané: 1" without a known limit, "" when nothing is known.
+// "požičané 1 z 10", "požičané: 1" without a known limit, "" when nothing is known.
 std::string quotaText(const LoanQuota& q);
 // Line for the borrow question ("Môžete si požičať ešte 9 z 10."); "" without a known limit.
 std::string quotaQuestion(const LoanQuota& q);
-// "Moje výpožičky · ostáva 9 z 10"; the title alone when nothing is known.
+// "Moje výpožičky · požičané 1 z 10"; the title alone when nothing is known.
 std::string withQuota(const std::string& title, const LoanQuota& q);
 
 }  // namespace kn
