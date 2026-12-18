@@ -11,7 +11,7 @@ preposielania súborov. Výpožičky sa stiahnu do čítačky a otvárajú sa v 
 
 Knihovníček je samostatná aplikácia pre čítačky **PocketBook** (firmvér 6.x).
 Nepotrebuje KOReader, server ani počítač: s Palmknihy komunikuje priamo z čítačky.
-Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://github.com/misko903/knihovnicek.koplugin).
+Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://github.com/misko903/knihovnicek.koplugin). Plugin funguje aj na **Kindle** s jailbreakom a nainštalovaným KOReaderom – samostatná aplikácia pre Kindle nie je potrebná.
 
 Čo vie:
 

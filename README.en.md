@@ -11,7 +11,7 @@ own reader.
 
 Knihovníček is a standalone application for **PocketBook** e-readers (firmware 6.x).
 It needs no KOReader, server or computer: it talks to Palmknihy directly from the e-reader.
-If you use KOReader, there is also the [Knihovníček plugin for KOReader](https://github.com/misko903/knihovnicek.koplugin).
+If you use KOReader, there is also the [Knihovníček plugin for KOReader](https://github.com/misko903/knihovnicek.koplugin). The plugin also works on a jailbroken **Kindle** with KOReader installed, so there is no separate Kindle app.
 
 What it does:
 
