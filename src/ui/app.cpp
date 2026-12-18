@@ -116,13 +116,16 @@ void dialogTrampoline(int button) {
 }
 
 void dialog(int icon, const std::string& text, const char* b1, const char* b2, const char* b3,
-            std::function<void(int)> done) {
+            std::function<void(int)> done, const std::string& title = "") {
+    // The dialog's body is plain text; its heading is the only part drawn in bold.
+    static std::string heading;
+    heading = title.empty() ? T("title") : title;
     dialogDone = std::move(done);
     dialogOpen = true;
     if (b3)
-        Dialog3(icon, T("title"), text.c_str(), b1, b2, b3, dialogTrampoline);
+        Dialog3(icon, heading.c_str(), text.c_str(), b1, b2, b3, dialogTrampoline);
     else
-        Dialog(icon, T("title"), text.c_str(), b1, b2, dialogTrampoline);
+        Dialog(icon, heading.c_str(), text.c_str(), b1, b2, dialogTrampoline);
 }
 
 void info(int icon, const std::string& text) { dialog(icon, text, T("close"), nullptr, nullptr, nullptr); }
@@ -922,10 +925,11 @@ void App::newFolder() {
 }
 
 void App::about() {
-    dialog(ICON_INFORMATION, Tf("about_text", KN_VERSION), T("check_updates"), T("close"), nullptr, [this](int button) {
+    // Name and version go in the dialog's heading, which the firmware draws in bold
+    dialog(ICON_INFORMATION, T("about_text"), T("check_updates"), T("close"), nullptr, [this](int button) {
         draw();
         if (button == 1) checkUpdateNow();
-    });
+    }, std::string(T("title")) + " " + KN_VERSION);
 }
 
 // --- updates ------------------------------------------------------------------------------
