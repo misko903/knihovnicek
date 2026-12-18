@@ -107,4 +107,15 @@ bool borrowOutcomeUnknown(bool posted, const std::string& err) {
     return posted && (err == "cancelled" || startsWith(err, "curl "));
 }
 
+std::string quotaText(const LoanQuota& q) {
+    if (!q.known()) return std::string();
+    if (q.limit < 0) return Tf("quota_active", q.active);
+    return Tf("quota_left", std::max(0, q.limit - q.active), q.limit);
+}
+
+std::string quotaQuestion(const LoanQuota& q) {
+    if (!q.known() || q.limit < 0) return std::string();
+    return Tf("quota_left_q", std::max(0, q.limit - q.active), q.limit);
+}
+
 }  // namespace kn

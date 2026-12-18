@@ -15,6 +15,8 @@ struct Settings {
     bool autoDownload = false;      // download new loans when the application starts
     bool autoClean = false;         // delete files of expired loans when the application starts
     std::string catUrl, catPassword;  // library catalogue (Tritius); it logs in with the same e-mail
+    int catLimit = -1;                // e-loans allowed at once, read from catalogue catLimitUrl; -1 unknown
+    std::string catLimitUrl;
     bool hasLogin() const { return !email.empty() && !password.empty(); }
     std::string catLogin() const { return email; }
     bool hasCatLogin() const { return !catLogin().empty() && !catPassword.empty(); }

@@ -79,6 +79,10 @@ můžete si e-knihu najít a vypůjčit přímo ve čtečce:
 
 Zobrazují se jen e-knihy, které lze vypůjčit (audioknihy a tištěné knihy ne).
 
+U **Moje výpůjčky**, ve výsledcích hledání a před půjčením aplikace ukáže, kolik e-knih si ještě
+můžete půjčit (např. „zbývá 9 z 10“). Limit i počet výpůjček zjišťuje z katalogu při stahování
+výpůjček, proto potřebuje heslo do knihovny.
+
 Ověřené adresy (listopad 2026):
 
 | Knižnica / Knihovna / Library | Adresa / Address |

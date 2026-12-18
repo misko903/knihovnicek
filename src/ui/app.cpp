@@ -224,7 +224,9 @@ void App::buildRows() {
         case Screen::Main: {
             int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
             rows_.push_back({T("search"), "", [this] { searchDialog(); }, Icon::Search});
-            rows_.push_back({T("my_loans"), soon > 0 ? Tf("expiring_n", soon) : std::string(),
+            std::string loansNote = quotaText(quota_);
+            if (soon > 0) loansNote += (loansNote.empty() ? "" : " · ") + Tf("expiring_n", soon);
+            rows_.push_back({T("my_loans"), loansNote,
                              [this] { openLoans(); }, Icon::Books});
             rows_.push_back({T("download_new"), "", [this] { downloadNew(); }, Icon::Download});
             rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
@@ -370,7 +372,7 @@ void App::draw() {
     std::string title = screen_ == Screen::Loans      ? T("my_loans")
                         : screen_ == Screen::Settings ? T("settings")
                         : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
-                        : screen_ == Screen::Results  ? Tf("results", results_.total)
+                        : screen_ == Screen::Results  ? resultsTitle()
                                                       : T("title");
     SetFont(titleFont, BLACK);
     int tx = margin_;
@@ -636,20 +638,39 @@ bool App::online() {
 void App::fetchLoans(std::function<void()> then) {
     auto rents = std::make_shared<std::vector<Rent>>();
     std::string email = settings_.email, password = settings_.password;
+    // with a library catalogue also how many e-loans are left there; its failure does not stop the loans
+    KatalogClient* k = !settings_.catUrl.empty() && settings_.hasCatLogin() ? &katalog() : nullptr;
+    int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
+    auto quota = std::make_shared<LoanQuota>();
     run(T("loading"),
-        [rents, email, password](Task& t, std::string& err) {
+        [rents, email, password, k, knownLimit, quota](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
             PalmClient palm(http, email, password);
-            return palm.login(err) && palm.rents(*rents, err);
+            if (!palm.login(err) || !palm.rents(*rents, err)) return false;
+            if (k && !t.cancel.load()) {
+                k->setCancel(&t.cancel);
+                std::string qerr;
+                if (!k->loanQuota(knownLimit, *quota, qerr)) {
+                    appLog("quota failed: %s", qerr.c_str());
+                    *quota = LoanQuota();
+                }
+            }
+            return true;
         },
-        [this, rents, then](bool ok, const std::string& err) {
+        [this, rents, then, quota](bool ok, const std::string& err) {
             if (!ok) {
                 draw();
                 if (err != "cancelled") error(err);
                 return;
             }
             appLog("loans: %d", static_cast<int>(rents->size()));
+            quota_ = *quota;
+            if (quota_.limit >= 0 && (quota_.limit != settings_.catLimit || settings_.catLimitUrl != settings_.catUrl)) {
+                settings_.catLimit = quota_.limit;
+                settings_.catLimitUrl = settings_.catUrl;
+                saveSettings();
+            }
             store_.merge(*rents);
             saveBooks();
             then();
@@ -1154,6 +1175,12 @@ void App::editCatalogUrl() {
     });
 }
 
+// "Výsledkov: 42 · ostáva 9 z 10"
+std::string App::resultsTitle() const {
+    std::string left = quotaText(quota_);
+    return Tf("results", results_.total) + (left.empty() ? "" : " · " + left);
+}
+
 void App::searchDialog() {
     if (settings_.catUrl.empty()) {
         info(ICON_INFORMATION, T("no_cat_url"));
@@ -1203,7 +1230,10 @@ void App::confirmBorrow(const Work& w) {
         return;
     }
     long long id = w.workId;
-    dialog(ICON_QUESTION, Tf("borrow_q", w.title.c_str()), T("borrow"), T("cancel"), nullptr, [this, id](int button) {
+    std::string question = Tf("borrow_q", w.title.c_str());
+    std::string left = quotaQuestion(quota_);
+    if (!left.empty()) question += "\n\n" + left;
+    dialog(ICON_QUESTION, question, T("borrow"), T("cancel"), nullptr, [this, id](int button) {
         draw();
         if (button == 1) borrow(id);
     });
@@ -1224,6 +1254,7 @@ void App::borrow(long long workId) {
         [this, posted](bool ok, const std::string& err) {
             draw();
             if (ok) {
+                if (quota_.known()) ++quota_.active;
                 dialog(ICON_INFORMATION, T("borrowed"), T("download_new"), T("later"), nullptr, [this](int button) {
                     draw();
                     if (button == 1) downloadNew(true);

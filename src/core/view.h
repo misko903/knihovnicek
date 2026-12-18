@@ -3,6 +3,7 @@
 #include <string>
 
 #include "books.h"
+#include "katalog.h"
 
 namespace kn {
 
@@ -47,5 +48,10 @@ std::string catalogErrorText(const std::string& err);
 // After a failed borrow: was the loan request sent and then cut off (cancel, network), so that the loan
 // may exist anyway?
 bool borrowOutcomeUnknown(bool posted, const std::string& err);
+
+// "ostáva 9 z 10", "požičané: 1" without a known limit, "" when nothing is known.
+std::string quotaText(const LoanQuota& q);
+// Line for the borrow question ("Môžete si požičať ešte 9 z 10."); "" without a known limit.
+std::string quotaQuestion(const LoanQuota& q);
 
 }  // namespace kn

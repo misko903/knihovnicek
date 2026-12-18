@@ -74,3 +74,14 @@ TEST(settings_catalog_login_is_the_email) {
     s.email.clear();
     CHECK(!s.hasCatLogin());
 }
+
+TEST(settings_cat_limit_roundtrip) {
+    kn::Settings s;
+    CHECK_EQ(s.catLimit, -1);
+    s.catLimit = 10;
+    s.catLimitUrl = "https://katalog.tsk.sk/library/vkmr";
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK_EQ(t.catLimit, 10);
+    CHECK_EQ(t.catLimitUrl, s.catLimitUrl);
+}
