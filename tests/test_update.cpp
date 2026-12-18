@@ -1,5 +1,8 @@
 #include "settings.h"
 #include "test.h"
+#include <fstream>
+#include <sstream>
+
 #include "update.h"
 
 TEST(update_is_newer) {
@@ -11,6 +14,22 @@ TEST(update_is_newer) {
     CHECK(!kn::isNewer("v0.1", "v0.1.0"));
     CHECK(!kn::isNewer("v0.0.9", "v0.1.0"));
     CHECK(!kn::isNewer("nightly", "v0.1.0"));
+}
+
+TEST(launcher_is_the_shipped_script) {
+    std::ifstream in("assets/knihovnicek.app", std::ios::binary);
+    std::stringstream s;
+    s << in.rdbuf();
+    CHECK_EQ(s.str(), std::string(kn::LAUNCHER_SCRIPT));
+    CHECK(s.str().find("glibc.rtld.execstack=2") != std::string::npos);
+    CHECK(s.str().find(std::string("exec ") + kn::PROGRAM_PATH + " ") != std::string::npos);
+    CHECK(s.str().find('\r') == std::string::npos);
+}
+
+TEST(program_file_is_elf) {
+    CHECK(kn::isProgramFile(std::string("\x7f" "ELF\x01\x01", 6)));
+    CHECK(!kn::isProgramFile("#!/bin/sh\n"));
+    CHECK(!kn::isProgramFile(""));
 }
 
 TEST(update_dev_build_is_not_updatable) {

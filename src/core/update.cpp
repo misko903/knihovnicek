@@ -10,6 +10,15 @@ namespace kn {
 
 const char* const UPDATE_API = "https://api.github.com/repos/misko903/knihovnicek/releases/latest";
 const char* const UPDATE_ASSET = "knihovnicek.bin";  // GitHub does not allow ".app" assets
+const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
+const char* const PROGRAM_PATH = "/mnt/ext1/applications/knihovnicek/knihovnicek";
+// The same text as assets/knihovnicek.app (a test checks it).
+const char* const LAUNCHER_SCRIPT =
+    "#!/bin/sh\n"
+    "# Knihovn\xC3\xAD\xC4\x8D" "ek. Firmware 6.11 and newer refuses system libraries that ask for an executable stack\n"
+    "# (libinkview.so) in other than PocketBook's own applications; allow them, then start the program.\n"
+    "export GLIBC_TUNABLES=\"${GLIBC_TUNABLES}${GLIBC_TUNABLES:+:}glibc.rtld.execstack=2\"\n"
+    "exec /mnt/ext1/applications/knihovnicek/knihovnicek \"$@\"\n";
 
 namespace {
 
@@ -68,8 +77,12 @@ bool parseRelease(const std::string& json, Release& out, std::string& err) {
 
 bool updateDue(long long lastCheck, long long now) { return lastCheck > now || now - lastCheck >= 86400; }
 
+bool isProgramFile(const std::string& head) {
+    return head.size() >= 4 && head.compare(0, 4, std::string("\x7f" "ELF", 4)) == 0;
+}
+
 bool looksLikeApp(const std::string& head, long long size) {
-    return size >= 100 * 1024 && head.size() >= 4 && head.compare(0, 4, std::string("\x7f" "ELF", 4)) == 0;
+    return size >= 100 * 1024 && isProgramFile(head);
 }
 
 }  // namespace kn

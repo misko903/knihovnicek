@@ -105,6 +105,7 @@ private:
     void installUpdate(const Release& rel);
 
     // helpers
+    void installLauncher();
     void registerDesktop();
     void restartApp();
     void saveBooks();

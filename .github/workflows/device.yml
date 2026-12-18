@@ -59,7 +59,10 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist/applications/knihovnicek
-          cp build-arm/knihovnicek.app dist/applications/
+          # knihovnicek.app is the launcher script (firmware 6.11+, see src/core/update.h)
+          cp assets/knihovnicek.app dist/applications/
+          cp build-arm/knihovnicek.app dist/applications/knihovnicek/knihovnicek
+          chmod 755 dist/applications/knihovnicek.app dist/applications/knihovnicek/knihovnicek
           cp assets/cacert.pem assets/icon.bmp assets/icon_f.bmp dist/applications/knihovnicek/
           cp LICENSE README.md README.cs.md README.en.md third_party/MDI-LICENSE dist/applications/knihovnicek/
       - uses: actions/upload-artifact@v4

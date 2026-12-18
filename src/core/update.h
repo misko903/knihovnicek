@@ -1,5 +1,9 @@
-// Self-update from the latest GitHub release (asset "knihovnicek.bin" = knihovnicek.app); logic of
+// Self-update from the latest GitHub release (asset "knihovnicek.bin" = the program); logic of
 // knihovnicek.koplugin/nk_update.lua.
+//
+// applications/knihovnicek.app is a shell script (LAUNCHER_SCRIPT, assets/knihovnicek.app) that
+// starts the program applications/knihovnicek/knihovnicek: firmware 6.11 and newer refuses
+// libinkview.so in other applications unless GLIBC_TUNABLES allows its executable stack.
 #pragma once
 #include <string>
 
@@ -7,6 +11,13 @@ namespace kn {
 
 extern const char* const UPDATE_API;    // GitHub API: latest release of misko903/knihovnicek
 extern const char* const UPDATE_ASSET;  // "knihovnicek.bin"
+extern const char* const APP_PATH;      // "/mnt/ext1/applications/knihovnicek.app" (the script)
+extern const char* const PROGRAM_PATH;  // "/mnt/ext1/applications/knihovnicek/knihovnicek"
+extern const char* const LAUNCHER_SCRIPT;
+
+// An ELF program: knihovnicek.app that is still the program itself (installed before the
+// launcher, or replaced by the self-update of an older version).
+bool isProgramFile(const std::string& head);
 
 struct Release {
     std::string version;  // tag, e.g. "v0.2.0"
