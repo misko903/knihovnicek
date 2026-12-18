@@ -49,7 +49,10 @@ jobs:
           "$SDK/SDK-B288/bin/update_path.sh"
       - name: Build
         run: |
-          cmake -B build-arm -DKN_DEVICE=ON -DKN_VERSION="${{ inputs.version || 'dev' }}" \
+          # A branch build shows its commit in "About" (dev-3c84008); it is never offered as an update.
+          VER="${{ inputs.version }}"
+          [ -n "$VER" ] || VER="dev-${GITHUB_SHA::7}"
+          cmake -B build-arm -DKN_DEVICE=ON -DKN_VERSION="$VER" \
             -DCMAKE_TOOLCHAIN_FILE="$SDK/SDK-B288/share/cmake/arm_conf.cmake"
           cmake --build build-arm -j --verbose
           file build-arm/*.app

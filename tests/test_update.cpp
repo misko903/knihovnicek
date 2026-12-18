@@ -16,6 +16,7 @@ TEST(update_is_newer) {
 TEST(update_dev_build_is_not_updatable) {
     CHECK(kn::isReleaseVersion("v0.1.0"));
     CHECK(!kn::isReleaseVersion("dev"));
+    CHECK(!kn::isReleaseVersion("dev-3c84008"));
     CHECK(!kn::isReleaseVersion(""));
 }
 

@@ -175,7 +175,7 @@ TEST(quota_text) {
     CHECK_EQ(kn::quotaText(q), std::string("požičané: 1"));
     CHECK_EQ(kn::quotaQuestion(q), std::string(""));
     q.limit = 10;
-    CHECK_EQ(kn::quotaText(q), std::string("ostáva 9 z 10"));
+    CHECK_EQ(kn::quotaText(q), std::string("ostáva 9 z 10 kníh"));
     CHECK_EQ(kn::quotaQuestion(q), std::string("Môžete si požičať ešte 9 z 10."));
 }
 
@@ -184,7 +184,7 @@ TEST(quota_text_never_negative) {
     kn::LoanQuota q;
     q.limit = 2;
     q.active = 3;
-    CHECK_EQ(kn::quotaText(q), std::string("ostáva 0 z 2"));
+    CHECK_EQ(kn::quotaText(q), std::string("ostáva 0 z 2 kníh"));
 }
 
 TEST(title_with_quota) {
@@ -193,5 +193,5 @@ TEST(title_with_quota) {
     CHECK_EQ(kn::withQuota("Moje výpožičky", q), std::string("Moje výpožičky"));
     q.limit = 10;
     q.active = 1;
-    CHECK_EQ(kn::withQuota("Moje výpožičky", q), std::string("Moje výpožičky · ostáva 9 z 10"));
+    CHECK_EQ(kn::withQuota("Moje výpožičky", q), std::string("Moje výpožičky · ostáva 9 z 10 kníh"));
 }
