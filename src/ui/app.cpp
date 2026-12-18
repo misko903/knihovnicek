@@ -55,8 +55,6 @@ void updateTimer() {
     if (theApp) theApp->pollUpdateCheck();
 }
 
-const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
-
 // GitHub's answer about the latest release (runs in a thread).
 bool fetchRelease(Http& http, Release& out, std::string& err) {
     HttpResponse r;
@@ -499,6 +497,7 @@ int App::onEvent(int type, int par1, int par2) {
             draw();
             if (!started_) {
                 started_ = true;
+                installLauncher();
                 registerDesktop();
                 later([this] { startActions(); });
             }
@@ -1020,7 +1019,8 @@ void App::offerUpdate(const Release& rel) {
 }
 
 // Downloads the new program next to the running one, checks it is an ARM program, and replaces
-// the running file (Linux keeps the old one open until the application exits).
+// the running file (Linux keeps the old one open until the application exits). The launcher
+// knihovnicek.app stays.
 void App::installUpdate(const Release& rel) {
     if (!online()) return;
     std::string url = rel.url;
@@ -1029,7 +1029,7 @@ void App::installUpdate(const Release& rel) {
             Http http;
             http.setCancel(&t.cancel);
             http.setProgress(&t.now, &t.total);
-            std::string tmp = std::string(APP_PATH) + ".new";
+            std::string tmp = std::string(PROGRAM_PATH) + ".new";
             if (!http.fetchFile(url, tmp, 300, err)) return false;
             std::string head;
             FILE* f = std::fopen(tmp.c_str(), "rb");
@@ -1048,7 +1048,7 @@ void App::installUpdate(const Release& rel) {
                 return false;
             }
             chmod(tmp.c_str(), 0755);
-            if (std::rename(tmp.c_str(), APP_PATH) != 0) {
+            if (std::rename(tmp.c_str(), PROGRAM_PATH) != 0) {
                 err = std::string("rename failed: ") + std::strerror(errno);
                 std::remove(tmp.c_str());
                 return false;
@@ -1084,6 +1084,32 @@ void App::restartApp() {
     }
     appLog("restart: NewTask %s rc=%d", newTask ? "found" : "missing", rc);
     CloseApp();
+}
+
+// knihovnicek.app that is still the program (installed before the launcher, or replaced by the
+// self-update of an older version) becomes applications/knihovnicek/knihovnicek, and the launcher
+// script takes its place (see update.h). Without the launcher firmware 6.11+ does not start it.
+void App::installLauncher() {
+    std::string head;
+    FILE* f = std::fopen(APP_PATH, "rb");
+    if (!f) return;
+    char buf[4];
+    head.assign(buf, std::fread(buf, 1, sizeof buf, f));
+    std::fclose(f);
+    if (!isProgramFile(head)) return;
+    if (!makeDirs("/mnt/ext1/applications/knihovnicek") || std::rename(APP_PATH, PROGRAM_PATH) != 0) {
+        appLog("launcher: moving the program failed: %s", std::strerror(errno));
+        return;
+    }
+    chmod(PROGRAM_PATH, 0755);
+    if (!writeFileAtomic(APP_PATH, LAUNCHER_SCRIPT)) {
+        // without a launcher the menu has nothing to start: put the program back
+        appLog("launcher: writing failed: %s", std::strerror(errno));
+        std::rename(PROGRAM_PATH, APP_PATH);
+        return;
+    }
+    chmod(APP_PATH, 0755);
+    appLog("launcher: installed");
 }
 
 // Adds the application with its icon to the desktop's view.json (see desktop.h). Keeps a backup
