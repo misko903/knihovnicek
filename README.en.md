@@ -16,7 +16,7 @@ If you use KOReader, there is also the [Knihovníček plugin for KOReader](https
 What it does:
 
 - **My loans** – your current Palmknihy loans (with their expiry date; loans ending within 3 days are shown on the main screen); tap a
-  book to download, open or delete it,
+  book to download or open it, hold your finger on it for a menu (including delete),
 - **Search the library** – finds e-books in your library's catalogue (Tritius)
   and borrows one with a tap; you then download it like your other loans,
 - **Download new loans** – downloads every e-book you do not have yet,

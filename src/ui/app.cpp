@@ -248,8 +248,9 @@ void App::buildRows() {
                 long long id = b->palmId;
                 std::string sub = bookStatus(store_, *b, now());
                 if (!b->authors.empty()) sub += " · " + b->authors;  // the date first: long author lists get cut
-                rows_.push_back({b->title, sub, [this, id] { bookDialog(id); },
-                                 store_.fileExists(*b) ? Icon::BookFull : Icon::BookEmpty});
+                rows_.push_back({b->title, sub, [this, id] { bookTap(id); },
+                                 store_.fileExists(*b) ? Icon::BookFull : Icon::BookEmpty,
+                                 [this, id] { bookMenu(id); }});
             }
             if (rows_.empty()) rows_.push_back({T("no_loans"), "", nullptr});
             break;
@@ -446,7 +447,7 @@ void App::cancelTask() {
     updateProgress();
 }
 
-void App::tap(int x, int y) {
+void App::tap(int x, int y, bool hold) {
     if (task_ || !pager_) return;
     lastTapX_ = x;
     lastTapY_ = y;
@@ -462,7 +463,8 @@ void App::tap(int x, int y) {
     }
     int idx = pager_->itemAt(y);
     if (idx >= 0 && idx < static_cast<int>(rows_.size()) && rows_[idx].action) {
-        auto action = rows_[idx].action;  // the action may rebuild rows_
+        // a copy: the action may rebuild rows_
+        auto action = hold && rows_[idx].hold ? rows_[idx].hold : rows_[idx].action;
         InvertAreaBW(0, headerH_ + (idx - pager_->first()) * rowH_, width_, rowH_);
         PartialUpdate(0, headerH_ + (idx - pager_->first()) * rowH_, width_, rowH_);
         action();
@@ -505,8 +507,17 @@ int App::onEvent(int type, int par1, int par2) {
                 later([this] { startActions(); });
             }
             break;
+        case EVT_POINTERDOWN:
+            held_ = false;
+            break;
+        // a long press comes while the finger is still down; its pointer-up is not a tap
+        case EVT_POINTERLONG:
+            held_ = true;
+            tap(par1, par2, true);
+            break;
         case EVT_POINTERUP:
-            tap(par1, par2);
+            if (!held_) tap(par1, par2);
+            held_ = false;
             break;
         case EVT_KEYPRESS:
             if (task_) {
@@ -816,37 +827,69 @@ void App::download(const std::vector<long long>& ids) {
         });
 }
 
-void App::bookDialog(long long palmId) {
+void App::bookTap(long long palmId) {
+    Book* b = store_.find(palmId);
+    if (!b) return;
+    if (store_.fileExists(*b)) openBook(store_.filePath(*b));
+    else if (store_.isExpired(*b, now())) bookInfo(palmId);
+    else download({palmId});
+}
+
+void App::bookMenu(long long palmId) {
+    enum { Open = 1, Download, Info, Delete };
+    Book* b = store_.find(palmId);
+    if (!b) return;
+    bool file = store_.fileExists(*b);
+    std::vector<std::pair<int, std::string>> items;
+    if (file) items.push_back({Open, T("open")});
+    else if (!store_.isExpired(*b, now())) items.push_back({Download, T("download")});
+    items.push_back({Info, T("book_info")});
+    items.push_back({Delete, file ? T("delete_file") : T("remove_from_list")});
+    std::string path = store_.filePath(*b);
+    popupMenu(b->title, items, lastTapX_, lastTapY_, [this, palmId, path, file](int index) {
+        draw();
+        if (index == Open) openBook(path);
+        else if (index == Download) download({palmId});
+        else if (index == Info) bookInfo(palmId);
+        else if (index == Delete) file ? deleteBook(palmId) : removeBook(palmId);
+    });
+}
+
+// Title, authors and status; an expired book without a file can only leave the list, so it is offered.
+void App::bookInfo(long long palmId) {
     Book* b = store_.find(palmId);
     if (!b) return;
     std::string text = b->title;
     if (!b->authors.empty()) text += "\n" + b->authors;
     text += "\n" + bookStatus(store_, *b, now());
-    if (store_.fileExists(*b)) {
-        std::string path = store_.filePath(*b);
-        popupMenu(b->title, {{1, T("open")}, {2, T("delete_file")}}, lastTapX_, lastTapY_,
-                  [this, palmId, path](int index) {
-                      draw();
-                      if (index == 1) openBook(path);
-                      else if (index == 2) deleteBook(palmId);
-                  });
-    } else if (store_.isExpired(*b, now())) {
-        // expired and without a file: nothing to download any more, it can only leave the list
-        draw();
-        dialog(ICON_INFORMATION, text, T("remove_from_list"), T("close"), nullptr, [this, palmId](int button) {
-            if (button == 1) {
-                store_.deleteBook(palmId, now());
-                saveBooks();
-                appLog("removed %lld", palmId);
-            }
-            draw();
-        });
-    } else {
-        popupMenu(b->title, {{3, T("download")}}, lastTapX_, lastTapY_, [this, palmId](int index) {
-            draw();
-            if (index == 3) download({palmId});
-        });
+    draw();
+    if (store_.fileExists(*b) || !store_.isExpired(*b, now())) {
+        info(ICON_INFORMATION, text);
+        return;
     }
+    dialog(ICON_INFORMATION, text, T("remove_from_list"), T("close"), nullptr, [this, palmId](int button) {
+        if (button == 1) {
+            store_.deleteBook(palmId, now());
+            saveBooks();
+            appLog("removed %lld", palmId);
+        }
+        draw();
+    });
+}
+
+// A book without a file: an active loan leaves the list until it expires, so it is confirmed.
+void App::removeBook(long long palmId) {
+    Book* b = store_.find(palmId);
+    if (!b) return;
+    dialog(ICON_QUESTION, Tf("confirm_remove", b->title.c_str()), T("yes"), T("no"), nullptr,
+           [this, palmId](int button) {
+               if (button == 1) {
+                   store_.deleteBook(palmId, now());
+                   saveBooks();
+                   appLog("removed %lld", palmId);
+               }
+               draw();
+           });
 }
 
 // The system reader starts on top of the applications only when this one is gone:

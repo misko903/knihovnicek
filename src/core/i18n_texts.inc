@@ -31,6 +31,8 @@
 {"delete_file", "Delete file", "Smazat soubor", "Zmazať súbor"},
 {"close", "Close", "Zavřít", "Zavrieť"},
 {"remove_from_list", "Remove from list", "Odebrat ze seznamu", "Odstrániť zo zoznamu"},
+{"confirm_remove", "Remove this book from the list?\nIt will not be offered for download again.\n%s", "Odebrat tuto knihu ze seznamu?\nUž nebude nabízena ke stažení.\n%s", "Odstrániť túto knihu zo zoznamu?\nUž nebude ponúknutá na stiahnutie.\n%s"},
+{"book_info", "Details", "Podrobnosti", "Podrobnosti"},
 {"confirm_delete", "Delete the file of this book?\n%s", "Smazat soubor této knihy?\n%s", "Zmazať súbor tejto knihy?\n%s"},
 {"file_deleted", "File deleted", "Soubor smazán", "Súbor zmazaný"},
 {"unset", "(not set)", "(nenastaveno)", "(nenastavené)"},

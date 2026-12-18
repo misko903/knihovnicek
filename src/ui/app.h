@@ -49,6 +49,7 @@ private:
         std::string title, subtitle;
         std::function<void()> action;
         Icon icon = Icon::None;
+        std::function<void()> hold;  // long press; none -> the same as a tap
     };
     struct Result {
         long long palmId;
@@ -61,7 +62,7 @@ private:
     void buildFolderRows();
     void draw();
     void updateProgress();
-    void tap(int x, int y);
+    void tap(int x, int y, bool hold = false);
     void back();
 
     // background work: work runs in a thread (no InkView calls, no access to store_ from the main
@@ -83,7 +84,10 @@ private:
     // afterBorrow: right after a loan in the catalogue (the loan may not be in Palmknihy yet)
     void downloadNew(bool afterBorrow = false);
     void download(const std::vector<long long>& ids);
-    void bookDialog(long long palmId);
+    void bookTap(long long palmId);   // the main action: open, download, or the info of an expired one
+    void bookMenu(long long palmId);  // long press: every action for the book
+    void bookInfo(long long palmId);
+    void removeBook(long long palmId);
     void confirmLogout();
     void openBook(const std::string& path);
     void deleteBook(long long palmId);
@@ -131,6 +135,7 @@ private:
     std::string progressShown_;
     int progressPercent_ = -1;
     int lastTapX_ = 0, lastTapY_ = 0;
+    bool held_ = false;  // a long press was handled: the pointer-up that follows is not a tap
     std::thread updateThread_;
     std::atomic<bool> updateDone_{false};
     std::mutex updateMutex_;

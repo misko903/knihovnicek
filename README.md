@@ -16,7 +16,7 @@ Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://gi
 Čo vie:
 
 - **Moje výpožičky** – zoznam aktuálnych výpožičiek z Palmknihy (s dátumom
-  vypršania; výpožičky, ktoré končia do 3 dní, ukáže už na hlavnej obrazovke); ťuknutím knihu stiahnete, otvoríte alebo zmažete,
+  vypršania; výpožičky, ktoré končia do 3 dní, ukáže už na hlavnej obrazovke); ťuknutím knihu stiahnete alebo otvoríte, podržaním prsta na knihe sa ukáže menu (aj zmazanie),
 - **Vyhľadať v knižnici** – nájde e-knihy v katalógu vašej knižnice (systém Tritius)
   a ťuknutím si knihu požičiate; potom ju stiahnete ako ostatné výpožičky,
 - **Stiahnuť nové výpožičky** – stiahne všetky e-knihy, ktoré ešte nemáte,
