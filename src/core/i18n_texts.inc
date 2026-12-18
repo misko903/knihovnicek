@@ -86,7 +86,7 @@
 {"no_results", "Nothing found", "Nic nenalezeno", "Nič sa nenašlo"},
 {"no_ebooks_page", "No e-books on this page", "Na této straně nejsou e-knihy", "Na tejto strane nie sú e-knihy"},
 {"results", "Results: %d", "Výsledků: %d", "Výsledkov: %d"},
-{"quota_left", "%d of %d books left", "zbývá %d z %d knih", "ostáva %d z %d kníh"},
+{"quota_borrowed", "borrowed %d of %d", "vypůjčeno %d z %d", "požičané %d z %d"},
 {"quota_active", "borrowed: %d", "vypůjčeno: %d", "požičané: %d"},
 {"quota_left_q", "You can borrow %d more of %d.", "Můžete si půjčit ještě %d z %d.", "Môžete si požičať ešte %d z %d."},
 {"next_page", "Next page ›", "Další strana ›", "Ďalšia strana ›"},

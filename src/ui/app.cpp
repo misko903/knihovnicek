@@ -638,7 +638,7 @@ bool App::online() {
 void App::fetchLoans(std::function<void()> then) {
     auto rents = std::make_shared<std::vector<Rent>>();
     std::string email = settings_.email, password = settings_.password;
-    // with a library catalogue also how many e-loans are left there; its failure does not stop the loans
+    // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
     KatalogClient* k = !settings_.catUrl.empty() && settings_.hasCatLogin() ? &katalog() : nullptr;
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
@@ -1175,7 +1175,7 @@ void App::editCatalogUrl() {
     });
 }
 
-// "Výsledkov: 42 · ostáva 9 z 10"
+// "Výsledkov: 42 · požičané 1 z 10"
 std::string App::resultsTitle() const {
     return withQuota(Tf("results", results_.total), quota_);
 }
