@@ -29,8 +29,9 @@ public:
     // Replaces the state; broken JSON -> empty state and false.
     bool load(const std::string& json);
     std::string save() const;
-    // Adds new loans and refreshes title, authors and end time of known ones.
-    void merge(const std::vector<Rent>& rents);
+    // Adds new loans and refreshes title, authors and end time of known ones. A deleted loan that
+    // has expired (at now) and is no longer in the answer is forgotten.
+    void merge(const std::vector<Rent>& rents, long long now = 0);
     // Not deleted, sorted by title (case-insensitive). Pointers stay valid until the next load/delete.
     std::vector<Book*> visible();
     // Visible, not expired, file not on disk.
@@ -41,9 +42,9 @@ public:
     std::string filePath(const Book& b) const;
     Book* find(long long palmId);
     void markDownloaded(long long palmId, const std::string& filename, const std::string& dir);
-    // Removes the file; an expired loan is forgotten, an active one becomes Deleted.
+    // Removes the file and hides the loan (Deleted) until merge forgets it.
     void deleteBook(long long palmId, long long now);
-    // Removes files of expired loans and forgets them; returns the number of removed files.
+    // Removes files of expired loans and hides them; returns the number of removed files.
     int cleanExpired(long long now);
 
 private:

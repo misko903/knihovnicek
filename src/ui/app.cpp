@@ -673,7 +673,7 @@ void App::fetchLoans(std::function<void()> then) {
                 settings_.catLimitUrl = settings_.catUrl;
                 saveSettings();
             }
-            store_.merge(*rents);
+            store_.merge(*rents, now());
             saveBooks();
             then();
             later([this] { maybeCheckUpdate(false); });  // the network is up now anyway
@@ -831,8 +831,16 @@ void App::bookDialog(long long palmId) {
                       else if (index == 2) deleteBook(palmId);
                   });
     } else if (store_.isExpired(*b, now())) {
+        // expired and without a file: nothing to download any more, it can only leave the list
         draw();
-        info(ICON_INFORMATION, text);
+        dialog(ICON_INFORMATION, text, T("remove_from_list"), T("close"), nullptr, [this, palmId](int button) {
+            if (button == 1) {
+                store_.deleteBook(palmId, now());
+                saveBooks();
+                appLog("removed %lld", palmId);
+            }
+            draw();
+        });
     } else {
         popupMenu(b->title, {{3, T("download")}}, lastTapX_, lastTapY_, [this, palmId](int index) {
             draw();

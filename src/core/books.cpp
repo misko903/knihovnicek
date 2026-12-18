@@ -82,7 +82,17 @@ std::string BookStore::save() const {
     return out;
 }
 
-void BookStore::merge(const std::vector<Rent>& rents) {
+void BookStore::merge(const std::vector<Rent>& rents, long long now) {
+    // a deleted loan stays as a marker while Palmknihy lists it (also after it expires),
+    // so it does not come back as new; once expired and gone from the answer it is forgotten
+    for (auto it = books_.begin(); it != books_.end();) {
+        long long id = it->first;
+        bool listed = std::any_of(rents.begin(), rents.end(), [id](const Rent& r) { return r.palmId == id; });
+        if (it->second.status == Status::Deleted && !listed && isExpired(it->second, now))
+            it = books_.erase(it);
+        else
+            ++it;
+    }
     for (const Rent& r : rents) {
         Book& b = books_[r.palmId];
         b.palmId = r.palmId;
@@ -143,25 +153,19 @@ void BookStore::removeFile(Book& b) {
 void BookStore::deleteBook(long long palmId, long long now) {
     Book* b = find(palmId);
     if (!b) return;
+    (void)now;  // expired or not, it is hidden; merge forgets it once Palmknihy stops listing it
     removeFile(*b);
-    if (isExpired(*b, now))
-        books_.erase(palmId);
-    else
-        b->status = Status::Deleted;
+    b->status = Status::Deleted;
 }
 
 int BookStore::cleanExpired(long long now) {
     int removed = 0;
-    for (auto it = books_.begin(); it != books_.end();) {
-        if (isExpired(it->second, now)) {
-            if (fileExists(it->second)) {
-                removeFile(it->second);
-                ++removed;
-            }
-            it = books_.erase(it);
-        } else {
-            ++it;
-        }
+    for (auto& kv : books_) {
+        Book& b = kv.second;
+        if (!isExpired(b, now) || b.status == Status::Deleted) continue;
+        if (fileExists(b)) ++removed;
+        removeFile(b);
+        b.status = Status::Deleted;
     }
     return removed;
 }

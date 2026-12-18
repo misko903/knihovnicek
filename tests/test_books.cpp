@@ -107,9 +107,30 @@ TEST(delete_expired_forgets) {
     kn::BookStore s(f.fs());
     s.merge({rent(1, "A", EXPIRED)});
     s.deleteBook(1, NOW);
-    s.merge({});
+    s.merge({}, NOW);  // no longer in the answer: forgotten
     CHECK_EQ(s.save().find("\"1\""), std::string::npos);
     CHECK_EQ(s.visible().size(), size_t(0));
+}
+
+// Palmknihy keeps listing a loan for a while after it expires: a deleted one must not come back
+TEST(delete_expired_stays_deleted_while_listed) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", EXPIRED)});
+    s.deleteBook(1, NOW);
+    s.merge({rent(1, "A", EXPIRED)}, NOW);
+    CHECK_EQ(s.visible().size(), size_t(0));
+}
+
+TEST(clean_expired_stays_gone_while_listed) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", EXPIRED), rent(2, "B", ACTIVE)});
+    s.cleanExpired(NOW);
+    s.merge({rent(1, "A", EXPIRED), rent(2, "B", ACTIVE)}, NOW);
+    CHECK_EQ(s.visible().size(), size_t(1));
+    s.merge({rent(2, "B", ACTIVE)}, NOW);
+    CHECK_EQ(s.save().find("\"1\""), std::string::npos);
 }
 
 TEST(clean_expired_removes_files) {

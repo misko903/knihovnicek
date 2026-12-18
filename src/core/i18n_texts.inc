@@ -30,6 +30,7 @@
 {"download", "Download", "Stáhnout", "Stiahnuť"},
 {"delete_file", "Delete file", "Smazat soubor", "Zmazať súbor"},
 {"close", "Close", "Zavřít", "Zavrieť"},
+{"remove_from_list", "Remove from list", "Odebrat ze seznamu", "Odstrániť zo zoznamu"},
 {"confirm_delete", "Delete the file of this book?\n%s", "Smazat soubor této knihy?\n%s", "Zmazať súbor tejto knihy?\n%s"},
 {"file_deleted", "File deleted", "Soubor smazán", "Súbor zmazaný"},
 {"unset", "(not set)", "(nenastaveno)", "(nenastavené)"},
