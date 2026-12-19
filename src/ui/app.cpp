@@ -1649,40 +1649,45 @@ KatalogClient& App::katalog() {
 }
 
 namespace {
-const int SLOVAK_CATALOGS = 1, CZECH_CATALOGS = 2, CUSTOM_CATALOG = 3;  // menu indexes
+const int CZECH_CATALOGS = 98, CUSTOM_CATALOG = 99;  // menu indexes after the Slovak regions (1, 2, ...)
+
+std::string menuMark(bool current, const std::string& text) { return (current ? "• " : "") + text; }
 }  // namespace
 
-// The country first: all libraries are too many for one menu.
+// Slovak regions, Czech libraries or a custom address: all libraries are too many for one menu.
 void App::chooseCatalog() {
-    bool known = !catalogName(settings_.catUrl).empty(), slovak = catalogSlovak(settings_.catUrl);
-    auto mark = [](bool current, const char* text) { return std::string(current ? "• " : "") + text; };
-    popupMenu(T("cat_url"),
-              {{SLOVAK_CATALOGS, mark(known && slovak, T("cat_slovak"))},
-               {CZECH_CATALOGS, mark(known && !slovak, T("cat_czech"))},
-               {CUSTOM_CATALOG, mark(!known && !settings_.catUrl.empty(), T("cat_custom"))}},
-              lastTapX_, lastTapY_, [this](int index) {
+    const auto& regions = catalogRegions();
+    bool known = !catalogName(settings_.catUrl).empty();
+    std::string region = catalogRegion(settings_.catUrl);
+    std::vector<std::pair<int, std::string>> items;
+    for (size_t i = 0; i < regions.size(); ++i)
+        items.push_back({static_cast<int>(i) + 1, menuMark(region == regions[i], regions[i])});
+    items.push_back({CZECH_CATALOGS, menuMark(known && region.empty(), T("cat_czech"))});
+    items.push_back({CUSTOM_CATALOG, menuMark(!known && !settings_.catUrl.empty(), T("cat_custom"))});
+    popupMenu(T("cat_url"), items, lastTapX_, lastTapY_, [this](int index) {
         draw();
+        const auto& list = catalogRegions();
         if (index == CUSTOM_CATALOG) {
             // where to find addresses first, then the keyboard
             dialog(ICON_INFORMATION, T("cat_custom_info"), T("continue"), T("cancel"), nullptr, [this](int button) {
                 draw();
                 if (button == 1) editCatalogUrl();
             });
-        } else if (index == SLOVAK_CATALOGS || index == CZECH_CATALOGS) {
-            chooseKnownCatalog(index == SLOVAK_CATALOGS);
+        } else if (index == CZECH_CATALOGS) {
+            chooseKnownCatalog("");
+        } else if (index >= 1 && index <= static_cast<int>(list.size())) {
+            chooseKnownCatalog(list[index - 1]);
         }
     });
 }
 
-void App::chooseKnownCatalog(bool slovak) {
+void App::chooseKnownCatalog(const std::string& region) {
     const auto& list = knownCatalogs();
     std::vector<std::pair<int, std::string>> items;
-    for (size_t i = 0; i < list.size(); ++i) {
-        if (catalogSlovak(list[i].url) != slovak) continue;
-        bool current = settings_.catUrl == list[i].url;
-        items.push_back({static_cast<int>(i) + 1, std::string(current ? "• " : "") + list[i].name});
-    }
-    popupMenu(T(slovak ? "cat_slovak" : "cat_czech"), items, lastTapX_, lastTapY_, [this](int index) {
+    for (size_t i = 0; i < list.size(); ++i)
+        if (region == list[i].region)
+            items.push_back({static_cast<int>(i) + 1, menuMark(settings_.catUrl == list[i].url, list[i].name)});
+    popupMenu(region.empty() ? T("cat_czech") : region, items, lastTapX_, lastTapY_, [this](int index) {
         draw();
         const auto& known = knownCatalogs();
         if (index >= 1 && index <= static_cast<int>(known.size())) {
