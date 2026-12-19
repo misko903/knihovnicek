@@ -2,6 +2,9 @@
 
 Usage: python tools/gen_icons.py materialdesignicons-webfont.ttf materialdesignicons.css
 (both from the npm package @mdi/font). Needs Pillow.
+
+Without arguments it draws only the application icon (assets/icon.bmp, assets/icon_f.bmp), which
+is our own drawing and does not need the font.
 """
 import os
 import re
@@ -58,32 +61,66 @@ def main(ttf, css):
     with open(path, "w", newline="\n") as f:
         f.write("\n".join(out) + "\n")
     print("wrote", path, len(ICONS), "icons")
-    app_icons(text, ttf, os.path.join(root, "assets"))
+    app_icons()
 
 
-APP_ICON = "bookshelf"
 APP_SIZE = 100  # PocketBook desktop icons: 100x100, 8-bit gray BMP
 
 
-def app_icons(css_text, ttf, outdir):
+def draw_book(img, zoom, fg, bg):
+    """A book with glasses, a smile and a bookmark; coordinates 0-100, zoomed around the center."""
+    d = ImageDraw.Draw(img)
+    unit = img.width / 100 * zoom
+    shift = img.width * (1 - zoom) / 2
+
+    def pt(x, y):
+        return (shift + x * unit, shift + y * unit)
+
+    def rect(x0, y0, x1, y1, r, fill, corners=None):
+        d.rounded_rectangle(pt(x0, y0) + pt(x1, y1), r * unit, fill=fill, corners=corners)
+
+    def dot(x, y, r, fill):
+        d.ellipse(pt(x - r, y - r) + pt(x + r, y + r), fill=fill)
+
+    def curve(p0, p1, p2, width):  # quadratic Bezier with round ends
+        for i in range(401):
+            t = i / 400
+            x, y = ((1 - t) ** 2 * a + 2 * t * (1 - t) * b + t * t * c for a, b, c in zip(p0, p1, p2))
+            dot(x, y, width / 2, bg)
+
+    rect(15, 8, 85, 92, 11, fg, (True, False, False, True))  # cover, rounded at the spine
+    d.rectangle(pt(79, 7) + pt(86, 14), fill=bg)
+    rect(70, 8, 85, 30, 5, fg, (False, True, False, False))
+    dot(27, 81.5, 4.5, bg)  # pages
+    d.rectangle(pt(27, 77) + pt(85.5, 86), fill=bg)
+    for x, eye in ((36.5, 37.5), (64.5, 63.5)):  # glasses and eyes
+        dot(x, 36, 13.25, bg)
+        dot(x, 36, 8.75, fg)
+        dot(eye, 37, 3.8, bg)
+    curve((47.5, 34), (50.5, 31), (53.5, 34), 4.5)
+    curve((41, 57), (50.5, 66), (60, 57), 4.5)
+    # bookmark with a gap around it
+    d.polygon([pt(*p) for p in ((62.5, 77), (77.5, 77), (77.5, 101.6), (70, 94.1), (62.5, 101.6))], fill=bg)
+    d.polygon([pt(*p) for p in ((65.5, 76), (74.5, 76), (74.5, 94.4), (70, 89.9), (65.5, 94.4))], fill=fg)
+
+
+def app_icons():
     """icon.bmp (black on white) and icon_f.bmp (focused: white in a black circle) for view.json."""
-    m = re.search(r"\.mdi-%s::before \{\s*content: \"\\([0-9A-F]+)\"" % APP_ICON, css_text)
-    glyph = chr(int(m.group(1), 16))
-    scale = 4  # draw large, then downscale for smooth edges
-    big = APP_SIZE * scale
-    font = ImageFont.truetype(ttf, big * 3 // 4)
+    big = APP_SIZE * 8  # draw large, then downscale for smooth edges
     normal = Image.new("L", (big, big), 255)
-    ImageDraw.Draw(normal).text((big // 2, big // 2), glyph, font=font, fill=0, anchor="mm")
+    draw_book(normal, 0.92, 0, 255)
     focused = Image.new("L", (big, big), 255)
-    d = ImageDraw.Draw(focused)
-    d.ellipse((0, 0, big - 1, big - 1), fill=0)
-    small = ImageFont.truetype(ttf, big * 9 // 16)
-    d.text((big // 2, big // 2), glyph, font=small, fill=255, anchor="mm")
+    ImageDraw.Draw(focused).ellipse((0, 0, big - 1, big - 1), fill=0)
+    draw_book(focused, 0.66, 255, 0)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for name, img in (("icon.bmp", normal), ("icon_f.bmp", focused)):
-        p = os.path.join(outdir, name)
+        p = os.path.join(root, "assets", name)
         img.resize((APP_SIZE, APP_SIZE), Image.LANCZOS).save(p)
         print("wrote", p)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) == 1:
+        app_icons()
+    else:
+        main(sys.argv[1], sys.argv[2])
