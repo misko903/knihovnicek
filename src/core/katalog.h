@@ -1,5 +1,5 @@
-// Tritius library catalogue (katalog.tsk.sk, tritius.knihovnatrinec.cz, ...): everything that needs no
-// network, ported from knihovnicek.koplugin/nk_katalog.lua.
+// Tritius library catalogue (katalog.tsk.sk, tritius.knihovnatrinec.cz, ...; the DaWinci one is in dawinci.h):
+// everything that needs no network, ported from knihovnicek.koplugin/nk_katalog.lua.
 #pragma once
 #include <string>
 #include <utility>

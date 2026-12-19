@@ -103,7 +103,8 @@ nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../is
 
 Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
 že se v katalogu dají najít e-knihy k vypůjčení. ⬇️ = knihovna e-knihy z Palmknihy půjčuje (podle jejího webu), ale katalog
-chrání CAPTCHA: v Knihovníčku funguje **jen stahování**, půjčit je třeba na webu ([návod](#knihovny-s-captcha)):
+chrání CAPTCHA: v Knihovníčku funguje **jen stahování**, půjčit je třeba na webu ([návod](#knihovny-s-captcha)).
+🔍 = aplikace v katalogu **jen hledá** (systém DaWinci); knihu si půjčte na webu knihovny a pak ji v Knihovníčku stáhněte:
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Otestováno |
 | :---: | --- | --- | :---: |
@@ -111,6 +112,7 @@ chrání CAPTCHA: v Knihovníčku funguje **jen stahování**, půjčit je třeb
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg/40px-Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg.png" height="24" alt="Trenčín"></a> | Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Prievidza.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_Arms_of_Prievidza.svg/40px-Coat_of_Arms_of_Prievidza.svg.png" height="24" alt="Prievidza"></a> | Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg/40px-Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg.png" height="24" alt="Považská Bystrica"></a> | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/40px-Coat_of_Arms_of_Bratislava.svg.png" height="24" alt="Bratislava"></a> | Mestská knižnica v Bratislave | `https://opac.mestskakniznica.sk` | 🔍 jen hledání |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/40px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="24" alt="Petržalka"></a> | Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Igl%C3%B3.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coa_Slovakia_Town_Igl%C3%B3.svg/40px-Coa_Slovakia_Town_Igl%C3%B3.svg.png" height="24" alt="Spišská Nová Ves"></a> | Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |  |
 |  | **České knihovny** |  |  |
@@ -196,7 +198,7 @@ Pokud vaše knihovna není v menu, adresu jejího katalogu zjistíte takto:
    „On-line katalog“ nebo „Vyhledávání“).
 2. Ověřte, že jde o **Tritius**: na kartě prohlížeče je napsáno „Katalog Tritius | …“
    a v patičce stránky „© Tritius Solutions“. Jiné katalogy (např. Clavius, KOHA, DaWinci,
-   ARL, Verbis/Portaro) Knihovníček neumí.
+   ARL, Verbis/Portaro) Knihovníček neumí; výjimkou je Městská knihovna v Bratislavě z nabídky.
 3. Zkopírujte adresu z řádku prohlížeče:
    - pokud obsahuje `/library/<kód>`, stačí po kód, např. `https://katalog.tsk.sk/library/vkmr`,
    - jinak stačí začátek, např. `https://tritius.knihovnatrinec.cz`.
@@ -240,7 +242,7 @@ Aplikace zatím:
 
 - běží na PocketBookách s firmwarem 6.x (viz [Otestované čtečky](#otestované-čtečky)),
 - pracuje jen s e-knihami (audioknihy přeskakuje),
-- hledá jen v katalozích Tritius (ne např. v Městské knihovně v Bratislavě),
+- hledá jen v katalozích Tritius a v Městské knihovně v Bratislavě (v té zatím neumí půjčovat),
 - neumí pracovat s katalogy Tritius chráněnými ověřením „Human Verification“ (CAPTCHA) –
   viz [Knihovny s CAPTCHA](#knihovny-s-captcha).
 
