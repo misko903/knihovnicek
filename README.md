@@ -189,7 +189,7 @@ stránke vašej knižnice.
 
 Aplikácia zatiaľ:
 
-- beží na PocketBookoch s firmvérom 6.x (vyskúšané na PocketBook Verse Pro),
+- beží na PocketBookoch s firmvérom 6.x (vyskúšané na PocketBook Verse Pro s firmvérom 6.10 a PocketBook Touch HD 3 s firmvérom 6.11),
 - pracuje len s e-knihami (audioknihy preskakuje),
 - vyhľadáva len v katalógoch Tritius (nie napr. v Mestskej knižnici v Bratislave),
 - nevie pracovať s katalógmi Tritius chránenými overením „Human Verification“ (CAPTCHA) –
