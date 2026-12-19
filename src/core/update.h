@@ -14,6 +14,11 @@ extern const char* const UPDATE_ASSET;  // "knihovnicek.bin"
 extern const char* const APP_PATH;      // "/mnt/ext1/applications/knihovnicek.app" (the script)
 extern const char* const PROGRAM_PATH;  // "/mnt/ext1/applications/knihovnicek/knihovnicek"
 extern const char* const LAUNCHER_SCRIPT;
+// State of an update, next to the program (the launcher script works with the same files):
+extern const char* const BACKUP_PATH;   // knihovnicek.old: the previous program
+extern const char* const PENDING_PATH;  // update.pending: version that has not confirmed its start yet
+extern const char* const TRIED_PATH;    // update.tried: the launcher has already started it once
+extern const char* const FAILED_PATH;   // update.failed: version the launcher replaced with the backup
 
 // An ELF program: knihovnicek.app that is still the program itself (installed before the
 // launcher, or replaced by the self-update of an older version).
@@ -22,6 +27,7 @@ bool isProgramFile(const std::string& head);
 struct Release {
     std::string version;  // tag, e.g. "v0.2.0"
     std::string url;      // download of the application; empty when the release has none
+    std::string sha256;   // its SHA-256 (lower-case hex); empty when GitHub does not state it
 };
 
 // "v0.1.0" / "0.1" style version (a development build such as "dev" is not one).
@@ -33,5 +39,16 @@ bool parseRelease(const std::string& json, Release& out, std::string& err);
 bool updateDue(long long lastCheck, long long now);
 // A downloaded application: an ELF program of a plausible size (not an error page).
 bool looksLikeApp(const std::string& head, long long size);
+
+// What the running program finds after its first screen is drawn.
+enum class UpdateState {
+    None,
+    Confirm,       // this is the new version and it works: drop the marks and the backup
+    OldStillRuns,  // the reader still starts the old program (until a restart): not a failed try
+    Leftover,      // an interrupted update: nothing was replaced, drop the marks
+    RolledBack,    // the launcher brought this version back: tell the user
+};
+UpdateState updateState(const std::string& pending, const std::string& failed, bool hasBackup,
+                        const std::string& current);
 
 }  // namespace kn

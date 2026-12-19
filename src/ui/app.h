@@ -110,6 +110,7 @@ private:
 
     // helpers
     void installLauncher();
+    bool finishUpdate();  // true when it shows a message (startActions follow it)
     void registerDesktop();
     void restartApp();
     void saveBooks();

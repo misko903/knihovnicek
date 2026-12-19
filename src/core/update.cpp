@@ -12,11 +12,30 @@ const char* const UPDATE_API = "https://api.github.com/repos/misko903/knihovnice
 const char* const UPDATE_ASSET = "knihovnicek.bin";  // GitHub does not allow ".app" assets
 const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
 const char* const PROGRAM_PATH = "/mnt/ext1/applications/knihovnicek/knihovnicek";
+const char* const BACKUP_PATH = "/mnt/ext1/applications/knihovnicek/knihovnicek.old";
+const char* const PENDING_PATH = "/mnt/ext1/applications/knihovnicek/update.pending";
+const char* const TRIED_PATH = "/mnt/ext1/applications/knihovnicek/update.tried";
+const char* const FAILED_PATH = "/mnt/ext1/applications/knihovnicek/update.failed";
 // The same text as assets/knihovnicek.app (a test checks it).
 const char* const LAUNCHER_SCRIPT =
     "#!/bin/sh\n"
     "# Knihovn\xC3\xAD\xC4\x8D" "ek. Firmware 6.11 and newer refuses system libraries that ask for an executable stack\n"
     "# (libinkview.so) in other than PocketBook's own applications; allow them, then start the program.\n"
+    "D=/mnt/ext1/applications/knihovnicek\n"
+    "# After an update knihovnicek.old is the previous program. It comes back when the new one is missing\n"
+    "# or did not confirm its first start (it then deletes update.pending, see src/core/update.h).\n"
+    "if [ -f \"$D/knihovnicek.old\" ]; then\n"
+    "  if [ ! -f \"$D/knihovnicek\" ]; then\n"
+    "    mv \"$D/knihovnicek.old\" \"$D/knihovnicek\"\n"
+    "  elif [ -f \"$D/update.pending\" ]; then\n"
+    "    if [ -f \"$D/update.tried\" ]; then\n"
+    "      mv -f \"$D/knihovnicek.old\" \"$D/knihovnicek\" && mv -f \"$D/update.pending\" \"$D/update.failed\"\n"
+    "      rm -f \"$D/update.tried\"\n"
+    "    else\n"
+    "      : > \"$D/update.tried\"\n"
+    "    fi\n"
+    "  fi\n"
+    "fi\n"
     "export GLIBC_TUNABLES=\"${GLIBC_TUNABLES}${GLIBC_TUNABLES:+:}glibc.rtld.execstack=2\"\n"
     "exec /mnt/ext1/applications/knihovnicek/knihovnicek \"$@\"\n";
 
@@ -37,6 +56,19 @@ std::vector<long> parts(const std::string& s) {
             out.push_back(n);
             n = -1;
         }
+    }
+    return out;
+}
+
+// "sha256:<64 hex digits>" -> the digits in lower case, "" for anything else.
+std::string sha256Digest(const std::string& digest) {
+    const std::string prefix = "sha256:";
+    if (digest.compare(0, prefix.size(), prefix) != 0 || digest.size() != prefix.size() + 64) return std::string();
+    std::string out;
+    for (size_t i = prefix.size(); i < digest.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(digest[i]);
+        if (!std::isxdigit(c)) return std::string();
+        out += static_cast<char>(std::tolower(c));
     }
     return out;
 }
@@ -69,8 +101,11 @@ bool parseRelease(const std::string& json, Release& out, std::string& err) {
     cJSON_ArrayForEach(a, cJSON_GetObjectItemCaseSensitive(root.get(), "assets")) {
         const cJSON* name = cJSON_GetObjectItemCaseSensitive(a, "name");
         const cJSON* url = cJSON_GetObjectItemCaseSensitive(a, "browser_download_url");
-        if (cJSON_IsString(name) && std::string(name->valuestring) == UPDATE_ASSET && cJSON_IsString(url))
+        if (cJSON_IsString(name) && std::string(name->valuestring) == UPDATE_ASSET && cJSON_IsString(url)) {
             out.url = url->valuestring;
+            const cJSON* digest = cJSON_GetObjectItemCaseSensitive(a, "digest");
+            out.sha256 = cJSON_IsString(digest) ? sha256Digest(digest->valuestring) : std::string();
+        }
     }
     return true;
 }
@@ -83,6 +118,16 @@ bool isProgramFile(const std::string& head) {
 
 bool looksLikeApp(const std::string& head, long long size) {
     return size >= 100 * 1024 && isProgramFile(head);
+}
+
+UpdateState updateState(const std::string& pending, const std::string& failed, bool hasBackup,
+                        const std::string& current) {
+    if (!pending.empty()) {
+        if (pending == current) return UpdateState::Confirm;
+        return hasBackup ? UpdateState::OldStillRuns : UpdateState::Leftover;
+    }
+    if (!failed.empty() && failed != current) return UpdateState::RolledBack;
+    return UpdateState::None;
 }
 
 }  // namespace kn

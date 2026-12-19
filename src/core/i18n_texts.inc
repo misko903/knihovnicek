@@ -73,6 +73,8 @@
 {"up_to_date", "Knihovníček is up to date (%s).", "Knihovníček je aktuální (%s).", "Knihovníček je aktuálny (%s)."},
 {"update_no_file", "Version %s has no PocketBook package yet.", "Verze %s zatím nemá balíček pro PocketBook.", "Verzia %s zatiaľ nemá balíček pre PocketBook."},
 {"update_done", "Updated to version %s. Restart Knihovníček to use it.", "Aktualizováno na verzi %s. Pro použití Knihovníček restartujte.", "Aktualizované na verziu %s. Na použitie Knihovníček reštartujte."},
+{"update_failed", "Version %s did not start, so the previous version is back.", "Verze %s se nespustila, proto se vrátila předchozí verze.", "Verzia %s sa nespustila, preto sa vrátila predošlá verzia."},
+{"err_update_file", "The downloaded update is damaged. The installed version stays, try again.", "Stažená aktualizace je poškozená. Zůstává nainstalovaná verze, zkuste to znovu.", "Stiahnutá aktualizácia je poškodená. Ostáva nainštalovaná verzia, skúste to znova."},
 {"restart", "Restart", "Restartovat", "Reštartovať"},
 {"later", "Later", "Později", "Neskôr"},
 {"on", "On", "Zapnuto", "Zapnuté"},

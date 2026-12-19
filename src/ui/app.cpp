@@ -3,6 +3,7 @@
 #include <dlfcn.h>
 #include <inkview.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #include <cerrno>
 #include <cstdarg>
@@ -18,6 +19,7 @@
 #include "palm_client.h"
 #include "view.h"
 #include "paths.h"
+#include "sha256.h"
 #include "update.h"
 #include "util.h"
 
@@ -517,7 +519,7 @@ int App::onEvent(int type, int par1, int par2) {
                 started_ = true;
                 installLauncher();
                 registerDesktop();
-                later([this] { startActions(); });
+                if (!finishUpdate()) later([this] { startActions(); });
             }
             break;
         case EVT_POINTERDOWN:
@@ -1043,7 +1045,8 @@ void App::pollUpdateCheck() {
     settings_.updateChecked = now();
     saveSettings();
     appLog("update: latest %s, installed %s", rel.version.c_str(), KN_VERSION);
-    if (isNewer(rel.version, KN_VERSION) && !rel.url.empty()) offerUpdate(rel);
+    if (isNewer(rel.version, KN_VERSION) && !rel.url.empty() && rel.version != settings_.updateSkip)
+        offerUpdate(rel);
 }
 
 void App::checkUpdateNow() {
@@ -1079,40 +1082,40 @@ void App::offerUpdate(const Release& rel) {
 }
 
 // Downloads the new program next to the running one, checks it is an ARM program, and replaces
-// the running file (Linux keeps the old one open until the application exits). The launcher
-// knihovnicek.app stays.
+// the running file (Linux keeps the old one open until the application exits). The old program
+// stays as a backup until the new one confirms its first start (finishUpdate, LAUNCHER_SCRIPT).
 void App::installUpdate(const Release& rel) {
     if (!online()) return;
-    std::string url = rel.url;
+    if (rel.sha256.empty()) appLog("update: GitHub states no SHA-256, only the file type is checked");
     run(T("update_installing"),
-        [url](Task& t, std::string& err) {
+        [rel](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
             http.setProgress(&t.now, &t.total);
             std::string tmp = std::string(PROGRAM_PATH) + ".new";
-            if (!http.fetchFile(url, tmp, 300, err)) return false;
-            std::string head;
-            FILE* f = std::fopen(tmp.c_str(), "rb");
-            long long size = 0;
-            if (f) {
-                char buf[16];
-                size_t n = std::fread(buf, 1, sizeof buf, f);
-                head.assign(buf, n);
-                std::fseek(f, 0, SEEK_END);
-                size = std::ftell(f);
-                std::fclose(f);
-            }
-            if (!looksLikeApp(head, size)) {
+            if (!http.fetchFile(rel.url, tmp, 300, err)) return false;
+            std::string program;
+            readFile(tmp, program);
+            if (!looksLikeApp(program.substr(0, 16), static_cast<long long>(program.size())) ||
+                (!rel.sha256.empty() && sha256Hex(program) != rel.sha256)) {
                 std::remove(tmp.c_str());
                 err = "invalid download";
                 return false;
             }
             chmod(tmp.c_str(), 0755);
-            if (std::rename(tmp.c_str(), PROGRAM_PATH) != 0) {
+            std::remove(TRIED_PATH);
+            std::remove(FAILED_PATH);
+            bool marked = writeFileAtomic(PENDING_PATH, rel.version);
+            sync();  // the new program is complete on the disk before it replaces the old one
+            bool saved = marked && std::rename(PROGRAM_PATH, BACKUP_PATH) == 0;
+            if (!saved || std::rename(tmp.c_str(), PROGRAM_PATH) != 0) {
                 err = std::string("rename failed: ") + std::strerror(errno);
+                if (saved) std::rename(BACKUP_PATH, PROGRAM_PATH);
+                std::remove(PENDING_PATH);
                 std::remove(tmp.c_str());
                 return false;
             }
+            sync();
             return true;
         },
         [this, rel](bool ok, const std::string& err) {
@@ -1149,14 +1152,16 @@ void App::restartApp() {
 // knihovnicek.app that is still the program (installed before the launcher, or replaced by the
 // self-update of an older version) becomes applications/knihovnicek/knihovnicek, and the launcher
 // script takes its place (see update.h). Without the launcher firmware 6.11+ does not start it.
+// A launcher of another version is replaced too.
 void App::installLauncher() {
     std::string head;
-    FILE* f = std::fopen(APP_PATH, "rb");
-    if (!f) return;
-    char buf[4];
-    head.assign(buf, std::fread(buf, 1, sizeof buf, f));
-    std::fclose(f);
-    if (!isProgramFile(head)) return;
+    if (!readFile(APP_PATH, head) || head == LAUNCHER_SCRIPT) return;
+    if (!isProgramFile(head)) {
+        bool ok = writeFileAtomic(APP_PATH, LAUNCHER_SCRIPT);
+        if (ok) chmod(APP_PATH, 0755);
+        appLog("launcher: %s", ok ? "replaced" : "replacing failed");
+        return;
+    }
     if (!makeDirs("/mnt/ext1/applications/knihovnicek") || std::rename(APP_PATH, PROGRAM_PATH) != 0) {
         appLog("launcher: moving the program failed: %s", std::strerror(errno));
         return;
@@ -1170,6 +1175,46 @@ void App::installLauncher() {
     }
     chmod(APP_PATH, 0755);
     appLog("launcher: installed");
+}
+
+// Called once, after the first screen is drawn: confirms an update, or tells that the launcher
+// brought the previous version back.
+bool App::finishUpdate() {
+    std::string pending, failed;
+    readFile(PENDING_PATH, pending);
+    readFile(FAILED_PATH, failed);
+    switch (updateState(pending, failed, fileExistsOnDisk(BACKUP_PATH), KN_VERSION)) {
+        case UpdateState::None:
+            return false;
+        case UpdateState::Confirm:
+            appLog("update: %s confirmed", KN_VERSION);
+            removeFile(PENDING_PATH);  // first: without it the launcher never brings the backup back
+            removeFile(TRIED_PATH);
+            removeFile(BACKUP_PATH);
+            return false;
+        case UpdateState::OldStillRuns:
+            appLog("update: %s waits, %s still runs", pending.c_str(), KN_VERSION);
+            removeFile(TRIED_PATH);
+            return false;
+        case UpdateState::Leftover:
+            appLog("update: %s was interrupted", pending.c_str());
+            removeFile(PENDING_PATH);
+            removeFile(TRIED_PATH);
+            return false;
+        case UpdateState::RolledBack:
+            break;
+    }
+    appLog("update: %s did not start, back to %s", failed.c_str(), KN_VERSION);
+    removeFile(FAILED_PATH);
+    settings_.updateSkip = failed;
+    saveSettings();
+    later([this, failed] {
+        dialog(ICON_WARNING, Tf("update_failed", failed.c_str()), T("close"), nullptr, nullptr, [this](int) {
+            draw();
+            startActions();
+        });
+    });
+    return true;
 }
 
 // Adds the application with its icon to the desktop's view.json (see desktop.h). Keeps a backup

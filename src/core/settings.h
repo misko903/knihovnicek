@@ -12,6 +12,7 @@ struct Settings {
     std::string email, password, dir = DEFAULT_DIR;
     bool autoUpdate = true;         // check for a new version once a day
     long long updateChecked = 0;    // time of the last automatic check
+    std::string updateSkip;         // version that did not start: not offered automatically
     bool autoDownload = false;      // download new loans when the application starts
     bool autoClean = false;         // delete files of expired loans when the application starts
     std::string catUrl, catPassword;  // library catalogue (Tritius); it logs in with the same e-mail
