@@ -333,7 +333,9 @@ void App::buildRows() {
             rows_.push_back(name);
             rows_.push_back({Tf("about_device", orUnknown(GetDeviceModel())),
                              Tf("about_firmware", orUnknown(GetSoftwareVersion())), nullptr, Icon::Memory});
-            rows_.push_back({T("about_feedback"), "github.com/misko903/knihovnicek/issues", nullptr, Icon::Books});
+            Row feedback{T("about_feedback"), "github.com/misko903/knihovnicek/issues", nullptr, Icon::Books, nullptr};
+            feedback.wrap = true;
+            rows_.push_back(feedback);
             rows_.push_back({T("check_updates"), "", [this] { checkUpdateNow(); }, Icon::Update});
             break;
         }
@@ -464,6 +466,10 @@ void App::draw() {
         int s = headerH_ / 2;
         drawIcon(Icon::Back, margin_ - s / 4, (headerH_ - s) / 2, s, BLACK);
         tx = margin_ + s;
+    } else {  // aligned with the icons and texts of the menu below
+        int s = rowH_ / 2;
+        drawIcon(Icon::App, margin_, (headerH_ - s) / 2, s, BLACK);
+        tx = margin_ + s + margin_;
     }
     DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
     FillArea(0, headerH_ - 3, width_, 3, BLACK);
@@ -483,6 +489,11 @@ void App::draw() {
         if (row.subtitle.empty()) {
             SetFont(rowFont, row.action ? BLACK : DGRAY);
             DrawTextRect(x, y, w, rowH_, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+        } else if (row.wrap) {  // the title may take two lines
+            SetFont(rowFont, BLACK);
+            DrawTextRect(x, y + rowH_ / 20, w, rowH_ * 13 / 20, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE);
+            SetFont(subFont, DGRAY);
+            DrawTextRect(x, y + rowH_ * 7 / 10, w, rowH_ / 4, row.subtitle.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
         } else {
             SetFont(row.bold ? boldFont : rowFont, BLACK);
             DrawTextRect(x, y + rowH_ / 10, w, rowH_ / 2, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);

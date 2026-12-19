@@ -58,6 +58,7 @@ private:
         Icon icon = Icon::None;
         std::function<void()> hold;  // long press; none -> the same as a tap
         bool bold = false;           // title in bold (only drawn for rows with a subtitle)
+        bool wrap = false;           // a long title on two lines (only for rows with a subtitle)
     };
     struct Result {
         long long palmId;
