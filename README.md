@@ -107,9 +107,10 @@ chráni CAPTCHA: v Knihovníčku funguje **len sťahovanie**, požičať treba n
 🔍 = aplikácia v katalógu **len hľadá** (systém DaWinci); knihu požičajte na webe knižnice a potom ju v Knihovníčku stiahnite.
 ❔ = katalóg je napojený na Palmknihy, ale hľadanie a požičanie v aplikácii zatiaľ nikto nevyskúšal (dajte nám vedieť v [Issues](../../issues)):
 
+#### <a href="https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Flag_of_Slovakia.svg/40px-Flag_of_Slovakia.svg.png" height="18" alt="SK"></a> Slovenské knižnice
+
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Otestované |
 | :---: | --- | --- | :---: |
-|  | **Slovenské knižnice** |  |  |
 |  | *Bratislavský kraj* |  |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/40px-Coat_of_Arms_of_Bratislava.svg.png" height="24" alt="Bratislava"></a> | Mestská knižnica v Bratislave | `https://opac.mestskakniznica.sk` | 🔍 len hľadanie |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/40px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="24" alt="Petržalka"></a> | Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
@@ -152,7 +153,11 @@ chráni CAPTCHA: v Knihovníčku funguje **len sťahovanie**, požičať treba n
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Michalovce.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coat_of_Arms_of_Michalovce.svg/40px-Coat_of_Arms_of_Michalovce.svg.png" height="24" alt="Michalovce"></a> | Zemplínska knižnica Gorazda Zvonického, Michalovce | `https://michalovce.dawinci.sk` | 🔍 len hľadanie |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Trebi%C5%A1ov.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Coat_of_arms_of_Trebi%C5%A1ov.png/20px-Coat_of_arms_of_Trebi%C5%A1ov.png" height="24" alt="Trebišov"></a> | Zemplínska knižnica, Trebišov | `https://trebisov.dawinci.sk` | 🔍 len hľadanie |
 | <a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg/40px-Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg.png" height="24" alt="Rožňava"></a> | Gemerská knižnica Pavla Dobšinského, Rožňava | `https://roznava.dawinci.sk` | 🔍 len hľadanie |
-|  | **České knižnice** |  |  |
+
+#### <a href="https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Czech_Republic.svg/40px-Flag_of_the_Czech_Republic.svg.png" height="18" alt="CZ"></a> České knižnice
+
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Otestované |
+| :---: | --- | --- | :---: |
 | <a href="https://commons.wikimedia.org/wiki/File:ChomutovCoA.PNG"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/ChomutovCoA.PNG/40px-ChomutovCoA.PNG" height="24" alt="Chomutov"></a> | Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg/40px-Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg" height="24" alt="Děčín"></a> | Městská knihovna Děčín | `https://decin.tritius.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Dobru%C5%A1ka_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Dobru%C5%A1ka_CoA_CZ.svg/40px-Dobru%C5%A1ka_CoA_CZ.svg.png" height="24" alt="Dobruška"></a> | Městská knihovna Dobruška | `https://dobruska.tritius.cz` |  |
@@ -180,9 +185,10 @@ alebo `…/library/<kód>`); ak vám funguje, dajte vedieť a pridáme ju sem.
 
 V týchto katalógoch sa 30. 11. 2026 nenašli žiadne e-knihy, ktoré by sa dali požičať. Ak to knižnica zmení, dajú sa zadať cez **Vlastná adresa…**.
 
+**<a href="https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Flag_of_Slovakia.svg/40px-Flag_of_Slovakia.svg.png" height="18" alt="SK"></a> Slovenské knižnice**
+
 | Knižnica | Adresa |
 | --- | --- |
-| **Slovenské knižnice** |  |
 | CTK v Myjave | `https://katalog.tsk.sk/library/ctk` |
 | GMAB v Trenčíne | `https://katalog.tsk.sk/library/gmab` |
 | HNM v Prievidzi | `https://katalog.tsk.sk/library/hnm` |
@@ -196,7 +202,11 @@ V týchto katalógoch sa 30. 11. 2026 nenašli žiadne e-knihy, ktoré by sa dal
 | Liptovská knižnica, Liptovský Mikuláš | `https://zsk.tritius.sk/library/liptovskymikulas` |
 | Turčianska knižnica v Martine | `https://zsk.tritius.sk/library/martin` |
 | Súborný katalóg Žilinského kraja | `https://zsk.tritius.sk/library/skzsk` |
-| **České knižnice** |  |
+
+**<a href="https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Czech_Republic.svg/40px-Flag_of_the_Czech_Republic.svg.png" height="18" alt="CZ"></a> České knižnice**
+
+| Knižnica | Adresa |
+| --- | --- |
 | Obecní knihovna Bocanovice | `https://tritius.knihovnatrinec.cz/library/Obk_bocanovice` |
 | Bukovec | `https://tritius.knihovnatrinec.cz/library/bukovec` |
 | Dolní Lomná | `https://tritius.knihovnatrinec.cz/library/dolnilomna` |
