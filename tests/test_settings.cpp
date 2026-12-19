@@ -75,6 +75,25 @@ TEST(settings_catalog_login_is_the_email) {
     CHECK(!s.hasCatLogin());
 }
 
+TEST(settings_dawinci_login_is_the_card) {
+    kn::Settings s;
+    s.email = "a@b.sk";
+    s.catPassword = "x";
+    s.setCatalog("https://kpoh.dawinci.sk");
+    CHECK(!s.hasCatLogin());  // the e-mail and the password of the former library are not sent there
+    s.catCard = "123=4";
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK_EQ(t.catLogin(), std::string("123=4"));
+    CHECK(t.hasCatLogin());
+    t.setCatalog("https://kpoh.dawinci.sk");
+    CHECK(t.hasCatLogin());
+    t.setCatalog("https://ttkjf.dawinci.sk");
+    CHECK(!t.hasCatLogin());
+    t.setCatalog("https://most.tritius.cz");
+    CHECK_EQ(t.catLogin(), std::string("a@b.sk"));
+}
+
 TEST(settings_cat_limit_roundtrip) {
     kn::Settings s;
     CHECK_EQ(s.catLimit, -1);

@@ -27,6 +27,14 @@ public:
     // posted becomes true once the loan request has been started (its result is unknown after a cancel).
     // Errors as search, plus "cat_bad_login", "cat_no_csrf", "cat_borrow".
     bool borrow(long long workId, bool& posted, std::string& err);
+    // DaWinci only, borrow() is not for them. Logs in and reads what the reader agrees with by borrowing the book.
+    // Errors as borrow.
+    bool dawinciNotice(long long workId, std::string& notice, std::string& err);
+    // agreed is the notice the reader has confirmed; "cat_notice" when the library shows another one now.
+    // "cat_answer" when the request was sent and the answer does not say that the book is lent: message is
+    // the library's text ("" if none) and the book may be lent.
+    bool borrowDawinci(long long workId, const std::string& agreed, bool& posted, std::string& message,
+                       std::string& err);
     // Active e-loans of the reader and, when knownLimit < 0, the library's limit (stays -1 when the e-loan
     // page does not state it). Errors as borrow, plus "cat_quota" when the list of e-loans cannot be read.
     bool loanQuota(int knownLimit, LoanQuota& out, std::string& err);
@@ -38,7 +46,9 @@ private:
     bool csrf(std::string& token, std::string& err);
     bool passBotCheck(std::string& err);
     bool login(std::string& err);
-    // Catalogues of the DaWinci system (core/dawinci.h): searching only.
+    // Catalogues of the DaWinci system (core/dawinci.h).
+    bool loginDawinci(std::string& err);
+    bool dawinciRecord(long long workId, std::string& html, std::string& notice, std::string& err);
     bool searchDawinci(const std::string& query, int page, SearchResult& out, std::string& err);
 
     CatalogUrl url_;

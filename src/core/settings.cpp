@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <sstream>
 
+#include "dawinci.h"
 #include "util.h"
 
 namespace kn {
@@ -40,6 +41,13 @@ std::string unescape(const std::string& s) {
 
 }  // namespace
 
+std::string Settings::catLogin() const { return isDawinci(catUrl) ? catCard : email; }
+
+void Settings::setCatalog(const std::string& url) {
+    if (url != catUrl) catCard.clear();
+    catUrl = url;
+}
+
 void Settings::rememberSearch(const std::string& query) {
     std::string q = trim(query), key = toLower(q);
     if (q.empty()) return;
@@ -67,6 +75,7 @@ bool Settings::parse(const std::string& text) {
         else if (key == "auto_clean") autoClean = value != "0";
         else if (key == "cat_url") catUrl = value;
         else if (key == "cat_pass") catPassword = value;
+        else if (key == "cat_card") catCard = value;
         else if (key == "cat_limit") catLimit = static_cast<int>(std::strtol(value.c_str(), nullptr, 10));
         else if (key == "cat_limit_url") catLimitUrl = value;
         else if (key == "search_history") {
@@ -88,7 +97,7 @@ std::string Settings::serialize() const {
            "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
            "\nupdate_skip=" + escape(updateSkip) +
            "\nauto_download=" + (autoDownload ? "1" : "0") + "\nauto_clean=" + (autoClean ? "1" : "0") + "\ncat_url=" + escape(catUrl) +
-           "\ncat_pass=" + escape(catPassword) + "\ncat_limit=" + std::to_string(catLimit) +
+           "\ncat_pass=" + escape(catPassword) + "\ncat_card=" + escape(catCard) + "\ncat_limit=" + std::to_string(catLimit) +
            "\ncat_limit_url=" + escape(catLimitUrl) + "\nsearch_history=" + escape(history) + "\n";
 }
 

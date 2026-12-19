@@ -1,5 +1,8 @@
 // DaWinci library catalogues (about twenty Slovak libraries): everything that needs no network.
-// Only searching is supported; e-books are borrowed on the catalogue's web page.
+//
+// A loan is: log in (card number and password) -> GET the record -> POST the click on its button. The click
+// borrows the book at once and the library may charge for it, so the reader must agree with the library's
+// notice first and the click is never repeated unless the catalogue answered it with the login window.
 //
 // One search is: POST the form -> POST the page size (and the page) -> GET the list. The answer to the form
 // is a page with a script that opens the list, or the form again when nothing was found.
@@ -34,5 +37,24 @@ SearchResult mergeDwPages(const std::vector<SearchPage>& found, const std::strin
 // The record's own page; only there is the link to Palmknihy (Work::palmId).
 std::string dwRecordUrl(const CatalogUrl& u, long long workId);
 long long parseDwPalmId(const std::string& html);  // 0 when it is not there
+
+std::string dwLoginPageUrl(const CatalogUrl& u);
+std::string dwLoginUrl(const CatalogUrl& u);
+bool isDwLoginPage(const std::string& html);
+std::string dwLoginBody(const std::string& loginPage, const std::string& card, const std::string& password);
+bool dwLoginRefused(const std::string& html);  // answer to dwLoginBody: back to the form
+
+// The button "borrow the e-book" on the record's page.
+struct DwLoanButton {
+    bool found = false;
+    std::string notice;  // what the reader agrees with (a fee, a limit), "" when the library says nothing
+};
+DwLoanButton parseDwLoanButton(const std::string& html);
+std::string dwLoanUrl(const CatalogUrl& u);
+std::string dwLoanBody(const std::string& recordPage);
+
+enum class DwLoan { Ok, NeedLogin, Unknown };
+// Answer to dwLoanBody. Only words about success are Ok; message is the text for the reader, "" if none.
+DwLoan classifyDwLoan(const std::string& body, std::string& message);
 
 }  // namespace kn
