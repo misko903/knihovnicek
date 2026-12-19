@@ -105,6 +105,8 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 
 // Verified 2026-11-30 (Dobruška, Nový Bor and Vimperk 2026-12-19): an anonymous search finds e-books that
 // can be borrowed (README lists the same).
+// Search not tried yet: Staromestská, Pezinok, Žilina, Čadca and Dolný Kubín. Their catalogues offer the source
+// "Palmknihy", but on 2026-11-30 no e-book was found in the last three.
 // true: behind a CAPTCHA ("/challenge", 2026-12-19), but the library's website offers Palmknihy e-books.
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
@@ -113,7 +115,13 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Považská knižnica, Považská Bystrica", "https://katalog.tsk.sk/library/kniznicapb", false},
         {"Mestská knižnica v Bratislave", "https://opac.mestskakniznica.sk", false},  // DaWinci, see dawinci.h
         {"Knižnica Petržalka, Bratislava", "https://petrzalka.tritius.sk", false},
+        {"Staromestská knižnica, Bratislava", "https://starlib.tritius.sk", false},
         {"Spišská knižnica, Spišská Nová Ves", "https://snv.tritius.sk", false},
+        {"Malokarpatská knižnica, Pezinok", "https://pezinok.tritius.sk", false},
+        {"Mestská knižnica Ružomberok", "https://ruzomberok.tritius.sk", true},
+        {"Krajská knižnica v Žiline", "https://zsk.tritius.sk", false},
+        {"Kysucká knižnica v Čadci", "https://zsk.tritius.sk/library/cadca", false},
+        {"Oravská knižnica, Dolný Kubín", "https://zsk.tritius.sk/library/dolnykubin", false},
         {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz", false},
         {"Městská knihovna Děčín", "https://decin.tritius.cz", false},
         {"Městská knihovna Dobruška", "https://dobruska.tritius.cz", false},
