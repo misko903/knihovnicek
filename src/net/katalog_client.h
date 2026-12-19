@@ -38,6 +38,8 @@ private:
     bool csrf(std::string& token, std::string& err);
     bool passBotCheck(std::string& err);
     bool login(std::string& err);
+    // Catalogues of the DaWinci system (core/dawinci.h): searching only.
+    bool searchDawinci(const std::string& query, int page, SearchResult& out, std::string& err);
 
     CatalogUrl url_;
     std::string user_, password_;

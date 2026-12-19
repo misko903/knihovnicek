@@ -102,7 +102,8 @@ If you have it on another e-reader, let us know in [Issues](../../issues) whethe
 
 Verified addresses (November and December 2026). ✅ = also tested with the application on an e-reader; for the others we only
 checked that the catalogue lists e-books to borrow. ⬇️ = the library lends Palmknihy e-books (according to its website), but a CAPTCHA
-protects the catalogue: Knihovníček can **only download** the loans, borrow on the website ([how to](#libraries-with-a-captcha)):
+protects the catalogue: Knihovníček can **only download** the loans, borrow on the website ([how to](#libraries-with-a-captcha)).
+🔍 = the application **only searches** the catalogue (DaWinci system); borrow the book on the library's website, then download it in Knihovníček:
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Tested |
 | :---: | --- | --- | :---: |
@@ -110,6 +111,7 @@ protects the catalogue: Knihovníček can **only download** the loans, borrow on
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg/40px-Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg.png" height="24" alt="Trenčín"></a> | Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Prievidza.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_Arms_of_Prievidza.svg/40px-Coat_of_Arms_of_Prievidza.svg.png" height="24" alt="Prievidza"></a> | Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg/40px-Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg.png" height="24" alt="Považská Bystrica"></a> | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/40px-Coat_of_Arms_of_Bratislava.svg.png" height="24" alt="Bratislava"></a> | Mestská knižnica v Bratislave | `https://opac.mestskakniznica.sk` | 🔍 search only |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/40px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="24" alt="Petržalka"></a> | Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Igl%C3%B3.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coa_Slovakia_Town_Igl%C3%B3.svg/40px-Coa_Slovakia_Town_Igl%C3%B3.svg.png" height="24" alt="Spišská Nová Ves"></a> | Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |  |
 |  | **Czech libraries** |  |  |
@@ -195,7 +197,7 @@ If your library is not in the menu, find the address of its catalogue like this:
    "Katalóg", "Katalog", "On-line katalóg" or "Vyhľadávanie/Vyhledávání").
 2. Check that it is **Tritius**: the browser tab says "Katalóg Tritius | …" or
    "Katalog Tritius | …" and the page footer says "© Tritius Solutions". Other catalogues
-   (e.g. Clavius, KOHA, DaWinci, ARL, Verbis/Portaro) are not supported.
+   (e.g. Clavius, KOHA, DaWinci, ARL, Verbis/Portaro) are not supported, except the Bratislava City Library from the menu.
 3. Copy the address from the browser's address bar:
    - if it contains `/library/<code>`, keep it up to the code, e.g. `https://katalog.tsk.sk/library/vkmr`,
    - otherwise the beginning is enough, e.g. `https://tritius.knihovnatrinec.cz`.
@@ -239,7 +241,7 @@ For now the application:
 
 - runs on PocketBooks with firmware 6.x (see [Tested e-readers](#tested-e-readers)),
 - works with e-books only (audiobooks are skipped),
-- searches Tritius catalogues only (not, e.g., the Bratislava City Library),
+- searches Tritius catalogues and the Bratislava City Library only (it cannot borrow from the latter yet),
 - cannot use Tritius catalogues protected by a "Human Verification" check (CAPTCHA),
   see [Libraries with a CAPTCHA](#libraries-with-a-captcha).
 

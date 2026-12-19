@@ -14,6 +14,7 @@
 #include <ctime>
 
 #include "cacert.h"
+#include "dawinci.h"
 #include "desktop.h"
 #include "fsutil.h"
 #include "icons.h"
@@ -937,7 +938,8 @@ void App::fetchLoans(std::function<void()> then) {
     auto rents = std::make_shared<std::vector<Rent>>();
     std::string email = settings_.email, password = settings_.password;
     // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
-    bool askCatalog = !settings_.catUrl.empty() && !catalogWebOnly(settings_.catUrl) && settings_.hasCatLogin();
+    bool askCatalog = !settings_.catUrl.empty() && !catalogWebOnly(settings_.catUrl) &&
+                      !isDawinci(settings_.catUrl) && settings_.hasCatLogin();
     KatalogClient* k = askCatalog ? &katalog() : nullptr;
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
@@ -1804,22 +1806,42 @@ bool App::saveLater() {
 }
 
 void App::loadBook() {
-    if (work_.palmId > 0 && bookId_ == work_.palmId) return;  // loaded already or still loading
+    // DaWinci lists no Palmknihy number: it is read from the page of the record first
+    std::string record;
+    CatalogUrl library;
+    if (work_.palmId <= 0 && isDawinci(settings_.catUrl) && parseCatalogUrl(settings_.catUrl, library))
+        record = dwRecordUrl(library, work_.workId);
+    long long id = record.empty() ? work_.palmId : -work_.workId;
+    if (id != 0 && bookId_ == id) return;  // loaded already or still loading
     if (bookJob_) bookJob_->cancel = true;
     bookJob_.reset();
     std::free(cover_);
     cover_ = nullptr;
     desc_.clear();
-    bookId_ = work_.palmId;
-    descReady_ = work_.palmId <= 0;
+    bookId_ = id;
+    descReady_ = id == 0;
     if (descReady_) return;
     auto job = std::make_shared<BookJob>();
     bookJob_ = job;
-    std::string page = bookPageUrl(work_.palmId), cover = coverUrl(work_.palmId);
-    std::thread([job, page, cover] {
+    long long palmId = work_.palmId;
+    std::thread([job, record, palmId] {
         Http http;
         http.setCancel(&job->cancel);
         HttpResponse r;
+        long long book = palmId;
+        if (!record.empty()) {
+            if (http.request("GET", record, {}, "", 30, r, job->descErr)) {
+                if (r.code == 200) book = parseDwPalmId(r.body);
+                if (book <= 0) job->descErr = "no Palmknihy number, HTTP " + std::to_string(r.code);
+            }
+            if (book <= 0) {
+                job->coverErr = job->descErr;
+                job->descDone = true;
+                job->done = true;
+                return;
+            }
+        }
+        std::string page = bookPageUrl(book), cover = coverUrl(book);
         if (http.request("GET", page, {}, "", 30, r, job->descErr)) {
             if (r.code == 200) job->desc = parseDescription(r.body);
             else job->descErr = "HTTP " + std::to_string(r.code);
@@ -1897,6 +1919,11 @@ void App::detailButton() {
     Book* b = nullptr;
     switch (detailAction(&b)) {
         case BookAction::Borrow:
+            if (isDawinci(settings_.catUrl)) {
+                draw();  // the button is inverted
+                info(ICON_INFORMATION, Tf("cat_no_borrow", settings_.catUrl.c_str()));
+                return;
+            }
             if (settings_.hasCatLogin()) {
                 borrow(work_);
                 return;

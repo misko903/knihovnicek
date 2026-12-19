@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "dawinci.h"
+
 namespace kn {
 
 namespace {
@@ -86,6 +88,10 @@ bool KatalogClient::csrf(std::string& token, std::string& err) {
 }
 
 bool KatalogClient::login(std::string& err) {
+    if (isDawinci(url_)) {  // the password never goes there
+        err = "cat_borrow";
+        return false;
+    }
     std::string token;
     if (!csrf(token, err)) return false;
     // the form posts to /process-login at the site root, the library goes in "wd"
@@ -117,6 +123,7 @@ bool KatalogClient::login(std::string& err) {
 
 bool KatalogClient::search(const std::string& query, int page, SearchResult& out, std::string& err,
                            int step) {
+    if (isDawinci(url_)) return searchDawinci(query, page, out, err);
     const int start = page;
     for (int skipped = 0;; ++skipped, page += step) {
         HttpResponse r;
@@ -131,6 +138,42 @@ bool KatalogClient::search(const std::string& query, int page, SearchResult& out
         bool more = step < 0 ? page > 1 : page < out.pages;
         if (!out.works.empty() || !more || skipped >= MAX_SKIPPED_PAGES) return true;
     }
+}
+
+bool KatalogClient::searchDawinci(const std::string& query, int page, SearchResult& out, std::string& err) {
+    SearchPage found[2];
+    const DwField fields[2] = {DwField::Author, DwField::Title};
+    for (int i = 0; i < 2; ++i) {
+        HttpResponse r;
+        // the answers to the page size and the page only redraw the web page: the list is read with a GET
+        std::vector<std::pair<std::string, std::string>> posts = {{dwFormUrl(url_), dwSearchBody(fields[i], query)},
+                                                                  {dwListUrl(url_), dwPageSizeBody()}};
+        if (page > 1) posts.push_back({dwListUrl(url_), dwPageBody(page)});
+        DwAnswer answer = DwAnswer::Found;
+        for (size_t p = 0; p < posts.size() && answer == DwAnswer::Found; ++p) {
+            if (!post(posts[p].first, posts[p].second, r, err)) return false;
+            if (r.code != 200) {
+                err = httpError(r.code);
+                return false;
+            }
+            if (p == 0) answer = classifyDwSearch(r.body);
+        }
+        if (answer == DwAnswer::Nothing) continue;
+        if (answer == DwAnswer::Found) {
+            if (!get(dwListUrl(url_), r, err)) return false;
+            if (r.code != 200) {
+                err = httpError(r.code);
+                return false;
+            }
+            found[i] = parseDwSearch(r.body);
+        }
+        if (answer == DwAnswer::Unexpected || found[i].total < 0) {
+            err = "Katalog: unexpected answer";
+            return false;
+        }
+    }
+    out = mergeDwPages(found[0], found[1], query, page);
+    return true;
 }
 
 bool KatalogClient::borrow(long long workId, bool& posted, std::string& err) {

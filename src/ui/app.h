@@ -174,7 +174,7 @@ private:
         std::string cover, coverErr;  // written by the thread before done
     };
     std::shared_ptr<BookJob> bookJob_;
-    long long bookId_ = 0;  // palmId of the data below or of the running job; 0 = load again
+    long long bookId_ = 0;  // palmId (or -workId) of the data below or of the running job; 0 = load again
     ibitmap_s* cover_ = nullptr;
     std::string desc_;
     bool descReady_ = false;              // false: still loading
