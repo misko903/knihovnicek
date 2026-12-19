@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <fstream>
 #include <sstream>
 
@@ -40,6 +41,10 @@ TEST(parse_catalog_url_variants) {
 
 TEST(parse_catalog_url_invalid) {
     kn::CatalogUrl u;
+    CHECK(kn::parseCatalogUrl("www.library.sk/arl-ruz/sk/vysledky/?op=result", u));
+    CHECK_EQ(u.text(), std::string("https://www.library.sk/arl-ruz"));
+    CHECK(kn::parseCatalogUrl("https://a.sk/arl-/", u));
+    CHECK_EQ(u.text(), std::string("https://a.sk"));
     CHECK(!kn::parseCatalogUrl("", u));
     CHECK(!kn::parseCatalogUrl("knihy", u));
     CHECK(!kn::parseCatalogUrl("ftp://a.sk", u));
@@ -225,7 +230,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(52));
+    CHECK_EQ(list.size(), size_t(75));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -250,29 +255,41 @@ TEST(known_catalogs) {
 }
 
 TEST(known_catalogs_by_region) {
-    const auto& regions = kn::catalogRegions();
+    const auto regions = kn::catalogRegions(false), czech = kn::catalogRegions(true);
+    CHECK_EQ(czech.size(), size_t(13));
     CHECK_EQ(regions.size(), size_t(8));  // each once: its libraries are together in the list
     int slovak = 0;
     for (const auto& c : kn::knownCatalogs()) {
         bool sk = std::string(c.url).find(".sk") != std::string::npos;
-        CHECK_EQ(std::string(c.region).empty(), !sk);
+        CHECK_EQ(kn::catalogCzech(c.url), !sk);
+        CHECK(!std::string(c.region).empty());
+        const auto& own = sk ? regions : czech;
+        CHECK_EQ(std::count(own.begin(), own.end(), std::string(c.region)), 1);
         slovak += sk;
     }
-    CHECK_EQ(slovak, 34);
+    CHECK_EQ(slovak, 39);
     CHECK_EQ(regions[0], std::string("Bratislavský kraj"));
     CHECK_EQ(kn::catalogRegion("https://zsk.tritius.sk/library/cadca"), std::string("Žilinský kraj"));
     CHECK_EQ(kn::catalogRegion("https://ttkjf.dawinci.sk"), std::string("Trnavský kraj"));
-    CHECK_EQ(kn::catalogRegion("https://most.tritius.cz"), std::string(""));
+    CHECK_EQ(kn::catalogRegion("https://tklv.dawinci.sk"), std::string("Nitriansky kraj"));
+    CHECK_EQ(kn::catalogRegion("https://nklc.dawinci.sk"), std::string("Banskobystrický kraj"));
+    CHECK_EQ(kn::catalogRegion("https://levoca.dawinci.sk"), std::string("Prešovský kraj"));
+    CHECK_EQ(kn::catalogRegion("https://most.tritius.cz"), std::string("Ústecký kraj"));
     CHECK_EQ(kn::catalogRegion(""), std::string(""));
 }
 
 TEST(catalogs_behind_captcha_are_web_only) {
     int webOnly = 0;
     for (const auto& c : kn::knownCatalogs()) webOnly += c.webOnly;
-    CHECK_EQ(webOnly, 7);
+    CHECK_EQ(webOnly, 11);
     CHECK(kn::catalogWebOnly("https://ruzomberok.tritius.sk"));
     CHECK(kn::catalogWebOnly("https://tritius.kmo.cz"));
     CHECK(kn::catalogWebOnly("https://kolin.tritius.cz"));
+    CHECK(kn::catalogWebOnly("https://mkkv.tritius.cz"));
+    CHECK(kn::catalogWebOnly("https://www.library.sk/arl-ruz"));
+    CHECK(kn::catalogWebOnly("https://arl4.library.sk/arl-mal"));
+    CHECK(kn::catalogWebOnly("https://trebic.tritius.cz"));
+    CHECK(!kn::catalogWebOnly("https://katalog.knihovnakv.cz"));
     CHECK(!kn::catalogWebOnly("https://katalog.tsk.sk/library/vkmr"));
     CHECK(!kn::catalogWebOnly("https://example.tritius.cz"));
     CHECK(!kn::catalogWebOnly(""));
