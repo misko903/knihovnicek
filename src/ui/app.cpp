@@ -33,6 +33,8 @@ const char* const LOG_PATH = "/mnt/ext1/system/knihovnicek.log";
 const long MAX_LOG = 256 * 1024;
 const char* const CONFIG_DIR = "/mnt/ext1/system/config";
 const char* const COVER_PATH = "/tmp/knihovnicek-cover.jpg";  // LoadJPEG reads only files
+const int OPEN_TRIES = 6;         // with the pauses about 15 seconds
+const int OPEN_PAUSE_MS = 3000;
 const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
 
 App* theApp = nullptr;
@@ -61,6 +63,10 @@ void taskTimer() {
 
 void updateTimer() {
     if (theApp) theApp->pollUpdateCheck();
+}
+
+void openTimer() {
+    if (theApp) theApp->tryOpen();
 }
 
 void bookTimer() {
@@ -390,6 +396,10 @@ void App::buildFolderRows() {
 
 void App::draw() {
     if (task_) return;  // the system progress window is on top
+    if (!openPath_.empty()) {
+        drawMessage(T("opening_wait"));
+        return;
+    }
     width_ = ScreenWidth();
     height_ = ScreenHeight() - PanelHeight();
     margin_ = width_ / 25;
@@ -581,7 +591,7 @@ void App::cancelTask() {
 }
 
 void App::tap(int x, int y, bool hold) {
-    if (task_ || !pager_) return;
+    if (task_ || !pager_ || !openPath_.empty()) return;
     lastTapX_ = x;
     lastTapY_ = y;
     if (y < headerH_) {
@@ -675,6 +685,12 @@ int App::onEvent(int type, int par1, int par2) {
         case EVT_KEYPRESS:
             if (task_) {
                 if (par1 == IV_KEY_BACK) cancelTask();
+            } else if (!openPath_.empty()) {
+                if (par1 == IV_KEY_HOME) CloseApp();
+                if (par1 != IV_KEY_BACK) break;
+                appLog("open: given up by the user");
+                openPath_.clear();
+                draw();
             } else if (par1 == IV_KEY_BACK) {
                 back();
             } else if (par1 == IV_KEY_HOME) {
@@ -789,13 +805,17 @@ void App::askLogin(std::function<void()> then) {
     });
 }
 
-bool App::online() {
+void App::drawMessage(const char* text) {
     int w = ScreenWidth(), h = ScreenHeight();
     fonts(h);
     ClearScreen();
     SetFont(rowFont, BLACK);
-    DrawTextRect(w / 10, h / 4, w * 8 / 10, h / 3, T("connecting"), ALIGN_CENTER | VALIGN_MIDDLE);
+    DrawTextRect(w / 10, h / 4, w * 8 / 10, h / 3, text, ALIGN_CENTER | VALIGN_MIDDLE);
     FullUpdate();
+}
+
+bool App::online() {
+    drawMessage(T("connecting"));
     int rc = NetConnect(nullptr);
     appLog("NetConnect rc=%d", rc);
     if (rc == NET_OK) return true;
@@ -1050,18 +1070,34 @@ void App::removeBook(long long palmId) {
 }
 
 // The system reader starts on top of the applications only when this one is gone:
-// so it closes after a successful OpenBook.
+// so it closes after a successful OpenBook. A book downloaded a moment ago may be refused until the
+// system has processed it (seen with a PDF), so a refused one is tried again for a while.
 void App::openBook(const std::string& path) {
     iv_filetype* ft = FileType(path.c_str());
     const char* handler = GetFileHandler(path.c_str());
     appLog("open %s (handler %s, program %s)", path.c_str(), handler ? handler : "-",
            ft && ft->program ? ft->program : "-");
-    int rc = OpenBook(path.c_str(), "", 0);
-    appLog("OpenBook rc=%d", rc);
+    openPath_ = path;
+    openTries_ = 0;
+    tryOpen();
+}
+
+void App::tryOpen() {
+    if (openPath_.empty()) return;
+    int rc = OpenBook(openPath_.c_str(), "", 0);
+    ++openTries_;
+    appLog("OpenBook rc=%d, try %d", rc, openTries_);
     if (rc == 0) {
+        openPath_.clear();
         CloseApp();
         return;
     }
+    if (openTries_ < OPEN_TRIES) {
+        if (openTries_ == 1) draw();  // the waiting message
+        SetHardTimer("kn_open", openTimer, OPEN_PAUSE_MS);
+        return;
+    }
+    openPath_.clear();
     draw();
     info(ICON_ERROR, Tf("cannot_open", rc));
 }
@@ -1171,7 +1207,7 @@ void App::maybeCheckUpdate(bool connect) {
 
 void App::pollUpdateCheck() {
     // wait for the thread, and for the user to finish any running task
-    if (!updateDone_.load() || task_ || dialogOpen || keyboardDone || menuDone) {
+    if (!updateDone_.load() || task_ || !openPath_.empty() || dialogOpen || keyboardDone || menuDone) {
         SetHardTimer("kn_update", updateTimer, 1000);
         return;
     }
@@ -1554,7 +1590,7 @@ void App::pollBook() {
     if (!bookJob_) return;
     auto job = bookJob_;
     // nothing may be drawn over a progress window, a dialog, a keyboard or a menu
-    bool busy = task_ || dialogOpen || keyboardDone || menuDone;
+    bool busy = task_ || !openPath_.empty() || dialogOpen || keyboardDone || menuDone;
     bool done = job->done.load();
     if (!busy && !descReady_ && job->descDone.load()) {
         descReady_ = true;

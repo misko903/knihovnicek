@@ -31,6 +31,7 @@ public:
     void pollTask();    // timer: updates the progress window, finishes the background task
     void cancelTask();  // the Cancel button of the progress window
     void pollUpdateCheck();  // timer: result of the automatic update check
+    void tryOpen();          // timer: opens openPath_, again when the reader is not ready yet
     void pollBook();         // timer: description and cover of the book detail
 
     // State shared with the background task.
@@ -66,6 +67,7 @@ private:
     void buildRows();
     void buildFolderRows();
     void draw();
+    void drawMessage(const char* text);  // the only thing on the screen
     void drawDetail();  // Screen::Detail below the header
     void drawCover();   // the cover box only
     void drawDescription();
@@ -159,6 +161,8 @@ private:
     std::chrono::steady_clock::time_point detailShown_;
     LoanQuota quota_;         // e-loans left in the library catalogue, from the last loan download
     std::string folderDir_;  // folder browser: current folder, "" = storage list
+    std::string openPath_;  // the book being opened, "" = none; nothing else is drawn meanwhile
+    int openTries_ = 0;
     bool started_ = false;
     std::unique_ptr<Task> task_;
     std::thread thread_;
