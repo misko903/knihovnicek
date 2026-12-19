@@ -26,6 +26,16 @@ What it does:
 Loading, searching and downloading can be cancelled at any time. The interface is in
 Slovak, Czech and English, following the language of the e-reader.
 
+## Tested e-readers
+
+| E-reader | Model | Firmware |
+| --- | --- | --- |
+| PocketBook Verse Pro | PB634 | 6.10 |
+| PocketBook Touch HD 3 | PB632 | 6.11 |
+
+Knihovníček should also work on other PocketBooks with firmware 6.x, but nobody has confirmed it yet.
+If you have it on another e-reader, let us know in [Issues](../../issues) whether it works.
+
 ## Installation
 
 1. Download `knihovnicek-pocketbook.zip` from [Releases](../../releases).
@@ -84,24 +94,25 @@ At **My loans**, in the search results and before borrowing, the application sho
 e-books you have borrowed out of the library's limit (e.g. “borrowed 1 of 10”). It reads the limit and your loans from the catalogue when
 it downloads loans, so it needs the library password.
 
-Verified addresses (November 2026):
+Verified addresses (November 2026). ✅ = also tested with the application on an e-reader; for the others we only
+checked that the catalogue lists e-books to borrow:
 
-| Knižnica / Knihovna / Library | Adresa / Address |
-| --- | --- |
-| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` |
-| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |
-| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
-| Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |
-| Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |
-| Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |
-| Městská knihovna Děčín | `https://decin.tritius.cz` |
-| Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |
-| Městská knihovna Most | `https://most.tritius.cz` |
-| Knihovna města Olomouce | `https://tritius.kmol.cz` |
-| Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |
-| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
-| Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |
-| Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |
+| Knižnica / Knihovna / Library | Adresa / Address | Tested |
+| --- | --- | :---: |
+| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |
+| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |  |
+| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |  |
+| Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
+| Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |  |
+| Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |  |
+| Městská knihovna Děčín | `https://decin.tritius.cz` |  |
+| Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |  |
+| Městská knihovna Most | `https://most.tritius.cz` |  |
+| Knihovna města Olomouce | `https://tritius.kmol.cz` |  |
+| Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |  |
+| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` | ✅ |
+| Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |  |
+| Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |  |
 
 These libraries are offered right in the menu. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
 or `…/library/<code>`); if one works for you, let us know and we will add it here.
@@ -188,7 +199,7 @@ register and borrow e-books (including linking your library account with Palmkni
 
 For now the application:
 
-- runs on PocketBooks with firmware 6.x (tested on a PocketBook Verse Pro with firmware 6.10 and a PocketBook Touch HD 3 with firmware 6.11),
+- runs on PocketBooks with firmware 6.x (see [Tested e-readers](#tested-e-readers)),
 - works with e-books only (audiobooks are skipped),
 - searches Tritius catalogues only (not, e.g., the Bratislava City Library),
 - cannot use Tritius catalogues protected by a "Human Verification" check (CAPTCHA),

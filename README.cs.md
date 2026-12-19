@@ -26,6 +26,16 @@ Co umí:
 Načítání, hledání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
 češtině a angličtině podle jazyka čtečky.
 
+## Otestované čtečky
+
+| Čtečka | Model | Firmware |
+| --- | --- | --- |
+| PocketBook Verse Pro | PB634 | 6.10 |
+| PocketBook Touch HD 3 | PB632 | 6.11 |
+
+Na jiných PocketBookách s firmwarem 6.x by měl Knihovníček fungovat také, jen to zatím nikdo
+nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../issues), zda funguje.
+
 ## Instalace
 
 1. Stáhněte `knihovnicek-pocketbook.zip` z [Releases](../../releases).
@@ -84,24 +94,25 @@ U **Moje výpůjčky**, ve výsledcích hledání a před půjčením aplikace u
 vypůjčeno z limitu knihovny (např. „vypůjčeno 1 z 10“). Limit i počet výpůjček zjišťuje z katalogu při stahování
 výpůjček, proto potřebuje heslo do knihovny.
 
-Ověřené adresy (listopad 2026):
+Ověřené adresy (listopad 2026). ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
+že se v katalogu dají najít e-knihy k vypůjčení:
 
-| Knižnica / Knihovna / Library | Adresa / Address |
-| --- | --- |
-| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` |
-| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |
-| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |
-| Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |
-| Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |
-| Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |
-| Městská knihovna Děčín | `https://decin.tritius.cz` |
-| Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |
-| Městská knihovna Most | `https://most.tritius.cz` |
-| Knihovna města Olomouce | `https://tritius.kmol.cz` |
-| Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |
-| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` |
-| Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |
-| Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |
+| Knižnica / Knihovna / Library | Adresa / Address | Otestováno |
+| --- | --- | :---: |
+| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |
+| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |  |
+| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |  |
+| Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
+| Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |  |
+| Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |  |
+| Městská knihovna Děčín | `https://decin.tritius.cz` |  |
+| Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |  |
+| Městská knihovna Most | `https://most.tritius.cz` |  |
+| Knihovna města Olomouce | `https://tritius.kmol.cz` |  |
+| Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |  |
+| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` | ✅ |
+| Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |  |
+| Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |  |
 
 Tyto knihovny jsou přímo v menu. Adresa jiné knihovny s katalogem Tritius vypadá podobně (např. `https://tritius.<knihovna>.cz`
 nebo `…/library/<kód>`); pokud vám funguje, dejte vědět a přidáme ji sem.
@@ -188,7 +199,7 @@ pak výpůjčku stáhne do čtečky. Návod na registraci a půjčování e-knih
 
 Aplikace zatím:
 
-- běží na PocketBookách s firmwarem 6.x (vyzkoušeno na PocketBook Verse Pro s firmwarem 6.10 a PocketBook Touch HD 3 s firmwarem 6.11),
+- běží na PocketBookách s firmwarem 6.x (viz [Otestované čtečky](#otestované-čtečky)),
 - pracuje jen s e-knihami (audioknihy přeskakuje),
 - hledá jen v katalozích Tritius (ne např. v Městské knihovně v Bratislavě),
 - neumí pracovat s katalogy Tritius chráněnými ověřením „Human Verification“ (CAPTCHA) –
