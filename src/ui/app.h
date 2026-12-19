@@ -122,7 +122,7 @@ private:
     void editCatalogUrl();
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
-    void runSearch(const std::string& query, int page);
+    void runSearch(const std::string& query, int page, int step = 1);  // step: see KatalogClient::search
     void openDetail(const Work& w);
     void closeDetail();  // back to the same page of the list it was opened from
     Row workRow(const Work& w);  // a book of the library in a list
@@ -145,6 +145,7 @@ private:
     void installLauncher();
     bool finishUpdate();  // true when it shows a message (startActions follow it)
     void installIcons();
+    void installCertificates();
     void registerDesktop();
     bool restartApp();
     void saveBooks();

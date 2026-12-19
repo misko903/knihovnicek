@@ -8,6 +8,7 @@
 namespace kn {
 
 const int KATALOG_PAGE_SIZE = 100;
+const int MAX_SKIPPED_PAGES = 5;  // pages without e-books one search passes over
 
 struct CatalogUrl {
     std::string host;  // "https://katalog.tsk.sk" (always https, lower-case host, no trailing /)
@@ -68,6 +69,7 @@ SearchPage parseSearch(const std::string& html);
 struct SearchResult {
     std::string query;
     int page = 1, pages = 1, total = 0;
+    int first = 1, last = 1;  // pages read for this result; all but page are without e-books
     std::vector<Work> works;  // only e-books that can be borrowed
 };
 // Keeps borrowable e-books (no audiobooks). With one page total counts what is shown, otherwise it is the
