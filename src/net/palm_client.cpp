@@ -1,5 +1,7 @@
 #include "palm_client.h"
 
+#include <chrono>
+#include <ctime>
 #include <utility>
 
 namespace kn {
@@ -18,16 +20,31 @@ bool checkCode(const HttpResponse& r, std::string& err) {
     return true;
 }
 
+double secondsSince(std::chrono::steady_clock::time_point start) {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+}
+
 }  // namespace
 
-PalmClient::PalmClient(Http& http, std::string email, std::string password)
-    : http_(http), email_(std::move(email)), password_(std::move(password)) {}
+PalmClient::PalmClient(Http& http, std::string email, std::string password,
+                       std::shared_ptr<PalmSession> session, Log log)
+    : http_(http), email_(std::move(email)), password_(std::move(password)), session_(std::move(session)), log_(log) {}
 
 std::vector<std::string> PalmClient::headers() const {
     return {"Content-Type: application/json", "Accept: application/json", "Authorization: Bearer " + token_};
 }
 
 bool PalmClient::login(std::string& err) {
+    token_ = session_ ? session_->token(email_, password_, std::time(nullptr)) : std::string();
+    reused_ = !token_.empty();
+    if (reused_ && log_) log_("palm login: reused");
+    return reused_ || newLogin(err);
+}
+
+bool PalmClient::newLogin(std::string& err) {
+    reused_ = false;
+    if (session_) session_->clear();
+    auto start = std::chrono::steady_clock::now();
     HttpResponse r;
     if (!http_.request("POST", std::string(PALM_BASE) + "/users/login/",
                        {"Content-Type: application/json", "Accept: application/json"}, loginBody(email_, password_),
@@ -37,21 +54,36 @@ bool PalmClient::login(std::string& err) {
         err = "bad_login";
         return false;
     }
-    return checkCode(r, err) && parseLogin(r.body, token_, err);
+    if (!checkCode(r, err) || !parseLogin(r.body, token_, err)) return false;
+    if (session_) session_->set(email_, password_, token_, std::time(nullptr));
+    if (log_) log_("palm login: %.1f s", secondsSince(start));
+    return true;
+}
+
+bool PalmClient::get(const std::string& url, long timeoutSec, HttpResponse& r, std::string& err) {
+    if (!http_.request("GET", url, headers(), "", timeoutSec, r, err)) return false;
+    if (!reused_ || (r.code != 401 && r.code != 403)) return true;
+    if (log_) log_("palm login refused: HTTP %ld, again", r.code);
+    if (!newLogin(err)) return false;
+    r = HttpResponse();
+    return http_.request("GET", url, headers(), "", timeoutSec, r, err);
 }
 
 bool PalmClient::rents(std::vector<Rent>& out, std::string& err) {
+    auto start = std::chrono::steady_clock::now();
     HttpResponse r;
     // the server refreshes the loans from the libraries first, which can take a while
-    if (!http_.request("GET", std::string(PALM_BASE) + "/rents/?refresh", headers(), "", 300, r, err)) return false;
+    if (!get(std::string(PALM_BASE) + "/rents/?refresh", 300, r, err)) return false;
+    if (log_) log_("palm loans: %.1f s", secondsSince(start));
     return checkCode(r, err) && parseRents(r.body, out, err);
 }
 
 bool PalmClient::download(const Book& b, const std::string& dir, std::string& filename, std::string& err) {
+    auto start = std::chrono::steady_clock::now();
     HttpResponse r;
     std::string url = std::string(PALM_BASE) + "/v3/books/file/" + std::to_string(b.palmId) + "/" +
                       std::to_string(b.variantPalmId > 0 ? b.variantPalmId : 1) + "/";
-    if (!http_.request("GET", url, headers(), "", 60, r, err) || !checkCode(r, err)) return false;
+    if (!get(url, 60, r, err) || !checkCode(r, err)) return false;
     FileInfo fi;
     if (!parseFileInfo(r.body, b.palmId, fi, err)) return false;
     if (!fi.ready) {
@@ -59,8 +91,10 @@ bool PalmClient::download(const Book& b, const std::string& dir, std::string& fi
         return false;
     }
     std::string ext;
+    double info = secondsSince(start);
     if (!http_.download(fi.url, dir + "/" + fi.baseName, 600, ext, err)) return false;
     filename = fi.baseName + ext;
+    if (log_) log_("palm file %lld: %.1f s, of it info %.1f s", b.palmId, secondsSince(start), info);
     return true;
 }
 

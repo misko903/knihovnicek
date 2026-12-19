@@ -14,6 +14,7 @@
 #include "icons.h"
 #include "katalog.h"
 #include "later.h"
+#include "palm_session.h"
 #include "settings.h"
 #include "update.h"
 #include "view.h"
@@ -155,6 +156,7 @@ private:
     Settings settings_;
     BookStore store_;
     std::unique_ptr<KatalogClient> katalog_;
+    std::shared_ptr<PalmSession> palmSession_ = std::make_shared<PalmSession>();  // used by one task at a time
     SearchResult results_;    // Screen::Results
     Work work_;               // Screen::Detail
     LaterList later_;

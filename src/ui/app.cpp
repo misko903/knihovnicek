@@ -925,11 +925,12 @@ void App::fetchLoans(std::function<void()> then) {
     KatalogClient* k = !settings_.catUrl.empty() && settings_.hasCatLogin() ? &katalog() : nullptr;
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
+    auto session = palmSession_;
     run(T("loading"),
-        [rents, email, password, k, knownLimit, quota](Task& t, std::string& err) {
+        [rents, email, password, session, k, knownLimit, quota](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
-            PalmClient palm(http, email, password);
+            PalmClient palm(http, email, password, session, appLog);
             if (!palm.login(err) || !palm.rents(*rents, err)) return false;
             if (k && !t.cancel.load()) {
                 k->setCancel(&t.cancel);
@@ -1060,11 +1061,12 @@ void App::download(const std::vector<long long>& ids) {
     if (books.empty() || !online()) return;
     auto results = std::make_shared<std::vector<Result>>();
     std::string email = settings_.email, password = settings_.password, dir = settings_.dir;
+    auto session = palmSession_;
     run(T("loading"),
-        [books, results, email, password, dir](Task& t, std::string& err) {
+        [books, results, email, password, session, dir](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
-            PalmClient palm(http, email, password);
+            PalmClient palm(http, email, password, session, appLog);
             if (!palm.login(err)) return false;
             http.setProgress(&t.now, &t.total);
             for (size_t i = 0; i < books.size() && !t.cancel.load(); ++i) {
@@ -1251,6 +1253,7 @@ void App::confirmLogout() {
                if (button == 2) {
                    settings_.email.clear();
                    settings_.password.clear();
+                   palmSession_->clear();
                    settings_.searchHistory.clear();
                    later_.clear();
                    removeFile(LATER_PATH);
@@ -1915,11 +1918,12 @@ void App::awaitLoan(long long workId) {
     auto w = std::make_shared<Wait>();
     w->loan = *found;
     std::string email = settings_.email, password = settings_.password, dir = settings_.dir;
+    auto session = palmSession_;
     run(T("loan_waiting"),
-        [w, email, password, dir](Task& t, std::string& err) {
+        [w, email, password, session, dir](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
-            PalmClient palm(http, email, password);
+            PalmClient palm(http, email, password, session, appLog);
             if (!palm.login(err)) return false;
             auto end = std::chrono::steady_clock::now() + std::chrono::seconds(LOAN_WAIT_S);
             while (!t.cancel.load()) {
