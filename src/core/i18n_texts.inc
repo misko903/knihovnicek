@@ -77,6 +77,7 @@
 {"update_no_file", "Version %s has no PocketBook package yet.", "Verze %s zatím nemá balíček pro PocketBook.", "Verzia %s zatiaľ nemá balíček pre PocketBook."},
 {"update_done", "Updated to version %s. Restart Knihovníček to use it.", "Aktualizováno na verzi %s. Pro použití Knihovníček restartujte.", "Aktualizované na verziu %s. Na použitie Knihovníček reštartujte."},
 {"update_failed", "Version %s did not start, so the previous version is back.", "Verze %s se nespustila, proto se vrátila předchozí verze.", "Verzia %s sa nespustila, preto sa vrátila predošlá verzia."},
+{"err_update_signature", "The update is not signed by the author of Knihovníček, so it was not installed. The installed version stays.", "Aktualizace není podepsaná autorem Knihovníčka, proto se nenainstalovala. Zůstává nainstalovaná verze.", "Aktualizácia nie je podpísaná autorom Knihovníčka, preto sa nenainštalovala. Ostáva nainštalovaná verzia."},
 {"err_update_file", "The downloaded update is damaged. The installed version stays, try again.", "Stažená aktualizace je poškozená. Zůstává nainstalovaná verze, zkuste to znovu.", "Stiahnutá aktualizácia je poškodená. Ostáva nainštalovaná verzia, skúste to znova."},
 {"restart", "Restart", "Restartovat", "Reštartovať"},
 {"for_later", "For later", "Na později", "Na neskôr"},

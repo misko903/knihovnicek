@@ -1,4 +1,5 @@
-// Self-update from the latest GitHub release (asset "knihovnicek.bin" = the program); logic of
+// Self-update from the latest GitHub release (asset "knihovnicek.bin" = the program, signed with
+// minisign in "knihovnicek.bin.minisig", see docs/podpisovanie.md); logic of
 // knihovnicek.koplugin/nk_update.lua.
 //
 // applications/knihovnicek.app is a shell script (LAUNCHER_SCRIPT, assets/knihovnicek.app) that
@@ -6,11 +7,13 @@
 // libinkview.so in other applications unless GLIBC_TUNABLES allows its executable stack.
 #pragma once
 #include <string>
+#include <vector>
 
 namespace kn {
 
 extern const char* const UPDATE_API;    // GitHub API: latest release of misko903/knihovnicek
 extern const char* const UPDATE_ASSET;  // "knihovnicek.bin"
+extern const char* const UPDATE_SIGNATURE;  // "knihovnicek.bin.minisig"
 extern const char* const APP_PATH;      // "/mnt/ext1/applications/knihovnicek.app" (the script)
 extern const char* const PROGRAM_PATH;  // "/mnt/ext1/applications/knihovnicek/knihovnicek"
 extern const char* const LAUNCHER_SCRIPT;
@@ -27,6 +30,7 @@ bool isProgramFile(const std::string& head);
 struct Release {
     std::string version;  // tag, e.g. "v0.2.0"
     std::string url;      // download of the application; empty when the release has none
+    std::string signatureUrl;  // its minisign signature; empty when the release is not signed
     std::string sha256;   // its SHA-256 (lower-case hex); empty when GitHub does not state it
 };
 
@@ -37,6 +41,10 @@ bool isNewer(const std::string& latest, const std::string& current);
 bool parseRelease(const std::string& json, Release& out, std::string& err);
 // At most one automatic check a day.
 bool updateDue(long long lastCheck, long long now);
+// Only a program signed with one of these keys may be installed (src/core/update_keys.inc) ...
+std::vector<std::string> updateKeys();
+// ... and with this signed comment, so that an old program cannot be offered as a new version.
+std::string updateComment(const std::string& version);
 // A downloaded application: an ELF program of a plausible size (not an error page).
 bool looksLikeApp(const std::string& head, long long size);
 

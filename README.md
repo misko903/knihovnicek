@@ -52,7 +52,7 @@ súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštart
 | Priečinok | kam sa sťahujú knihy; predvolene `Knihovnicek` vo vnútornej pamäti |
 | Sťahovať nové výpožičky pri spustení | po spustení sa pripojí na Wi-Fi a stiahne nové výpožičky (predvolene vypnuté) |
 | Mazať prepadnuté knihy pri spustení | po spustení zmaže súbory výpožičiek, ktorým skončila lehota (predvolene vypnuté) |
-| Kontrolovať aktualizácie automaticky | raz denne pri spustení zistí, či je nová verzia, a ponúkne jej inštaláciu (predvolene zapnuté) |
+| Kontrolovať aktualizácie automaticky | raz denne pri spustení zistí, či je nová verzia, a ponúkne jej inštaláciu; nainštaluje len verziu podpísanú autorom (predvolene zapnuté) |
 
 Pri zmene priečinka sa už stiahnuté knihy nepresúvajú – zostanú tam, kde sú, a
 dajú sa z aplikácie ďalej otvárať aj mazať.
@@ -228,6 +228,7 @@ ktorý vytvoril **Tomáš Halman** ([@thalman](https://github.com/thalman)), cez
 
 Ikony: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Pictogrammers,
 Apache 2.0, pozri `third_party/MDI-LICENSE`). JSON: [cJSON](https://github.com/DaveGamble/cJSON) (MIT).
+Overenie podpisov: [Monocypher](https://monocypher.org) (CC0).
 
 Erby miest: [Wikimedia Commons](https://commons.wikimedia.org) (väčšinou voľné dielo; erb Uherského Hradišťa [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 

@@ -12,11 +12,14 @@ cc = shlex.split(os.environ["CC"]) if "CC" in os.environ else zig + ["cc"]
 out = os.path.join("build-host")
 os.makedirs(out, exist_ok=True)
 objs = []
-cobj = os.path.join(out, "cJSON.o")
-subprocess.check_call(cc + ["-c", "-O1", "third_party/cjson/cJSON.c", "-o", cobj])
-objs.append(cobj)
+for src in ["third_party/cjson/cJSON.c", "third_party/monocypher/monocypher.c",
+            "third_party/monocypher/monocypher-ed25519.c"]:
+    cobj = os.path.join(out, os.path.basename(src)[:-2] + ".o")
+    subprocess.check_call(cc + ["-c", "-O1", src, "-o", cobj])
+    objs.append(cobj)
 srcs = glob.glob("src/core/*.cpp") + glob.glob("tests/*.cpp")
 exe = os.path.join(out, "ktests.exe" if os.name == "nt" else "ktests")
-subprocess.check_call(cxx + ["-std=c++14", "-Wall", "-Wextra", "-O1", "-Isrc/core", "-Ithird_party/cjson"]
+subprocess.check_call(cxx + ["-std=c++14", "-Wall", "-Wextra", "-O1", "-Isrc/core", "-Ithird_party/cjson",
+                             "-Ithird_party/monocypher"]
                       + srcs + objs + ["-o", exe])
 sys.exit(subprocess.call([exe]))

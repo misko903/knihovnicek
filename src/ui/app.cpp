@@ -22,6 +22,7 @@
 #include "view.h"
 #include "paths.h"
 #include "sha256.h"
+#include "signature.h"
 #include "update.h"
 #include "util.h"
 
@@ -1406,16 +1407,28 @@ void App::offerUpdate(const Release& rel) {
            });
 }
 
-// Downloads the new program next to the running one, checks it is an ARM program, and replaces
+// Downloads the new program next to the running one, checks it is a program signed by the author, and replaces
 // the running file (Linux keeps the old one open until the application exits). The old program
 // stays as a backup until the new one confirms its first start (finishUpdate, LAUNCHER_SCRIPT).
 void App::installUpdate(const Release& rel) {
     if (!online()) return;
-    if (rel.sha256.empty()) appLog("update: GitHub states no SHA-256, only the file type is checked");
+    if (rel.sha256.empty()) appLog("update: GitHub states no SHA-256");
     run(T("update_installing"),
         [rel](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
+            // the signature first: without it there is no reason to download the program
+            HttpResponse signature;
+            if (rel.signatureUrl.empty()) {
+                appLog("update: %s is not signed", rel.version.c_str());
+                err = "bad signature";
+                return false;
+            }
+            if (!http.request("GET", rel.signatureUrl, {}, "", 60, signature, err)) return false;
+            if (signature.code >= 300) {
+                err = "GitHub: HTTP " + std::to_string(signature.code);
+                return false;
+            }
             http.setProgress(&t.now, &t.total);
             std::string tmp = std::string(PROGRAM_PATH) + ".new";
             if (!http.fetchFile(rel.url, tmp, 300, err)) return false;
@@ -1425,6 +1438,12 @@ void App::installUpdate(const Release& rel) {
                 (!rel.sha256.empty() && sha256Hex(program) != rel.sha256)) {
                 std::remove(tmp.c_str());
                 err = "invalid download";
+                return false;
+            }
+            if (!verifyMinisign(program, signature.body, updateKeys(), updateComment(rel.version))) {
+                appLog("update: the signature of %s is not valid", rel.version.c_str());
+                std::remove(tmp.c_str());
+                err = "bad signature";
                 return false;
             }
             chmod(tmp.c_str(), 0755);

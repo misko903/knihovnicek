@@ -53,7 +53,7 @@ restarting the e-reader.
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
 | Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
 | Delete expired books at start | after start it deletes the files of expired loans (off by default) |
-| Check for updates automatically | once a day at start it looks for a new version and offers to install it (on by default) |
+| Check for updates automatically | once a day at start it looks for a new version and offers to install it; only a version signed by the author is installed (on by default) |
 
 Changing the folder does not move books you already have – they stay where they
 are and can still be opened and deleted from the application.
@@ -227,6 +227,7 @@ by **Tomáš Halman** ([@thalman](https://github.com/thalman)), via the fork
 
 Icons: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Pictogrammers,
 Apache 2.0, see `third_party/MDI-LICENSE`). JSON: [cJSON](https://github.com/DaveGamble/cJSON) (MIT).
+Signature verification: [Monocypher](https://monocypher.org) (CC0).
 
 Town coats of arms: [Wikimedia Commons](https://commons.wikimedia.org) (mostly public domain; the one of Uherské Hradiště [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 

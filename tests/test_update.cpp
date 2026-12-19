@@ -45,9 +45,11 @@ TEST(update_parse_release) {
     std::string err;
     CHECK(kn::parseRelease(R"({"tag_name":"v0.2.0","assets":[
         {"name":"knihovnicek-pocketbook.zip","browser_download_url":"https://x/zip"},
+        {"name":"knihovnicek.bin.minisig","browser_download_url":"https://x/sig"},
         {"name":"knihovnicek.bin","browser_download_url":"https://x/app"}]})",
                            r, err));
     CHECK_EQ(r.version, std::string("v0.2.0"));
+    CHECK_EQ(r.signatureUrl, std::string("https://x/sig"));
     CHECK_EQ(r.url, std::string("https://x/app"));
 }
 
@@ -56,6 +58,7 @@ TEST(update_release_without_app_asset) {
     std::string err;
     CHECK(kn::parseRelease(R"({"tag_name":"v0.1.0","assets":[{"name":"knihovnicek-pocketbook.zip"}]})", r, err));
     CHECK(r.url.empty());
+    CHECK(r.signatureUrl.empty());
 }
 
 TEST(update_parse_garbage) {

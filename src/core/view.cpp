@@ -81,6 +81,7 @@ std::string errorText(const std::string& err) {
     int curl = curlCode(err);
     if (err == "bad_login") return T("bad_login");
     if (err == "pending") return T("pending");
+    if (err == "bad signature") return T("err_update_signature");
     if (err == "invalid download") return T("err_update_file");
     if (curl == 28) return T("timeout");
     if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_server");

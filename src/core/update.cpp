@@ -10,6 +10,7 @@ namespace kn {
 
 const char* const UPDATE_API = "https://api.github.com/repos/misko903/knihovnicek/releases/latest";
 const char* const UPDATE_ASSET = "knihovnicek.bin";  // GitHub does not allow ".app" assets
+const char* const UPDATE_SIGNATURE = "knihovnicek.bin.minisig";
 const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
 const char* const PROGRAM_PATH = "/mnt/ext1/applications/knihovnicek/knihovnicek";
 const char* const BACKUP_PATH = "/mnt/ext1/applications/knihovnicek/knihovnicek.old";
@@ -106,9 +107,19 @@ bool parseRelease(const std::string& json, Release& out, std::string& err) {
             const cJSON* digest = cJSON_GetObjectItemCaseSensitive(a, "digest");
             out.sha256 = cJSON_IsString(digest) ? sha256Digest(digest->valuestring) : std::string();
         }
+        if (cJSON_IsString(name) && std::string(name->valuestring) == UPDATE_SIGNATURE && cJSON_IsString(url))
+            out.signatureUrl = url->valuestring;
     }
     return true;
 }
+
+std::vector<std::string> updateKeys() {
+    return {
+#include "update_keys.inc"
+    };
+}
+
+std::string updateComment(const std::string& version) { return std::string(UPDATE_ASSET) + " " + version; }
 
 bool updateDue(long long lastCheck, long long now) { return lastCheck > now || now - lastCheck >= 86400; }
 

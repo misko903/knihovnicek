@@ -52,7 +52,7 @@ soubor si uloží jako `view.json.knihovnicek.bak`). Ikona se ukáže po restart
 | Složka | kam se stahují knihy; výchozí `Knihovnicek` ve vnitřní paměti |
 | Stahovat nové výpůjčky při spuštění | po spuštění se připojí k Wi-Fi a stáhne nové výpůjčky (výchozí vypnuto) |
 | Mazat prošlé knihy při spuštění | po spuštění smaže soubory výpůjček, kterým skončila lhůta (výchozí vypnuto) |
-| Kontrolovat aktualizace automaticky | jednou denně při spuštění zjistí, zda je nová verze, a nabídne její instalaci (výchozí zapnuto) |
+| Kontrolovat aktualizace automaticky | jednou denně při spuštění zjistí, zda je nová verze, a nabídne její instalaci; nainstaluje jen verzi podepsanou autorem (výchozí zapnuto) |
 
 Při změně složky se už stažené knihy nepřesouvají – zůstanou, kde jsou, a
 z aplikace je lze dál otevírat i mazat.
@@ -227,6 +227,7 @@ který vytvořil **Tomáš Halman** ([@thalman](https://github.com/thalman)), p�
 
 Ikony: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Pictogrammers,
 Apache 2.0, viz `third_party/MDI-LICENSE`). JSON: [cJSON](https://github.com/DaveGamble/cJSON) (MIT).
+Ověření podpisů: [Monocypher](https://monocypher.org) (CC0).
 
 Znaky měst: [Wikimedia Commons](https://commons.wikimedia.org) (většinou volné dílo; znak Uherského Hradiště [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 

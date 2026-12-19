@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Update keys
+        run: |
+          # readers install only signed updates, so a release without both public keys would be the last one
+          n=$(grep -cE '^"RW[A-Za-z0-9+/]{54}",$' src/core/update_keys.inc || true)
+          [ "$n" = 2 ] || { echo "::error::src/core/update_keys.inc needs 2 keys, has $n (docs/podpisovanie.md)"; exit 1; }
       - run: cmake -B build && cmake --build build -j && ./build/ktests
 
   device:
@@ -32,8 +37,10 @@ jobs:
           (cd dist && zip -r ../knihovnicek-pocketbook.zip applications)
           # the program alone, for the self-update (knihovnicek.app is the launcher script)
           cp dist/applications/knihovnicek/knihovnicek knihovnicek.bin
-      - uses: softprops/action-gh-release@v2
+      # A draft: nobody sees it until tools/sign_release.ps1 adds the signatures and publishes it.
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
+          draft: true
           files: |
             knihovnicek-pocketbook.zip
             knihovnicek.bin
