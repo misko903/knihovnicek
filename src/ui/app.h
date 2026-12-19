@@ -94,8 +94,10 @@ private:
     void welcome();
     void syncNew();
     void openLoans();
-    // afterBorrow: right after a loan in the catalogue (the loan may not be in Palmknihy yet)
-    void downloadNew(bool afterBorrow = false);
+    void downloadNew();
+    // Waits until the book just borrowed in the catalogue appears in Palmknihy, and downloads it.
+    void awaitLoan(long long workId);
+    void linkPending(const std::vector<Rent>& rents);  // after the answer was merged into store_
     void download(const std::vector<long long>& ids);
     void bookTap(long long palmId);   // the main action: open, download, or the info of an expired one
     void bookMenu(long long palmId);  // long press: every action for the book
@@ -118,8 +120,13 @@ private:
     void openDetail(const Work& w);
     void closeDetail();  // back to the same page of the results
     void loadBook();     // description and cover in the background; without them the rest still works
-    void confirmBorrow();  // the Borrow button of the detail
-    void borrow(long long workId);
+    // The button of the detail: Borrow, or what can be done with a book that is borrowed already.
+    enum class BookAction { Borrow, Open, Download, Wait, Loans };
+    BookAction detailAction(Book** book = nullptr);
+    void detailButton();
+    bool isBorrowed(const Work& w);
+    PendingLoan* pending(long long workId);
+    void borrow(const Work& w);
     void maybeCheckUpdate(bool connect);
     void checkUpdateNow();
     void offerUpdate(const Release& rel);
@@ -162,6 +169,8 @@ private:
     int coverX_ = 0, coverY_ = 0, coverW_ = 0, coverH_ = 0;
     int buttonY_ = 0, buttonH_ = 0;  // the wide button (Borrow, Cancel)
     std::chrono::steady_clock::time_point detailShown_;
+    std::vector<PendingLoan> pending_;  // borrowed in this session, not in Palmknihy yet
+    bool loansKnown_ = false;           // store_ holds an answer of Palmknihy from this session
     LoanQuota quota_;         // e-loans left in the library catalogue, from the last loan download
     std::string folderDir_;  // folder browser: current folder, "" = storage list
     std::string openPath_;  // the book being opened, "" = none; nothing else is drawn meanwhile

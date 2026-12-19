@@ -34,6 +34,8 @@ const long MAX_LOG = 256 * 1024;
 const char* const CONFIG_DIR = "/mnt/ext1/system/config";
 const char* const COVER_PATH = "/tmp/knihovnicek-cover.jpg";  // LoadJPEG reads only files
 const char* const OPEN_PATH = "/tmp/knihovnicek-open";  // the book to open after a restart (see openBook)
+const int LOAN_WAIT_S = 180;  // a new loan appears in Palmknihy about a minute after borrowing
+const int LOAN_PAUSE_S = 10;
 const int OPEN_TRIES = 20;         // with the pauses about a minute
 const int OPEN_PAUSE_MS = 3000;
 const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
@@ -352,9 +354,13 @@ void App::buildRows() {
             int page = results_.page;
             if (page > 1)
                 rows_.push_back({T("prev_page"), "", [this, query, page] { runSearch(query, page - 1); }});
-            for (const Work& w : results_.works)
-                rows_.push_back({w.title.empty() ? std::string("?") : w.title, joinAuthors(w.authors),
-                                 [this, w] { openDetail(w); }, Icon::BookEmpty});
+            for (const Work& w : results_.works) {
+                std::string sub = joinAuthors(w.authors);
+                bool borrowed = isBorrowed(w);
+                if (borrowed) sub = T("borrowed_mark") + (sub.empty() ? "" : " · " + sub);
+                rows_.push_back({w.title.empty() ? std::string("?") : w.title, sub, [this, w] { openDetail(w); },
+                                 borrowed ? Icon::BookFull : Icon::BookEmpty});
+            }
             if (results_.works.empty()) rows_.push_back({T("no_ebooks_page"), "", nullptr});
             if (page < results_.pages)
                 rows_.push_back({T("next_page"), "", [this, query, page] { runSearch(query, page + 1); }});
@@ -526,7 +532,15 @@ void App::drawDetail() {
         SetFont(subFont, BLACK);
         DrawTextRect(margin_, quotaY, width_ - 2 * margin_, quotaH, left.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
     }
-    drawButton(T("borrow"));
+    const char* label = "borrow";
+    switch (detailAction()) {
+        case BookAction::Borrow: break;
+        case BookAction::Open: label = "open"; break;
+        case BookAction::Download:
+        case BookAction::Wait: label = "download"; break;
+        case BookAction::Loans: label = "my_loans"; break;
+    }
+    drawButton(T(label));
 }
 
 void App::drawButton(const char* text) {
@@ -639,7 +653,7 @@ void App::tap(int x, int y, bool hold) {
         if (std::chrono::steady_clock::now() - detailShown_ < std::chrono::milliseconds(1500)) return;
         InvertAreaBW(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
         PartialUpdate(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
-        confirmBorrow();
+        detailButton();
         return;
     }
     int idx = pager_->itemAt(y);
@@ -889,6 +903,8 @@ void App::fetchLoans(std::function<void()> then) {
                 saveSettings();
             }
             store_.merge(*rents, now());
+            loansKnown_ = true;
+            linkPending(*rents);
             saveBooks();
             then();
             later([this] { maybeCheckUpdate(false); });  // the network is up now anyway
@@ -947,18 +963,18 @@ void App::openLoans() {
     fetchLoans([this] { show(Screen::Loans); });
 }
 
-void App::downloadNew(bool afterBorrow) {
+void App::downloadNew() {
     if (!settings_.hasLogin()) {
-        askLogin([this, afterBorrow] { downloadNew(afterBorrow); });
+        askLogin([this] { downloadNew(); });
         return;
     }
     if (!online()) return;
-    fetchLoans([this, afterBorrow] {
+    fetchLoans([this] {
         std::vector<long long> ids;
         for (Book* b : store_.toDownload(now())) ids.push_back(b->palmId);
         std::vector<long long> deleted;
         for (Book* b : store_.deletedLoans(now())) deleted.push_back(b->palmId);
-        if (ids.empty() && !afterBorrow && !deleted.empty()) {
+        if (ids.empty() && !deleted.empty()) {
             draw();
             dialog(ICON_QUESTION, Tf("nothing_new_deleted", static_cast<int>(deleted.size())), T("download"), T("close"),
                    nullptr, [this, deleted](int button) {
@@ -969,7 +985,7 @@ void App::downloadNew(bool afterBorrow) {
         }
         if (ids.empty()) {
             draw();
-            info(ICON_INFORMATION, T(afterBorrow ? "borrow_not_yet" : "nothing_new"));
+            info(ICON_INFORMATION, T("nothing_new"));
             return;
         }
         download(ids);
@@ -1182,6 +1198,9 @@ void App::confirmLogout() {
                    settings_.email.clear();
                    settings_.password.clear();
                    settings_.searchHistory.clear();
+                   quota_ = LoanQuota();
+                   pending_.clear();
+                   loansKnown_ = false;
                    saveSettings();
                    appLog("login forgotten");
                }
@@ -1520,6 +1539,8 @@ void App::chooseCatalog() {
             });
         } else if (index >= 1 && index <= static_cast<int>(known.size())) {
             settings_.catUrl = known[index - 1].url;
+            quota_ = LoanQuota();  // loans of the other library
+            pending_.clear();
             saveSettings();
             appLog("catalog: %s", settings_.catUrl.c_str());
             draw();
@@ -1538,6 +1559,8 @@ void App::editCatalogUrl() {
             return;
         }
         settings_.catUrl = u.text();
+        quota_ = LoanQuota();
+        pending_.clear();
         saveSettings();
         appLog("catalog: %s", settings_.catUrl.c_str());
         draw();
@@ -1682,19 +1705,60 @@ void App::pollBook() {
     PartialUpdate(coverX_, coverY_, coverW_, coverH_);
 }
 
-void App::confirmBorrow() {
-    if (settings_.hasCatLogin()) {
-        borrow(work_.workId);
-        return;
-    }
-    draw();  // the button is inverted
-    info(ICON_INFORMATION, T("no_cat_login"));
+bool App::isBorrowed(const Work& w) {
+    if (pending(w.workId)) return true;  // also when the last list of the catalogue failed
+    if (std::find(quota_.works.begin(), quota_.works.end(), w.workId) != quota_.works.end()) return true;
+    Book* b = store_.forWork(w.workId, settings_.catUrl, "", now());  // only a remembered loan, no guessing
+    return b != nullptr;
 }
 
-void App::borrow(long long workId) {
+PendingLoan* App::pending(long long workId) {
+    for (PendingLoan& p : pending_)
+        if (p.workId == workId) return &p;
+    return nullptr;
+}
+
+App::BookAction App::detailAction(Book** book) {
+    if (!isBorrowed(work_)) return BookAction::Borrow;
+    if (pending(work_.workId)) return BookAction::Wait;
+    Book* b = store_.forWork(work_.workId, settings_.catUrl, work_.title, now());
+    if (book) *book = b;
+    if (!b) return BookAction::Loans;
+    return store_.fileExists(*b) ? BookAction::Open : BookAction::Download;
+}
+
+void App::detailButton() {
+    Book* b = nullptr;
+    switch (detailAction(&b)) {
+        case BookAction::Borrow:
+            if (settings_.hasCatLogin()) {
+                borrow(work_);
+                return;
+            }
+            draw();  // the button is inverted
+            info(ICON_INFORMATION, T("no_cat_login"));
+            return;
+        case BookAction::Open:
+            openBook(store_.filePath(*b));
+            return;
+        case BookAction::Download:
+            download({b->palmId});
+            return;
+        case BookAction::Wait:
+            if (online()) awaitLoan(work_.workId);
+            return;
+        case BookAction::Loans:
+            openLoans();
+            return;
+    }
+}
+
+void App::borrow(const Work& w) {
     if (!online()) return;
     KatalogClient* k = &katalog();
     auto posted = std::make_shared<bool>(false);  // written by the task, read after it has finished
+    long long workId = w.workId;
+    std::string title = w.title;
     run(T("borrowing"),
         [k, workId, posted](Task& t, std::string& err) {
             k->setCancel(&t.cancel);
@@ -1703,21 +1767,139 @@ void App::borrow(long long workId) {
             *posted = sent;
             return ok;
         },
-        [this, posted](bool ok, const std::string& err) {
-            if (ok && quota_.known()) ++quota_.active;
-            if (ok) closeDetail();  // the book is borrowed: no second Borrow button
-            else draw();
+        [this, posted, workId, title](bool ok, const std::string& err) {
             if (ok) {
-                dialog(ICON_INFORMATION, T("borrowed"), T("download_new"), T("later"), nullptr, [this](int button) {
-                    draw();
-                    if (button == 1) downloadNew(true);
-                });
-            } else if (borrowOutcomeUnknown(*posted, err)) {
+                if (quota_.known()) ++quota_.active;
+                quota_.works.push_back(workId);
+                PendingLoan p;
+                p.workId = workId;
+                p.title = title;
+                p.known = loansKnown_;
+                if (loansKnown_) p.before = store_.endTimes();
+                pending_.push_back(p);
+                draw();
+                awaitLoan(workId);
+                return;
+            }
+            draw();
+            if (borrowOutcomeUnknown(*posted, err)) {
                 appLog("borrow unknown: %s", err.c_str());
                 info(ICON_WARNING, T("borrow_unknown"));
             } else if (err != "cancelled") {
                 appLog("borrow failed: %s", err.c_str());
                 info(ICON_WARNING, catalogErrorText(err));
+            }
+        });
+}
+
+void App::linkPending(const std::vector<Rent>& rents) {
+    for (size_t i = 0; i < pending_.size();) {
+        long long id = matchLoan(rents, pending_[i], now());
+        if (id) {
+            store_.link(id, pending_[i].workId, settings_.catUrl);
+            appLog("loan %lld is record %lld", id, pending_[i].workId);
+            pending_.erase(pending_.begin() + static_cast<long>(i));
+        } else {
+            ++i;
+        }
+    }
+}
+
+// Palmknihy lists a new loan about a minute after the library lent it. The loan itself is safe
+// whatever happens here: after a cancel or a failure it can be downloaded later as any other.
+void App::awaitLoan(long long workId) {
+    if (!settings_.hasLogin()) {
+        askLogin([this, workId] { awaitLoan(workId); });
+        return;
+    }
+    if (!dirWritable(settings_.dir)) {
+        draw();
+        info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
+        return;
+    }
+    PendingLoan* found = pending(workId);
+    if (!found) return;
+    struct Wait {
+        std::vector<Rent> rents;  // the last answer
+        bool listed = false;      // rents is filled
+        Result file{0, "", ""};
+        PendingLoan loan;
+    };
+    auto w = std::make_shared<Wait>();
+    w->loan = *found;
+    std::string email = settings_.email, password = settings_.password, dir = settings_.dir;
+    run(T("loan_waiting"),
+        [w, email, password, dir](Task& t, std::string& err) {
+            Http http;
+            http.setCancel(&t.cancel);
+            PalmClient palm(http, email, password);
+            if (!palm.login(err)) return false;
+            auto end = std::chrono::steady_clock::now() + std::chrono::seconds(LOAN_WAIT_S);
+            while (!t.cancel.load()) {
+                std::vector<Rent> rents;
+                std::string rerr;
+                long long id = 0;
+                if (palm.rents(rents, rerr)) {
+                    w->rents = rents;
+                    w->listed = true;
+                    id = matchLoan(rents, w->loan, now());
+                } else {
+                    appLog("waiting for the loan: %s", rerr.c_str());  // the next try may work
+                }
+                for (const Rent& r : rents) {
+                    if (!id || r.palmId != id) continue;
+                    Book b;
+                    b.palmId = r.palmId;
+                    b.variantPalmId = r.variantPalmId;
+                    b.title = r.title;
+                    t.setText(Tf("downloading", 1, 1, b.title.c_str()));
+                    http.setProgress(&t.now, &t.total);
+                    w->file.palmId = id;
+                    w->file.err.clear();
+                    if (palm.download(b, dir, w->file.filename, w->file.err)) return true;
+                    w->file.filename.clear();
+                    if (t.cancel.load()) return false;
+                    http.setProgress(nullptr, nullptr);
+                    t.now = 0;
+                    t.total = 0;
+                    if (w->file.err != "pending") return true;  // reported by finish
+                    t.setText(T("loan_waiting"));
+                    break;
+                }
+                if (std::chrono::steady_clock::now() >= end) return true;
+                for (int i = 0; i < LOAN_PAUSE_S * 5 && !t.cancel.load(); ++i) usleep(200 * 1000);
+            }
+            return false;
+        },
+        [this, w, workId, dir](bool ok, const std::string& err) {
+            if (PendingLoan* p = pending(workId)) *p = w->loan;
+            if (w->listed) {
+                store_.merge(w->rents, now());
+                loansKnown_ = true;
+                linkPending(w->rents);
+            }
+            const Result& f = w->file;
+            if (!f.filename.empty()) {
+                store_.markDownloaded(f.palmId, f.filename, dir);
+                BookReady(joinPath(dir, f.filename).c_str());
+                appLog("downloaded %lld -> %s", f.palmId, f.filename.c_str());
+            }
+            saveBooks();
+            draw();
+            if (!f.filename.empty()) {
+                std::string path = joinPath(dir, f.filename);
+                Book* b = store_.find(f.palmId);
+                dialog(ICON_INFORMATION, Tf("loan_ready", b ? b->title.c_str() : ""), T("open"), T("later"), nullptr,
+                       [this, path](int button) {
+                           draw();
+                           if (button == 1) openBook(path);
+                       });
+            } else if (!ok) {
+                if (err != "cancelled") error(err);
+            } else if (f.palmId && f.err != "pending") {
+                error(f.err);
+            } else {
+                info(ICON_INFORMATION, T("borrow_not_yet"));
             }
         });
 }

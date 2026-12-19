@@ -244,7 +244,10 @@ TEST(loan_limit_from_eborrow_page) {
 }
 
 TEST(active_eloans_counts_each_once) {
-    CHECK_EQ(kn::parseActiveEloans(fixture("katalog-tsk-eborrowings.html")), 1);  // 1 Požičané, 8 Vrátené
+    std::vector<long long> works;
+    CHECK_EQ(kn::parseActiveEloans(fixture("katalog-tsk-eborrowings.html"), &works), 1);  // 1 Požičané, 8 Vrátené
+    CHECK_EQ(works.size(), static_cast<size_t>(1));
+    CHECK_EQ(works[0], 1000LL);
 }
 
 TEST(active_eloans_empty_list) {

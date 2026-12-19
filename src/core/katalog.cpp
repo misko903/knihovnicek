@@ -473,7 +473,8 @@ int parseLoanLimit(const std::string& html) {
     return -1;
 }
 
-int parseActiveEloans(const std::string& html) {
+int parseActiveEloans(const std::string& html, std::vector<long long>* works) {
+    if (works) works->clear();
     // the list is only on a page of a logged-in reader (menu link to it, no login form) ...
     if (!contains(html, "profile/borrowings/eborrowings") || contains(html, "login-form") ||
         contains(html, "name=\"password\""))
@@ -499,7 +500,11 @@ int parseActiveEloans(const std::string& html) {
         if (gt == std::string::npos || gt > end) continue;
         std::string state = toLower(htmlText(html.substr(gt + 1, end - gt - 1)));
         for (const char* word : {"požičan", "vypůjčen", "borrowed"})
-            if (state.compare(0, std::strlen(word), word) == 0) ++active;
+            if (state.compare(0, std::strlen(word), word) == 0) {
+                ++active;
+                size_t link = html.find("/detail/", at);
+                if (works && link < end) works->push_back(digitsAfter(html, link + 8));
+            }
     }
     return rows < total ? -1 : active;  // with more loans than listed here an active one may be missing
 }

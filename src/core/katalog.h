@@ -91,6 +91,7 @@ void fitInto(int boxW, int boxH, int& width, int& height);
 struct LoanQuota {
     int limit = -1;
     int active = -1;
+    std::vector<long long> works;  // catalogue records (Work::workId) of the active e-loans
     bool known() const { return active >= 0; }
 };
 // Limit from the e-loan page <library>/eborrow/<workId> ("... maximálne 10 dokumentov naraz."); -1 when the
@@ -99,6 +100,7 @@ int parseLoanLimit(const std::string& html);
 // Active e-loans on <library>/profile/borrowings/eborrowings (state "Požičané" / "Vypůjčeno" / "Borrowed");
 // -1 when the html is not that list (e.g. the login page after the session expired) or when it does not list
 // all loans (more pages).
-int parseActiveEloans(const std::string& html);
+// works (when given) gets their catalogue records.
+int parseActiveEloans(const std::string& html, std::vector<long long>* works = nullptr);
 
 }  // namespace kn

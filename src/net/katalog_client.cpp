@@ -166,7 +166,7 @@ bool KatalogClient::loanQuota(int knownLimit, LoanQuota& out, std::string& err) 
             err = httpError(r.code);
             return false;
         }
-        out.active = parseActiveEloans(r.body);
+        out.active = parseActiveEloans(r.body, &out.works);
         if (out.active < 0) loggedIn_ = false;  // probably the login page: the session has expired
     }
     if (out.active < 0) {

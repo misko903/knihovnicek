@@ -16,7 +16,24 @@ struct Book {
     long long palmId = 0, variantPalmId = 1;
     std::string title, authors, endTime, filename, dir;
     Status status = Status::New;
+    // The library record it was borrowed as (Palmknihy numbers loans differently): 0 = not known.
+    long long workId = 0;
+    std::string catalog;  // address of that library catalogue
 };
+
+// Titles equal but for ASCII case, spaces and punctuation; an empty title equals nothing.
+bool sameTitle(const std::string& a, const std::string& b);
+
+// A book just borrowed in the catalogue that Palmknihy does not list yet.
+struct PendingLoan {
+    long long workId = 0;
+    std::string title;
+    std::map<long long, std::string> before;  // loans listed before: palmId -> end time
+    bool known = false;                       // before is filled
+};
+// The palmId of the pending loan among the listed ones, 0 when it is not there (or not certain) yet.
+// With an unknown "before" the first answer without the loan becomes it.
+long long matchLoan(const std::vector<Rent>& rents, PendingLoan& p, long long now);
 
 struct Fs {
     std::function<bool(const std::string&)> exists;
@@ -44,6 +61,11 @@ public:
     bool fileExists(const Book& b) const;
     std::string filePath(const Book& b) const;
     Book* find(long long palmId);
+    // Remembers which library record the loan belongs to.
+    void link(long long palmId, long long workId, const std::string& catalog);
+    // The active loan of a library record: the linked one, else the only unlinked one with that title.
+    Book* forWork(long long workId, const std::string& catalog, const std::string& title, long long now);
+    std::map<long long, std::string> endTimes() const;  // palmId -> end time
     void markDownloaded(long long palmId, const std::string& filename, const std::string& dir);
     // Removes the file and hides the loan (Deleted) until merge forgets it.
     void deleteBook(long long palmId, long long now);

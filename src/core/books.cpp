@@ -1,6 +1,7 @@
 #include "books.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <memory>
 #include <utility>
@@ -36,7 +37,38 @@ long long number(const cJSON* obj, const char* key, long long fallback) {
     return cJSON_IsNumber(v) ? static_cast<long long>(v->valuedouble) : fallback;
 }
 
+std::string titleKey(const std::string& s) {
+    std::string key;
+    for (char c : toLower(s))
+        if (static_cast<unsigned char>(c) >= 0x80 || std::isalnum(static_cast<unsigned char>(c))) key += c;
+    return key;
+}
+
 }  // namespace
+
+bool sameTitle(const std::string& a, const std::string& b) {
+    std::string key = titleKey(a);
+    return !key.empty() && key == titleKey(b);
+}
+
+long long matchLoan(const std::vector<Rent>& rents, PendingLoan& p, long long now) {
+    std::vector<long long> titled, added;
+    for (const Rent& r : rents) {
+        long long end = 0;
+        if (parseTime(r.endTime, end) && end < now) continue;
+        auto old = p.before.find(r.palmId);
+        if (old != p.before.end() && old->second == r.endTime) continue;
+        if (sameTitle(r.title, p.title)) titled.push_back(r.palmId);
+        if (p.known && old == p.before.end()) added.push_back(r.palmId);
+    }
+    if (titled.size() == 1) return titled[0];
+    if (titled.empty() && added.size() == 1) return added[0];
+    if (!p.known) {
+        for (const Rent& r : rents) p.before[r.palmId] = r.endTime;
+        p.known = true;
+    }
+    return 0;
+}
 
 BookStore::BookStore(Fs fs) : fs_(std::move(fs)) {}
 
@@ -57,6 +89,8 @@ bool BookStore::load(const std::string& json) {
         b.filename = str(item, "filename");
         b.dir = str(item, "dir");
         b.status = statusFrom(str(item, "status"));
+        b.workId = number(item, "work_id", 0);
+        b.catalog = str(item, "catalog");
         books_[b.palmId] = b;
     }
     return true;
@@ -75,6 +109,10 @@ std::string BookStore::save() const {
         cJSON_AddStringToObject(o, "filename", b.filename.c_str());
         cJSON_AddStringToObject(o, "dir", b.dir.c_str());
         cJSON_AddStringToObject(o, "status", statusName(b.status));
+        if (b.workId) {
+            cJSON_AddNumberToObject(o, "work_id", static_cast<double>(b.workId));
+            cJSON_AddStringToObject(o, "catalog", b.catalog.c_str());
+        }
         cJSON_AddItemToObject(j.get(), std::to_string(b.palmId).c_str(), o);
     }
     char* s = cJSON_Print(j.get());
@@ -149,6 +187,34 @@ bool BookStore::fileExists(const Book& b) const {
 Book* BookStore::find(long long palmId) {
     auto it = books_.find(palmId);
     return it == books_.end() ? nullptr : &it->second;
+}
+
+void BookStore::link(long long palmId, long long workId, const std::string& catalog) {
+    Book* b = find(palmId);
+    if (!b) return;
+    b->workId = workId;
+    b->catalog = catalog;
+}
+
+Book* BookStore::forWork(long long workId, const std::string& catalog, const std::string& title, long long now) {
+    Book* titled = nullptr;
+    int count = 0;
+    for (auto& kv : books_) {
+        Book& b = kv.second;
+        if (isExpired(b, now)) continue;
+        if (b.workId && b.workId == workId && b.catalog == catalog) return &b;
+        if (!b.workId && sameTitle(b.title, title)) {
+            titled = &b;
+            ++count;
+        }
+    }
+    return count == 1 ? titled : nullptr;
+}
+
+std::map<long long, std::string> BookStore::endTimes() const {
+    std::map<long long, std::string> out;
+    for (const auto& kv : books_) out[kv.first] = kv.second.endTime;
+    return out;
 }
 
 void BookStore::markDownloaded(long long palmId, const std::string& filename, const std::string& dir) {

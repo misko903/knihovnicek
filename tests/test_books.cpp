@@ -218,3 +218,55 @@ TEST(deleted_loans_can_be_downloaded_again) {
     CHECK_EQ(s.deletedLoans(NOW).size(), size_t(1));
     CHECK_EQ(s.visible().size(), size_t(2));
 }
+
+TEST(same_title) {
+    CHECK(kn::sameTitle("Môj rok 1985", "môj rok 1985."));
+    CHECK(!kn::sameTitle("Môj rok 1985", "Môj rok 1984"));
+    CHECK(!kn::sameTitle("", "..."));
+}
+
+TEST(match_loan_by_title_or_the_only_new_one) {
+    kn::PendingLoan p;
+    p.title = "Nová";
+    p.before = {{1, ACTIVE}};
+    p.known = true;
+    CHECK_EQ(kn::matchLoan({rent(1, "A", ACTIVE)}, p, NOW), 0LL);
+    CHECK_EQ(kn::matchLoan({rent(1, "A", ACTIVE), rent(2, "Iný názov", ACTIVE)}, p, NOW), 2LL);
+    CHECK_EQ(kn::matchLoan({rent(2, "X", ACTIVE), rent(3, "nová", ACTIVE)}, p, NOW), 3LL);
+    CHECK_EQ(kn::matchLoan({rent(2, "X", ACTIVE), rent(3, "Y", ACTIVE)}, p, NOW), 0LL);  // not certain
+    CHECK_EQ(kn::matchLoan({rent(2, "Nová", EXPIRED)}, p, NOW), 0LL);
+}
+
+TEST(match_loan_borrowed_again_has_a_new_end) {
+    kn::PendingLoan p;
+    p.title = "A";
+    p.before = {{1, EXPIRED}, {2, EXPIRED}};
+    p.known = true;
+    CHECK_EQ(kn::matchLoan({rent(1, "A", EXPIRED)}, p, NOW), 0LL);
+    CHECK_EQ(kn::matchLoan({rent(1, "A", ACTIVE)}, p, NOW), 1LL);
+    CHECK_EQ(kn::matchLoan({rent(2, "B", ACTIVE)}, p, NOW), 0LL);  // a changed end of another book
+}
+
+TEST(match_loan_learns_the_state_before) {
+    kn::PendingLoan p;
+    p.title = "Nová";
+    CHECK_EQ(kn::matchLoan({rent(1, "A", ACTIVE)}, p, NOW), 0LL);
+    CHECK(p.known);
+    CHECK_EQ(kn::matchLoan({rent(1, "A", ACTIVE), rent(2, "B", ACTIVE)}, p, NOW), 2LL);
+}
+
+TEST(book_for_library_record) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", ACTIVE), rent(2, "B", ACTIVE), rent(3, "B", ACTIVE), rent(4, "C", EXPIRED)});
+    s.link(2, 900, "https://k");
+    kn::BookStore t(f.fs());
+    CHECK(t.load(s.save()));  // the link is stored
+    CHECK_EQ(t.forWork(900, "https://k", "iný", NOW)->palmId, 2LL);
+    CHECK(t.forWork(900, "https://other", "iný", NOW) == nullptr);
+    CHECK_EQ(t.forWork(901, "https://k", "a", NOW)->palmId, 1LL);
+    CHECK_EQ(t.forWork(902, "https://k", "B", NOW)->palmId, 3LL);  // 2 belongs to another record
+    CHECK(t.forWork(903, "https://k", "C", NOW) == nullptr);       // expired
+    t.merge({rent(5, "A", ACTIVE)});
+    CHECK(t.forWork(901, "https://k", "A", NOW) == nullptr);  // two such titles: not certain
+}
