@@ -219,6 +219,59 @@ TEST(deleted_loans_can_be_downloaded_again) {
     CHECK_EQ(s.visible().size(), size_t(2));
 }
 
+TEST(borrowed_again_after_clean_is_new) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", EXPIRED)}, NOW);
+    s.cleanExpired(NOW);
+    s.merge({rent(1, "A", ACTIVE)}, NOW);
+    CHECK_EQ(s.toDownload(NOW).size(), size_t(1));
+    CHECK_EQ(s.deletedLoans(NOW).size(), size_t(0));
+}
+
+// the file of the ended loan is not the one of the new loan; the download replaces it
+TEST(borrowed_again_with_old_file_is_new) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", EXPIRED)}, NOW);
+    s.markDownloaded(1, "a.epub", "/d");
+    f.files.insert("/d/a.epub");
+    s.merge({rent(1, "A", EXPIRED)}, NOW);  // the same loan: nothing changes
+    CHECK(s.fileExists(*s.find(1)));
+    s.merge({rent(1, "A", ACTIVE)}, NOW);
+    CHECK_EQ(s.toDownload(NOW).size(), size_t(1));
+    CHECK_EQ(f.files.count("/d/a.epub"), size_t(1));  // merge itself deletes nothing
+    s.markDownloaded(1, "a.epub", "/d");
+    CHECK_EQ(s.toDownload(NOW).size(), size_t(0));
+}
+
+TEST(extended_loan_keeps_its_state) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", ACTIVE), rent(2, "B", ACTIVE)}, NOW);
+    s.markDownloaded(1, "a.epub", "/d");
+    f.files.insert("/d/a.epub");
+    s.deleteBook(2, NOW);
+    s.merge({rent(1, "A", "2026-12-30T00:00:00Z"), rent(2, "B", "2026-12-30T00:00:00Z")}, NOW);
+    CHECK_EQ(s.toDownload(NOW).size(), size_t(0));
+    CHECK(s.fileExists(*s.find(1)));
+    CHECK_EQ(s.deletedLoans(NOW).size(), size_t(1));
+}
+
+TEST(visible_sorted_by_end_expired_last) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", EXPIRED), rent(2, "B", ""), rent(3, "C", "2026-12-24T00:00:00Z"),
+             rent(4, "e", "2026-12-20T01:00:00+01:00"), rent(5, "D", ACTIVE), rent(6, "F", "2026-11-25T00:00:00Z")},
+            NOW);
+    std::string order;
+    for (kn::Book* b : s.visible(NOW)) order += b->title;
+    CHECK_EQ(order, std::string("DeCBFA"));  // D and e end together; no date after the dated ones
+    order.clear();
+    for (kn::Book* b : s.toDownload(NOW)) order += b->title;
+    CHECK_EQ(order, std::string("DeCB"));
+}
+
 TEST(same_title) {
     CHECK(kn::sameTitle("Môj rok 1985", "môj rok 1985."));
     CHECK(!kn::sameTitle("Môj rok 1985", "Môj rok 1984"));

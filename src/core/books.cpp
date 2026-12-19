@@ -134,6 +134,13 @@ void BookStore::merge(const std::vector<Rent>& rents, long long now) {
     }
     for (const Rent& r : rents) {
         Book& b = books_[r.palmId];
+        long long end = 0;
+        if (isExpired(b, now) && parseTime(r.endTime, end) && end >= now) {
+            // borrowed again under the same number: a new loan, to be downloaded like any other
+            // (the old file stays until the download replaces it)
+            b.status = Status::New;
+            b.filename.clear();
+        }
         b.palmId = r.palmId;
         b.variantPalmId = r.variantPalmId;
         b.title = r.title.empty() ? (b.title.empty() ? "?" : b.title) : r.title;
@@ -150,11 +157,19 @@ std::vector<Book*> byTitle(std::vector<Book*> list) {
 }
 }  // namespace
 
-std::vector<Book*> BookStore::visible() {
+std::vector<Book*> BookStore::visible(long long now) {
     std::vector<Book*> list;
     for (auto& kv : books_)
         if (kv.second.status != Status::Deleted) list.push_back(&kv.second);
-    return byTitle(std::move(list));
+    list = byTitle(std::move(list));
+    // active loans by their end, then those without a date, then the expired ones from the latest
+    auto key = [this, now](const Book* b) {
+        long long end = 0;
+        if (!parseTime(b->endTime, end)) return std::make_pair(1, 0LL);
+        return isExpired(*b, now) ? std::make_pair(2, -end) : std::make_pair(0, end);
+    };
+    std::stable_sort(list.begin(), list.end(), [&key](const Book* a, const Book* b) { return key(a) < key(b); });
+    return list;
 }
 
 std::vector<Book*> BookStore::deletedLoans(long long now) {
@@ -166,7 +181,7 @@ std::vector<Book*> BookStore::deletedLoans(long long now) {
 
 std::vector<Book*> BookStore::toDownload(long long now) {
     std::vector<Book*> list;
-    for (Book* b : visible())
+    for (Book* b : visible(now))
         if (!isExpired(*b, now) && !fileExists(*b)) list.push_back(b);
     return list;
 }

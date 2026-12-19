@@ -47,10 +47,12 @@ public:
     bool load(const std::string& json);
     std::string save() const;
     // Adds new loans and refreshes title, authors and end time of known ones. A deleted loan that
-    // has expired (at now) and is no longer in the answer is forgotten.
+    // has expired (at now) and is no longer in the answer is forgotten. An expired loan with a new
+    // end time was borrowed again: it becomes New, whether it was deleted or downloaded.
     void merge(const std::vector<Rent>& rents, long long now = 0);
-    // Not deleted, sorted by title (case-insensitive). Pointers stay valid until the next load/delete.
-    std::vector<Book*> visible();
+    // Not deleted; the loan that ends first is first, expired ones (at now) are last, the same end is
+    // sorted by title (case-insensitive). Pointers stay valid until the next load/delete.
+    std::vector<Book*> visible(long long now = 0);
     // Visible, not expired, file not on disk.
     std::vector<Book*> toDownload(long long now);
     // Deleted by the user but still on loan, sorted by title: they can be downloaded again
