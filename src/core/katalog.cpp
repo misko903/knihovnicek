@@ -105,27 +105,32 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 
 // Verified 2026-11-30 (Dobruška, Nový Bor and Vimperk 2026-12-19): an anonymous search finds e-books that
 // can be borrowed (README lists the same).
-// Not offered: catalogues behind a CAPTCHA ("/challenge"), e.g. tritius.kmo.cz (Ostrava); README marks them
-// as download only.
+// true: behind a CAPTCHA ("/challenge", 2026-12-19), but the library's website offers Palmknihy e-books.
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
-        {"Verejná knižnica M. Rešetku, Trenčín", "https://katalog.tsk.sk/library/vkmr"},
-        {"Hornonitrianska knižnica, Prievidza", "https://katalog.tsk.sk/library/hnkpd"},
-        {"Považská knižnica, Považská Bystrica", "https://katalog.tsk.sk/library/kniznicapb"},
-        {"Knižnica Petržalka, Bratislava", "https://petrzalka.tritius.sk"},
-        {"Spišská knižnica, Spišská Nová Ves", "https://snv.tritius.sk"},
-        {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz"},
-        {"Městská knihovna Děčín", "https://decin.tritius.cz"},
-        {"Městská knihovna Dobruška", "https://dobruska.tritius.cz"},
-        {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz"},
-        {"Městská knihovna Most", "https://most.tritius.cz"},
-        {"Knihovna Vladislava Jindry, Nový Bor", "https://novybor.tritius.cz"},
-        {"Knihovna města Olomouce", "https://tritius.kmol.cz"},
-        {"Krajská knihovna v Pardubicích", "https://kkpce.tritius.cz"},
-        {"Knihovna Třinec", "https://tritius.knihovnatrinec.cz"},
-        {"Knihovna BBB, Uherské Hradiště", "https://knihovnabbb.tritius.cz"},
-        {"Knihovna Ústeckého kraje, Ústí nad Labem", "https://tritius.knihovnauk.cz"},
-        {"Městská knihovna Vimperk", "https://vimperk.tritius.cz"},
+        {"Verejná knižnica M. Rešetku, Trenčín", "https://katalog.tsk.sk/library/vkmr", false},
+        {"Hornonitrianska knižnica, Prievidza", "https://katalog.tsk.sk/library/hnkpd", false},
+        {"Považská knižnica, Považská Bystrica", "https://katalog.tsk.sk/library/kniznicapb", false},
+        {"Knižnica Petržalka, Bratislava", "https://petrzalka.tritius.sk", false},
+        {"Spišská knižnica, Spišská Nová Ves", "https://snv.tritius.sk", false},
+        {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz", false},
+        {"Městská knihovna Děčín", "https://decin.tritius.cz", false},
+        {"Městská knihovna Dobruška", "https://dobruska.tritius.cz", false},
+        {"Krajská knihovna Vysočiny, Havlíčkův Brod", "https://tritius.kkvysociny.cz", true},
+        {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz", false},
+        {"Městská knihovna Kolín", "https://kolin.tritius.cz", true},
+        {"Městská knihovna Most", "https://most.tritius.cz", false},
+        {"Knihovna Náchod", "https://nachod.tritius.cz", true},
+        {"Knihovna Vladislava Jindry, Nový Bor", "https://novybor.tritius.cz", false},
+        {"Knihovna města Olomouce", "https://tritius.kmol.cz", false},
+        {"Knihovna města Ostravy", "https://tritius.kmo.cz", true},
+        {"Krajská knihovna v Pardubicích", "https://kkpce.tritius.cz", false},
+        {"Městská knihovna Pelhřimov", "https://tritius.knih-pe.cz", true},
+        {"Městská knihovna Telč", "https://mktelc.tritius.cz", true},
+        {"Knihovna Třinec", "https://tritius.knihovnatrinec.cz", false},
+        {"Knihovna BBB, Uherské Hradiště", "https://knihovnabbb.tritius.cz", false},
+        {"Knihovna Ústeckého kraje, Ústí nad Labem", "https://tritius.knihovnauk.cz", false},
+        {"Městská knihovna Vimperk", "https://vimperk.tritius.cz", false},
     };
     return list;
 }
@@ -134,6 +139,12 @@ std::string catalogName(const std::string& url) {
     for (const auto& c : knownCatalogs())
         if (url == c.url) return c.name;
     return std::string();
+}
+
+bool catalogWebOnly(const std::string& url) {
+    for (const auto& c : knownCatalogs())
+        if (url == c.url) return c.webOnly;
+    return false;
 }
 
 std::string catalogLabel(const std::string& url) {

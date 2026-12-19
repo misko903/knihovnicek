@@ -133,7 +133,7 @@ chráni CAPTCHA: v Knihovníčku funguje **len sťahovanie**, požičať treba n
 | <a href="https://commons.wikimedia.org/wiki/File:CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg/40px-CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg.png" height="24" alt="Ústí nad Labem"></a> | Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/40px-CoA_Vimperk.png" height="24" alt="Vimperk"></a> | Městská knihovna Vimperk | `https://vimperk.tritius.cz` |  |
 
-Knižnice bez ⬇️ sú priamo v menu. Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
+Všetky tieto knižnice sú priamo v menu; pri ⬇️ aplikácia namiesto hľadania ukáže adresu, kde si knihu požičať. Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
 alebo `…/library/<kód>`); ak vám funguje, dajte vedieť a pridáme ju sem.
 
 <details>
@@ -228,7 +228,8 @@ Výpožičky z nich však stiahne:
    ako v Palmknihy.
 3. V Knihovníčku ťuknite na **Stiahnuť nové výpožičky**. Výpožička sa v Palmknihy objaví asi o minútu.
 
-V Nastaveniach stačí e-mail a heslo do Palmknihy, knižnicu vyberať netreba.
+V Nastaveniach stačí e-mail a heslo do Palmknihy. Knižnicu vybrať môžete (aplikácia vám potom pripomenie jej adresu),
+ale nemusíte; heslo do knižnice netreba.
 
 Týka sa to knižníc označených ⬇️ v [tabuľke](#overené-knižnice) (stav v decembri 2026). CAPTCHA majú aj katalógy
 knižníc Nepomuk, Černovice u Tábora, Městská knihovna Karlovy Vary a Britské centrum Pardubice; pri nich sme

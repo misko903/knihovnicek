@@ -225,7 +225,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(17));
+    CHECK_EQ(list.size(), size_t(23));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -242,8 +242,19 @@ TEST(known_catalogs) {
     CHECK_EQ(kn::catalogName("https://novybor.tritius.cz"), std::string("Knihovna Vladislava Jindry, Nový Bor"));
     CHECK_EQ(kn::catalogName("https://vimperk.tritius.cz"), std::string("Městská knihovna Vimperk"));
     CHECK_EQ(kn::catalogName("https://vkjb.tritius.sk"), std::string(""));  // no e-books to borrow
-    CHECK_EQ(kn::catalogName("https://tritius.kmo.cz"), std::string(""));  // behind a CAPTCHA, not offered
+    CHECK_EQ(kn::catalogName("https://tritius.kmo.cz"), std::string("Knihovna města Ostravy"));
     CHECK_EQ(kn::catalogName("https://katalog.tsk.sk/library/gmab"), std::string(""));
+}
+
+TEST(catalogs_behind_captcha_are_web_only) {
+    int webOnly = 0;
+    for (const auto& c : kn::knownCatalogs()) webOnly += c.webOnly;
+    CHECK_EQ(webOnly, 6);
+    CHECK(kn::catalogWebOnly("https://tritius.kmo.cz"));
+    CHECK(kn::catalogWebOnly("https://kolin.tritius.cz"));
+    CHECK(!kn::catalogWebOnly("https://katalog.tsk.sk/library/vkmr"));
+    CHECK(!kn::catalogWebOnly("https://example.tritius.cz"));
+    CHECK(!kn::catalogWebOnly(""));
 }
 
 TEST(loan_limit_from_eborrow_page) {

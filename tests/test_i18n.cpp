@@ -50,7 +50,7 @@ TEST(i18n_catalog_keys) {
                                 "books_one", "books_few", "books_many", "desc_offline",
                                 "borrow_not_yet", "borrow_unknown", "cat_url", "cat_custom", "cat_custom_info", "cat_address",
                                 "cat_pass", "no_cat_url", "bad_cat_url", "no_cat_login", "bad_cat_login",
-                                "err_bot_check", "err_captcha", "err_catalog", "err_no_catalog", "err_borrow"};
+                                "err_bot_check", "err_captcha", "cat_web_only", "err_catalog", "err_no_catalog", "err_borrow"};
     for (const char* lang : {"en", "cs", "sk"}) {
         kn::setLang(lang);
         for (const char* k : keys) {
@@ -59,6 +59,10 @@ TEST(i18n_catalog_keys) {
                 CHECK(false);
             }
         }
+    }
+    for (const char* lang : {"en", "cs", "sk"}) {
+        kn::setLang(lang);
+        CHECK(kn::Tf("cat_web_only", "https://tritius.kmo.cz").find("\nhttps://tritius.kmo.cz\n") != std::string::npos);
     }
     kn::setLang("sk");
     CHECK_EQ(kn::Tf("results", 6), std::string("V\xC3\xBDsledkov: 6"));

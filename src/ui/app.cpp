@@ -937,7 +937,8 @@ void App::fetchLoans(std::function<void()> then) {
     auto rents = std::make_shared<std::vector<Rent>>();
     std::string email = settings_.email, password = settings_.password;
     // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
-    KatalogClient* k = !settings_.catUrl.empty() && settings_.hasCatLogin() ? &katalog() : nullptr;
+    bool askCatalog = !settings_.catUrl.empty() && !catalogWebOnly(settings_.catUrl) && settings_.hasCatLogin();
+    KatalogClient* k = askCatalog ? &katalog() : nullptr;
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
     auto session = palmSession_;
@@ -1673,6 +1674,8 @@ void App::chooseCatalog() {
             saveSettings();
             appLog("catalog: %s", settings_.catUrl.c_str());
             draw();
+            if (catalogWebOnly(settings_.catUrl))
+                info(ICON_INFORMATION, Tf("cat_web_only", settings_.catUrl.c_str()));
         }
     });
 }
@@ -1704,6 +1707,10 @@ std::string App::resultsTitle() const {
 void App::openSearch() {
     if (settings_.catUrl.empty()) {
         info(ICON_INFORMATION, T("no_cat_url"));
+        return;
+    }
+    if (catalogWebOnly(settings_.catUrl)) {
+        info(ICON_INFORMATION, Tf("cat_web_only", settings_.catUrl.c_str()));
         return;
     }
     if (settings_.searchHistory.empty()) searchDialog("");
