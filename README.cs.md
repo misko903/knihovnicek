@@ -104,7 +104,8 @@ nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../is
 Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
 že se v katalogu dají najít e-knihy k vypůjčení. ⬇️ = knihovna e-knihy z Palmknihy půjčuje (podle jejího webu), ale katalog
 chrání CAPTCHA: v Knihovníčku funguje **jen stahování**, půjčit je třeba na webu ([návod](#knihovny-s-captcha)).
-🔍 = aplikace v katalogu **jen hledá** (systém DaWinci); knihu si půjčte na webu knihovny a pak ji v Knihovníčku stáhněte:
+🔍 = aplikace v katalogu **jen hledá** (systém DaWinci); knihu si půjčte na webu knihovny a pak ji v Knihovníčku stáhněte.
+❔ = katalog je napojený na Palmknihy, ale hledání a půjčení v aplikaci zatím nikdo nevyzkoušel (dejte nám vědět v [Issues](../../issues)):
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Otestováno |
 | :---: | --- | --- | :---: |
@@ -114,7 +115,13 @@ chrání CAPTCHA: v Knihovníčku funguje **jen stahování**, půjčit je třeb
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg/40px-Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg.png" height="24" alt="Považská Bystrica"></a> | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/40px-Coat_of_Arms_of_Bratislava.svg.png" height="24" alt="Bratislava"></a> | Mestská knižnica v Bratislave | `https://opac.mestskakniznica.sk` | 🔍 jen hledání |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/40px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="24" alt="Petržalka"></a> | Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/40px-Coat_of_Arms_of_Bratislava.svg.png" height="24" alt="Bratislava"></a> | Staromestská knižnica, Bratislava | `https://starlib.tritius.sk` | ❔ nevyzkoušeno |
 | <a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Igl%C3%B3.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coa_Slovakia_Town_Igl%C3%B3.svg/40px-Coa_Slovakia_Town_Igl%C3%B3.svg.png" height="24" alt="Spišská Nová Ves"></a> | Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pezinok.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Coat_of_Arms_of_Pezinok.svg/40px-Coat_of_Arms_of_Pezinok.svg.png" height="24" alt="Pezinok"></a> | Malokarpatská knižnica v Pezinku | `https://pezinok.tritius.sk` | ❔ nevyzkoušeno |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Ru%C5%BEomberok.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Coat_of_Arms_of_Ru%C5%BEomberok.svg/40px-Coat_of_Arms_of_Ru%C5%BEomberok.svg.png" height="24" alt="Ružomberok"></a> | Mestská knižnica Ružomberok | `https://ruzomberok.tritius.sk` | ⬇️ jen stahování |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_%C5%BDilina.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Coat_of_Arms_of_%C5%BDilina.svg/40px-Coat_of_Arms_of_%C5%BDilina.svg.png" height="24" alt="Žilina"></a> | Krajská knižnica v Žiline | `https://zsk.tritius.sk` | ❔ nevyzkoušeno |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_%C4%8Cadca.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Coat_of_Arms_of_%C4%8Cadca.svg/40px-Coat_of_Arms_of_%C4%8Cadca.svg.png" height="24" alt="Čadca"></a> | Kysucká knižnica v Čadci | `https://zsk.tritius.sk/library/cadca` | ❔ nevyzkoušeno |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg/40px-Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg.png" height="24" alt="Dolný Kubín"></a> | Oravská knižnica, Dolný Kubín | `https://zsk.tritius.sk/library/dolnykubin` | ❔ nevyzkoušeno |
 |  | **České knihovny** |  |  |
 | <a href="https://commons.wikimedia.org/wiki/File:ChomutovCoA.PNG"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/ChomutovCoA.PNG/40px-ChomutovCoA.PNG" height="24" alt="Chomutov"></a> | Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg/40px-Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg" height="24" alt="Děčín"></a> | Městská knihovna Děčín | `https://decin.tritius.cz` |  |
@@ -156,10 +163,7 @@ V těchto katalozích se 30. 11. 2026 nenašly žádné e-knihy, které by šlo 
 | Trenčianske múzeum | `https://katalog.tsk.sk/library/muzeumtn` |
 | VM v Považskej Bystrici | `https://katalog.tsk.sk/library/muzeumpb` |
 | Verejná knižnica Jána Bocatia, Košice | `https://vkjb.tritius.sk` |
-| Krajská knižnica v Žiline | `https://zsk.tritius.sk` |
-| Kysucká knižnica v Čadci | `https://zsk.tritius.sk/library/cadca` |
 | Liptovská knižnica, Liptovský Mikuláš | `https://zsk.tritius.sk/library/liptovskymikulas` |
-| Oravská knižnica, Dolný Kubín | `https://zsk.tritius.sk/library/dolnykubin` |
 | Turčianska knižnica v Martine | `https://zsk.tritius.sk/library/martin` |
 | Súborný katalóg Žilinského kraja | `https://zsk.tritius.sk/library/skzsk` |
 | **České knihovny** |  |
