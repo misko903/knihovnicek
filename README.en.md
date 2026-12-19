@@ -132,7 +132,7 @@ protects the catalogue: Knihovníček can **only download** the loans, borrow on
 | <a href="https://commons.wikimedia.org/wiki/File:CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg/40px-CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg.png" height="24" alt="Ústí nad Labem"></a> | Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/40px-CoA_Vimperk.png" height="24" alt="Vimperk"></a> | Městská knihovna Vimperk | `https://vimperk.tritius.cz` |  |
 
-The libraries without ⬇️ are offered right in the menu. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
+All these libraries are offered right in the menu; for ⬇️ the application shows the address to borrow at instead of searching. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
 or `…/library/<code>`); if one works for you, let us know and we will add it here.
 
 <details>
@@ -226,7 +226,8 @@ It still downloads the loans:
    the same as in Palmknihy.
 3. In Knihovníček, tap **Download new loans**. The loan appears in Palmknihy after about a minute.
 
-In Settings you only need the Palmknihy e-mail and password; there is no need to choose a library.
+In Settings you only need the Palmknihy e-mail and password. You may choose the library (the application then reminds you
+of its address), but you do not have to; the library password is not needed.
 
 This applies to the libraries marked ⬇️ in the [table](#verified-libraries) (as of December 2026). The catalogues of
 Nepomuk, Černovice u Tábora, Městská knihovna Karlovy Vary and Britské centrum Pardubice have a CAPTCHA too; we could

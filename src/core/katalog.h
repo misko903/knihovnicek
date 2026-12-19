@@ -24,10 +24,13 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out);
 struct KnownCatalog {
     const char* name;
     const char* url;  // as CatalogUrl::text()
+    bool webOnly;     // behind a CAPTCHA: books are borrowed on its web page, the app only downloads them
 };
 const std::vector<KnownCatalog>& knownCatalogs();
 // Name of a known catalogue, "" for any other address.
 std::string catalogName(const std::string& url);
+// A known catalogue that the app must not search or log in to (KnownCatalog::webOnly).
+bool catalogWebOnly(const std::string& url);
 // For the main screen: the name, or the address without https:// when it is not a known one; "" when unset.
 std::string catalogLabel(const std::string& url);
 // Catalogue "area" holding only e-books where it is known (701 for VKMR Trenčín), otherwise -1 (all).
