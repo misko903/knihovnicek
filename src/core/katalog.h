@@ -76,6 +76,10 @@ SearchResult filterBorrowable(const SearchPage& p, const std::string& query, int
 
 // Public cover image (JPEG) of a Palmknihy book; "" for an unknown book (palmId 0).
 std::string coverUrl(long long palmId);
+// Public page of the book on palmknihy.cz; "" for an unknown book.
+std::string bookPageUrl(long long palmId);
+// Description from that page (its JSON-LD data) as plain text; "" when it has none.
+std::string parseDescription(const std::string& html);
 // Do the bytes start like a JPEG? (The server answers errors with JSON.)
 bool isJpeg(const std::string& data);
 

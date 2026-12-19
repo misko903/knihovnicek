@@ -63,8 +63,8 @@ void updateTimer() {
     if (theApp) theApp->pollUpdateCheck();
 }
 
-void coverTimer() {
-    if (theApp) theApp->pollCover();
+void bookTimer() {
+    if (theApp) theApp->pollBook();
 }
 
 // GitHub's answer about the latest release (runs in a thread).
@@ -463,14 +463,14 @@ void App::draw() {
     FullUpdate();
 }
 
-// Cover on the left, title, authors and publisher next to it, then keywords, the e-loans left and
-// the Borrow button at the bottom. Long texts are cut so that everything stays on one screen.
+// Cover on the left, title, authors, publisher and keywords next to it, then the description, the
+// e-loans left and the Borrow button at the bottom. Long texts are cut so that everything stays on one screen.
 void App::drawDetail() {
     buttonH_ = rowH_;
     buttonY_ = height_ - margin_ - buttonH_;
     coverX_ = margin_;
     coverY_ = headerH_ + margin_;
-    coverW_ = width_ * 2 / 5;
+    coverW_ = width_ / 3;
     coverH_ = std::min(coverW_ * 3 / 2, (buttonY_ - coverY_) * 2 / 3);
     drawCover();
 
@@ -490,13 +490,16 @@ void App::drawDetail() {
     int x = coverX_ + coverW_ + margin_, w = width_ - x - margin_, bottom = coverY_ + coverH_;
     int y = block(boldFont, BLACK, x, coverY_, w, coverH_ / 2, work_.title.empty() ? "?" : work_.title);
     y = block(rowFont, BLACK, x, y, w, std::min(coverH_ / 4, bottom - y), joinAuthors(work_.authors));
-    block(subFont, DGRAY, x, y, w, bottom - y, work_.publishInfo);
+    y = block(subFont, DGRAY, x, y, w, bottom - y, work_.publishInfo);
+    block(subFont, DGRAY, x, y, w, bottom - y, joinList(work_.keywords));
 
     std::string left = quotaQuestion(quota_);
     int quotaH = left.empty() ? 0 : rowH_ / 2;
     int quotaY = buttonY_ - margin_ / 2 - quotaH;
-    y = bottom + margin_;
-    block(subFont, DGRAY, margin_, y, width_ - 2 * margin_, quotaY - y, joinList(work_.keywords));
+    descY_ = bottom + margin_ / 2;
+    descH_ = quotaY - descY_;
+    descPages_.clear();
+    drawDescription();
     if (quotaH) {
         SetFont(subFont, BLACK);
         DrawTextRect(margin_, quotaY, width_ - 2 * margin_, quotaH, left.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
@@ -506,9 +509,46 @@ void App::drawDetail() {
     DrawTextRect(margin_, buttonY_, width_ - 2 * margin_, buttonH_, T("borrow"), ALIGN_CENTER | VALIGN_MIDDLE);
 }
 
+// One page of the description; "1 / 3 ›" below it when there are more.
+void App::drawDescription() {
+    int w = width_ - 2 * margin_, footer = rowH_ / 3;
+    FillArea(margin_, descY_, w, descH_, WHITE);
+    if (desc_.empty()) {
+        SetFont(subFont, DGRAY);
+        DrawTextRect(margin_, descY_, w, descH_, T(descReady_ ? "desc_none" : "desc_loading"), ALIGN_LEFT | VALIGN_TOP);
+        return;
+    }
+    SetFont(subFont, BLACK);
+    if (descPages_.empty()) {
+        auto fits = [w](int h) {
+            return [w, h](const std::string& s) { return TextRectHeight(w, s.c_str(), ALIGN_LEFT) <= h; };
+        };
+        descPages_ = splitPages(desc_, fits(descH_));
+        if (descPages_.size() > 1) descPages_ = splitPages(desc_, fits(descH_ - footer));
+        descPage_ = std::min(descPage_, static_cast<int>(descPages_.size()) - 1);
+    }
+    int count = static_cast<int>(descPages_.size());
+    DrawTextRect(margin_, descY_, w, count > 1 ? descH_ - footer : descH_, descPages_[descPage_].c_str(),
+                 ALIGN_LEFT | VALIGN_TOP);
+    if (count > 1) {
+        std::string pos = (descPage_ > 0 ? "‹ " : "") + std::to_string(descPage_ + 1) + " / " + std::to_string(count) +
+                          (descPage_ + 1 < count ? " ›" : "");
+        SetFont(subFont, DGRAY);
+        DrawTextRect(margin_, descY_ + descH_ - footer, w, footer, pos.c_str(), ALIGN_RIGHT | VALIGN_MIDDLE);
+    }
+}
+
+void App::turnDescription(int step) {
+    int page = descPage_ + step;
+    if (page < 0 || page >= static_cast<int>(descPages_.size())) return;
+    descPage_ = page;
+    drawDescription();
+    PartialUpdate(margin_, descY_, width_ - 2 * margin_, descH_);
+}
+
 void App::drawCover() {
     FillArea(coverX_, coverY_, coverW_, coverH_, WHITE);
-    if (cover_ && coverId_ == work_.palmId) {
+    if (cover_) {
         DrawBitmap(coverX_ + (coverW_ - cover_->width) / 2, coverY_, cover_);
         return;
     }
@@ -555,6 +595,10 @@ void App::tap(int x, int y, bool hold) {
         return;
     }
     if (screen_ == Screen::Detail) {
+        if (y >= descY_ && y < descY_ + descH_) {
+            turnDescription(x < width_ / 3 ? -1 : 1);
+            return;
+        }
         if (y < buttonY_ || y >= buttonY_ + buttonH_ || x < margin_ || x >= width_ - margin_) return;
         // the second tap of a double tap on a result must not borrow (an e-loan cannot be returned)
         if (std::chrono::steady_clock::now() - detailShown_ < std::chrono::milliseconds(1500)) return;
@@ -635,6 +679,9 @@ int App::onEvent(int type, int par1, int par2) {
                 back();
             } else if (par1 == IV_KEY_HOME) {
                 CloseApp();
+            } else if (screen_ == Screen::Detail) {
+                if (par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) turnDescription(-1);
+                else if (par1 == IV_KEY_NEXT || par1 == IV_KEY_RIGHT) turnDescription(1);
             } else if ((par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) && pager_) {
                 pager_->prev();
                 draw();
@@ -645,7 +692,7 @@ int App::onEvent(int type, int par1, int par2) {
             break;
         case EVT_EXIT:
             appLog("exit");
-            if (coverJob_) coverJob_->cancel = true;  // its thread is detached
+            if (bookJob_) bookJob_->cancel = true;  // its thread is detached
             if (updateThread_.joinable()) updateThread_.detach();  // never wait for GitHub here
             if (task_) {
                 task_->cancel = true;
@@ -1461,9 +1508,10 @@ void App::openDetail(const Work& w) {
     work_ = w;
     resultsPage_ = pager_ ? pager_->page() : 0;
     appLog("detail: work %lld, book %lld", w.workId, w.palmId);
+    descPage_ = 0;
+    loadBook();  // first: it forgets the previous book
     show(Screen::Detail);
     detailShown_ = std::chrono::steady_clock::now();
-    loadCover();
 }
 
 void App::closeDetail() {
@@ -1471,52 +1519,67 @@ void App::closeDetail() {
     show(Screen::Results);
 }
 
-void App::loadCover() {
-    if (coverId_ == work_.palmId) return;  // shown already or still downloading
-    if (coverJob_) coverJob_->cancel = true;
-    coverJob_.reset();
+void App::loadBook() {
+    if (work_.palmId > 0 && bookId_ == work_.palmId) return;  // loaded already or still loading
+    if (bookJob_) bookJob_->cancel = true;
+    bookJob_.reset();
     std::free(cover_);
     cover_ = nullptr;
-    coverId_ = work_.palmId;
-    std::string url = coverUrl(work_.palmId);
-    if (url.empty()) return;
-    auto job = std::make_shared<CoverJob>();
-    coverJob_ = job;
-    std::thread([job, url] {
+    desc_.clear();
+    bookId_ = work_.palmId;
+    descReady_ = work_.palmId <= 0;
+    if (descReady_) return;
+    auto job = std::make_shared<BookJob>();
+    bookJob_ = job;
+    std::string page = bookPageUrl(work_.palmId), cover = coverUrl(work_.palmId);
+    std::thread([job, page, cover] {
         Http http;
         http.setCancel(&job->cancel);
         HttpResponse r;
-        if (http.request("GET", url, {}, "", 30, r, job->err)) {
-            if (r.code == 200 && isJpeg(r.body)) job->data = r.body;
-            else job->err = "HTTP " + std::to_string(r.code) + ", " + r.contentType;
+        if (http.request("GET", page, {}, "", 30, r, job->descErr)) {
+            if (r.code == 200) job->desc = parseDescription(r.body);
+            else job->descErr = "HTTP " + std::to_string(r.code);
+        }
+        job->descDone = true;
+        if (http.request("GET", cover, {}, "", 30, r, job->coverErr)) {
+            if (r.code == 200 && isJpeg(r.body)) job->cover = r.body;
+            else job->coverErr = "HTTP " + std::to_string(r.code) + ", " + r.contentType;
         }
         job->done = true;
     }).detach();
-    SetHardTimer("kn_cover", coverTimer, 300);
+    SetHardTimer("kn_book", bookTimer, 300);
 }
 
-void App::pollCover() {
-    if (!coverJob_) return;
+void App::pollBook() {
+    if (!bookJob_) return;
+    auto job = bookJob_;
     // nothing may be drawn over a progress window, a dialog, a keyboard or a menu
-    if (!coverJob_->done.load() || task_ || dialogOpen || keyboardDone || menuDone) {
-        SetHardTimer("kn_cover", coverTimer, 300);
+    bool busy = task_ || dialogOpen || keyboardDone || menuDone;
+    bool done = job->done.load();
+    if (!busy && !descReady_ && job->descDone.load()) {
+        descReady_ = true;
+        desc_ = job->desc;
+        appLog("description %lld: %d bytes %s", bookId_, static_cast<int>(desc_.size()), job->descErr.c_str());
+        if (screen_ == Screen::Detail) {
+            drawDescription();
+            PartialUpdate(margin_, descY_, width_ - 2 * margin_, descH_);
+        }
+    }
+    if (busy || !done) {
+        SetHardTimer("kn_book", bookTimer, 300);
         return;
     }
-    auto job = coverJob_;
-    coverJob_.reset();
-    if (!job->data.empty()) {
-        if (writeFileAtomic(COVER_PATH, job->data)) cover_ = LoadJPEG(COVER_PATH, coverW_, coverH_, 100, 100, 1);
-        else job->err = std::string("cannot write ") + COVER_PATH;
+    bookJob_.reset();
+    if (!job->cover.empty()) {
+        if (writeFileAtomic(COVER_PATH, job->cover)) cover_ = LoadJPEG(COVER_PATH, coverW_, coverH_, 100, 100, 1);
+        else job->coverErr = std::string("cannot write ") + COVER_PATH;
         removeFile(COVER_PATH);
-        if (!cover_ && job->err.empty()) job->err = "LoadJPEG failed";
+        if (!cover_ && job->coverErr.empty()) job->coverErr = "LoadJPEG failed";
     }
-    if (!cover_) {
-        appLog("cover %lld: %s", coverId_, job->err.c_str());
-        coverId_ = 0;  // the next visit tries again
-        return;
-    }
-    appLog("cover %lld: %dx%d in %dx%d", coverId_, cover_->width, cover_->height, coverW_, coverH_);
-    if (screen_ != Screen::Detail) return;
+    if (cover_) appLog("cover %lld: %dx%d in %dx%d", bookId_, cover_->width, cover_->height, coverW_, coverH_);
+    else appLog("cover %lld: %s", bookId_, job->coverErr.c_str());
+    if (!cover_ || !job->descErr.empty()) bookId_ = 0;  // the next visit tries again
+    if (!cover_ || screen_ != Screen::Detail) return;
     drawCover();
     PartialUpdate(coverX_, coverY_, coverW_, coverH_);
 }

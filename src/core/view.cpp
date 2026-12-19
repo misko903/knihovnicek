@@ -114,6 +114,25 @@ std::string quotaText(const LoanQuota& q) {
     return Tf("quota_borrowed", q.active, q.limit);
 }
 
+std::vector<std::string> splitPages(const std::string& text, const std::function<bool(const std::string&)>& fits) {
+    std::vector<std::string> pages;
+    size_t start = text.find_first_not_of(' ');
+    while (start != std::string::npos) {
+        std::vector<size_t> ends;  // where the page may end
+        for (size_t p = text.find(' ', start); p != std::string::npos; p = text.find(' ', p + 1)) ends.push_back(p);
+        ends.push_back(text.size());
+        size_t lo = 0, hi = ends.size() - 1;  // the longest piece that fits, at least one word
+        while (lo < hi) {
+            size_t mid = (lo + hi + 1) / 2;
+            if (fits(text.substr(start, ends[mid] - start))) lo = mid;
+            else hi = mid - 1;
+        }
+        pages.push_back(text.substr(start, ends[lo] - start));
+        start = text.find_first_not_of(' ', ends[lo]);
+    }
+    return pages;
+}
+
 std::string joinList(const std::vector<std::string>& items) {
     std::string out;
     for (const auto& s : items)

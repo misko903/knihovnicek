@@ -295,3 +295,20 @@ TEST(cover_is_jpeg) {
     CHECK(!kn::isJpeg("{\"error\":\"not found\"}"));
     CHECK(!kn::isJpeg(""));
 }
+
+TEST(book_page_url) {
+    CHECK_EQ(kn::bookPageUrl(167841), std::string("https://www.palmknihy.cz/kniha/167841"));
+    CHECK_EQ(kn::bookPageUrl(0), std::string(""));
+}
+
+TEST(description_from_json_ld) {
+    std::string crumbs = "<script type=\"application/ld+json\">{\"@type\":\"BreadcrumbList\"}</script>";
+    std::string book = "<script type=\"application/ld+json\">\n{\"@type\":[\"Product\",\"Book\"],"
+                       "\"description\":\"Prv\\u00fd riadok.<br/>Druh\u00fd &amp; posledn\u00fd. <br/>\"}\n</script>";
+    CHECK_EQ(kn::parseDescription("<head>" + crumbs + book + "</head>"),
+             std::string("Prv\u00fd riadok. Druh\u00fd & posledn\u00fd."));
+    CHECK_EQ(kn::parseDescription(crumbs), std::string(""));
+    CHECK_EQ(kn::parseDescription("<script type=\"application/ld+json\">{broken</script>" + book).empty(), false);
+    CHECK_EQ(kn::parseDescription("<script type=\"application/ld+json\">{\"description\":\"x\"}"), std::string(""));
+    CHECK_EQ(kn::parseDescription(""), std::string(""));
+}

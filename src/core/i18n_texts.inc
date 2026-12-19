@@ -101,6 +101,8 @@
 {"quota_left_q", "You can borrow %d more of %d.", "Můžete si půjčit ještě %d z %d.", "Môžete si požičať ešte %d z %d."},
 {"next_page", "Next page ›", "Další strana ›", "Ďalšia strana ›"},
 {"prev_page", "‹ Previous page", "‹ Předchozí strana", "‹ Predchádzajúca strana"},
+{"desc_loading", "Loading the description…", "Načítám popis…", "Načítavam popis…"},
+{"desc_none", "The description is not available.", "Popis není k dispozici.", "Popis nie je k dispozícii."},
 {"borrow", "Borrow", "Půjčit", "Požičať"},
 {"borrowing", "Borrowing…", "Půjčuji…", "Požičiavam…"},
 {"borrowed", "Borrowed. Download new loans now?", "Vypůjčeno. Stáhnout nové výpůjčky?", "Vypožičané. Stiahnuť nové výpožičky?"},

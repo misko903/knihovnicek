@@ -31,7 +31,7 @@ public:
     void pollTask();    // timer: updates the progress window, finishes the background task
     void cancelTask();  // the Cancel button of the progress window
     void pollUpdateCheck();  // timer: result of the automatic update check
-    void pollCover();        // timer: the cover of the book detail
+    void pollBook();         // timer: description and cover of the book detail
 
     // State shared with the background task.
     struct Task {
@@ -68,6 +68,8 @@ private:
     void draw();
     void drawDetail();  // Screen::Detail below the header
     void drawCover();   // the cover box only
+    void drawDescription();
+    void turnDescription(int step);
     void updateProgress();
     void tap(int x, int y, bool hold = false);
     void back();
@@ -110,7 +112,7 @@ private:
     void runSearch(const std::string& query, int page);
     void openDetail(const Work& w);
     void closeDetail();  // back to the same page of the results
-    void loadCover();    // in the background; a missing cover only leaves the placeholder
+    void loadBook();     // description and cover in the background; without them the rest still works
     void confirmBorrow();  // the Borrow button of the detail
     void borrow(long long workId);
     void maybeCheckUpdate(bool connect);
@@ -138,14 +140,20 @@ private:
     Work work_;               // Screen::Detail
     int resultsPage_ = 0;     // list page of the results to return to
     int startPage_ = 0;       // list page for the next draw of a new screen
-    // Download of one cover. The thread holds it too, so it may outlive the application object.
-    struct CoverJob {
-        std::atomic<bool> cancel{false}, done{false};
-        std::string data, err;  // written by the thread before done
+    // Download of the description and the cover of one book. The thread holds it too, so it may
+    // outlive the application object.
+    struct BookJob {
+        std::atomic<bool> cancel{false}, descDone{false}, done{false};
+        std::string desc, descErr;   // written by the thread before descDone
+        std::string cover, coverErr;  // written by the thread before done
     };
-    std::shared_ptr<CoverJob> coverJob_;
+    std::shared_ptr<BookJob> bookJob_;
+    long long bookId_ = 0;  // palmId of the data below or of the running job; 0 = load again
     ibitmap_s* cover_ = nullptr;
-    long long coverId_ = 0;  // palmId of cover_ or of the running job, 0 = none
+    std::string desc_;
+    bool descReady_ = false;              // false: still loading
+    std::vector<std::string> descPages_;  // desc_ cut for the screen, empty = not cut yet
+    int descPage_ = 0, descY_ = 0, descH_ = 0;
     int coverX_ = 0, coverY_ = 0, coverW_ = 0, coverH_ = 0;
     int buttonY_ = 0, buttonH_ = 0;  // the Borrow button
     std::chrono::steady_clock::time_point detailShown_;

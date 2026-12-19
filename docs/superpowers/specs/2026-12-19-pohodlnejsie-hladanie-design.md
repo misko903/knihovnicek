@@ -22,6 +22,10 @@ stav výpožičiek, tlačidlo Požičať (bez ďalšej otázky). Obálka je na
 `https://core.palmknihy.cz/api/books/<palmId>/cover/400` (JPEG, verejná); doplní sa po
 texte a jej chyba nič neblokuje.
 
+Doplnené po skúške na čítačke: pod obálkou je popis knihy z verejnej stránky
+`https://www.palmknihy.cz/kniha/<palmId>` (pole `description` v JSON-LD). Dlhší popis má strany,
+ťuknutie naň listuje. Bez popisu sa dá požičať rovnako.
+
 ## Spôsoby (detail)
 
 - **A. Obrazovka s obálkou (zvolené).** Údaje už sú vo výsledkoch, pribudne len obrázok.

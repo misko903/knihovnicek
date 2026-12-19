@@ -1,5 +1,6 @@
 // Screen-independent pieces of the interface: paging of a list and texts of a loan row.
 #pragma once
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -49,6 +50,9 @@ std::string catalogErrorText(const std::string& err);
 // After a failed borrow: was the loan request sent and then cut off (cancel, network), so that the loan
 // may exist anyway?
 bool borrowOutcomeUnknown(bool posted, const std::string& err);
+
+// Splits text between words into pages; fits tells whether a piece fits on one page.
+std::vector<std::string> splitPages(const std::string& text, const std::function<bool(const std::string&)>& fits);
 
 // "a, b, c" (empty items skipped).
 std::string joinList(const std::vector<std::string>& items);

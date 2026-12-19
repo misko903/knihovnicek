@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 
 #include "cJSON.h"
 #include "util.h"
@@ -506,6 +507,25 @@ int parseActiveEloans(const std::string& html) {
 std::string coverUrl(long long palmId) {
     if (palmId <= 0) return std::string();
     return "https://core.palmknihy.cz/api/books/" + std::to_string(palmId) + "/cover/400";
+}
+
+std::string bookPageUrl(long long palmId) {
+    if (palmId <= 0) return std::string();
+    return "https://www.palmknihy.cz/kniha/" + std::to_string(palmId);
+}
+
+std::string parseDescription(const std::string& html) {
+    const std::string mark = "application/ld+json";
+    for (size_t pos = html.find(mark); pos != std::string::npos; pos = html.find(mark, pos + 1)) {
+        size_t start = html.find('>', pos);
+        size_t end = start == std::string::npos ? start : html.find("</script", start);
+        if (end == std::string::npos) break;
+        std::string json = html.substr(start + 1, end - start - 1);
+        std::unique_ptr<cJSON, void (*)(cJSON*)> j(cJSON_Parse(json.c_str()), cJSON_Delete);
+        const cJSON* text = cJSON_GetObjectItemCaseSensitive(j.get(), "description");
+        if (cJSON_IsString(text) && text->valuestring) return htmlText(text->valuestring);
+    }
+    return std::string();
 }
 
 bool isJpeg(const std::string& data) { return data.size() > 3 && data.compare(0, 3, "\xFF\xD8\xFF") == 0; }
