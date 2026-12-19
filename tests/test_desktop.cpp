@@ -1,3 +1,6 @@
+#include <fstream>
+#include <sstream>
+
 #include "cJSON.h"
 #include "desktop.h"
 #include "test.h"
@@ -44,6 +47,24 @@ int countInGroups(cJSON* root, const char* id) {
 }
 
 }  // namespace
+
+TEST(desktop_icons_are_the_shipped_files) {
+    auto icons = kn::desktopIcons();
+    CHECK_EQ(icons.size(), size_t(2));
+    const std::string dir = "/mnt/ext1/applications/knihovnicek/";
+    for (const auto& icon : icons) {
+        CHECK_EQ(icon.path.substr(0, dir.size()), dir);
+        std::ifstream in("assets/" + icon.path.substr(dir.size()), std::ios::binary);
+        std::stringstream s;
+        s << in.rdbuf();
+        CHECK(!s.str().empty());
+        CHECK(s.str() == icon.data);
+    }
+    // the paths the desktop entry points to
+    std::string out;
+    CHECK(kn::addDesktopEntry(VIEW, out));
+    for (const auto& icon : icons) CHECK(out.find("\"" + icon.path.substr(10) + "\"") != std::string::npos);
+}
 
 TEST(desktop_adds_entry_and_group) {
     std::string out;

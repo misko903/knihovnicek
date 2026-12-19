@@ -6,10 +6,19 @@
 // applications and needs the absolute path of the program (a relative one cannot be started).
 #pragma once
 #include <string>
+#include <vector>
 
 namespace kn {
 
 extern const char* const VIEW_JSON_PATH;  // "/mnt/ext1/system/config/desktop/view.json"
+
+// The icons of the desktop entry. The self-update replaces only the program, so the program carries
+// them and writes them to the disk when they differ (App::installIcons).
+struct IconFile {
+    std::string path;  // absolute
+    std::string data;  // the BMP file, the same as in assets/ (a test checks it)
+};
+std::vector<IconFile> desktopIcons();
 
 // Writes "U_knihovnicek" (absolute path, title, icons) to "applications" and lists it in "@General"
 // (or the first group); fixes an entry with another path and removes "UR_knihovnicek". Returns

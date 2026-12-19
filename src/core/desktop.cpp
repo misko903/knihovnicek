@@ -15,6 +15,8 @@ const char* const ID = "U_knihovnicek";
 const char* const USER_APP_ID = "UR_knihovnicek";
 const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
 
+#include "desktop_icons.inc"
+
 cJSON* item(cJSON* parent, const char* key) { return cJSON_GetObjectItemCaseSensitive(parent, key); }
 
 cJSON* pathObject(const char* path) {
@@ -39,6 +41,12 @@ cJSON* newEntry() {
 }
 
 }  // namespace
+
+std::vector<IconFile> desktopIcons() {
+    const std::string dir = "/mnt/ext1/applications/knihovnicek/";
+    return {{dir + "icon.bmp", std::string(reinterpret_cast<const char*>(ICON_BMP), sizeof ICON_BMP)},
+            {dir + "icon_f.bmp", std::string(reinterpret_cast<const char*>(ICON_F_BMP), sizeof ICON_F_BMP)}};
+}
 
 bool addDesktopEntry(const std::string& viewJson, std::string& out) {
     std::unique_ptr<cJSON, void (*)(cJSON*)> root(cJSON_Parse(viewJson.c_str()), cJSON_Delete);

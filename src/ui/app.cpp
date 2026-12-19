@@ -770,6 +770,7 @@ int App::onEvent(int type, int par1, int par2) {
             if (!started_) {
                 started_ = true;
                 installLauncher();
+                installIcons();
                 registerDesktop();
                 if (finishUpdate()) openPath_.clear();  // its message goes first
                 else if (!openPath_.empty()) SetHardTimer("kn_open", openTimer, OPEN_PAUSE_MS);
@@ -1558,6 +1559,17 @@ bool App::finishUpdate() {
         });
     });
     return true;
+}
+
+// Brings the menu icons up to date after a self-update, which downloads only the program. The
+// desktop shows them after a restart of the reader.
+void App::installIcons() {
+    for (const IconFile& icon : desktopIcons()) {
+        std::string current;
+        if (readFile(icon.path, current) && current == icon.data) continue;
+        bool ok = makeDirs("/mnt/ext1/applications/knihovnicek") && writeFileAtomic(icon.path, icon.data);
+        appLog("icon: %s %s", icon.path.c_str(), ok ? "written" : "writing failed");
+    }
 }
 
 // Adds the application with its icon to the desktop's view.json (see desktop.h). Keeps a backup
