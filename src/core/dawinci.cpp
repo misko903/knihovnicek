@@ -4,6 +4,8 @@
 #include <cctype>
 #include <iterator>
 
+#include "util.h"
+
 namespace kn {
 
 namespace {
@@ -70,6 +72,40 @@ void parsePublisher(const std::string& after, Work& w) {
     w.publishInfo = line.substr(dot + 2);
     // the links have the names the other way round ("Maria Remarque Erich")
     if (line.compare(0, 2, "/ ") == 0 && dot > 2) w.authors = {line.substr(2, dot - 2)};
+}
+
+// Value of the hidden field fc: the catalogue numbers its pages with it.
+std::string pageNumber(const std::string& html) {
+    size_t input = html.find("<input name=\"fc\"");
+    size_t end = input == std::string::npos ? input : html.find('>', input);
+    size_t value = input == std::string::npos ? input : html.find("value=\"", input);
+    if (value == std::string::npos || value > end) return std::string();
+    value += 7;
+    return html.substr(value, html.find('"', value) - value);
+}
+
+// Contents of the JavaScript string in quotes that starts at pos.
+std::string scriptString(const std::string& s, size_t pos) {
+    std::string out;
+    if (pos >= s.size()) return out;
+    const char quote = s[pos];
+    for (++pos; pos < s.size() && s[pos] != quote; ++pos) {
+        if (s[pos] == '\\' && pos + 1 < s.size()) {
+            ++pos;
+            out += s[pos] == 'n' || s[pos] == 'r' || s[pos] == 't' ? ' ' : s[pos];
+        } else {
+            out += s[pos];
+        }
+    }
+    return out;
+}
+
+std::string withoutScripts(std::string html) {
+    for (size_t pos = html.find("<script"); pos != std::string::npos; pos = html.find("<script", pos)) {
+        size_t end = html.find("</script>", pos);
+        html.erase(pos, end == std::string::npos ? end : end + 9 - pos);
+    }
+    return html;
 }
 
 Work parseRecord(const std::string& block) {
@@ -177,5 +213,69 @@ std::string dwRecordUrl(const CatalogUrl& u, long long workId) {
 }
 
 long long parseDwPalmId(const std::string& html) { return numberAfter(html, "palmknihy.cz/kniha/"); }
+
+std::string dwLoginPageUrl(const CatalogUrl& u) {
+    return u.host + "/?fn=*login_userPswd&btnResName=ERR&pageId=*borrows";
+}
+
+std::string dwLoginUrl(const CatalogUrl& u) { return u.host + "/?fn=login_userPswd"; }
+
+bool isDwLoginPage(const std::string& html) { return contains(html, "name=\"editPassword\""); }
+
+std::string dwLoginBody(const std::string& loginPage, const std::string& card, const std::string& password) {
+    return formEncode({{"editID", card}, {"editPassword", password}, {"fn", "login_userPswd"}, {"fo", ""},
+                       {"fc", pageNumber(loginPage)}, {"fa", "loginProcess"}, {"aa", "loginProcess"}});
+}
+
+bool dwLoginRefused(const std::string& html) {
+    return contains(html, "location.assign(\"?fn=login_userPswd") || isDwLoginPage(html);
+}
+
+DwLoanButton parseDwLoanButton(const std::string& html) {
+    DwLoanButton b;
+    size_t pos = html.find("id=\"anRecordEbooks\"");
+    if (pos == std::string::npos) return b;
+    size_t click = html.find("onclick=\"", pos), end = html.find("</a>", pos);
+    if (click == std::string::npos || end == std::string::npos || click > end) return b;
+    click += 9;
+    std::string script = html.substr(click, html.find('"', click) - click);
+    for (size_t q = script.find("&#39;"); q != std::string::npos; q = script.find("&#39;", q + 1))
+        script.replace(q, 5, "'");
+    if (!contains(script, "'imgRecordEbooksClickAjax'")) return b;  // not the click this code knows
+    b.found = true;
+    const std::string notice = "createCustomAlertPosCallFnc('anRecordEbooks',";
+    size_t text = script.find(notice);
+    // the text is HTML escaped once more for the attribute
+    if (text != std::string::npos)
+        b.notice = htmlText(htmlText(scriptString(script, text + notice.size())));
+    return b;
+}
+
+std::string dwLoanUrl(const CatalogUrl& u) { return u.host + "/?fn=recview"; }
+
+std::string dwLoanBody(const std::string& recordPage) {
+    return formEncode({{"fn", "recview"}, {"fo", "anRecordEbooks"}, {"fc", pageNumber(recordPage)}, {"fa", ""},
+                       {"aa", "imgRecordEbooksClickAjax"}, {"dwcall", "ajax"}});
+}
+
+DwLoan classifyDwLoan(const std::string& body, std::string& message) {
+    message.clear();
+    if (contains(body, "edPassword") || contains(body, "fn=*login_user")) return DwLoan::NeedLogin;
+    // the answer is a script that shows a window or a text: $('#id').replaceWith('<html>'), alert('text')
+    for (const char* call : {"replaceWith(", "createCustomAlert(", "alert(", ".html(", ".append("}) {
+        for (size_t pos = body.find(call); pos != std::string::npos; pos = body.find(call, pos + 1)) {
+            size_t quote = pos + std::string(call).size();
+            if (quote >= body.size() || (body[quote] != '\'' && body[quote] != '"')) continue;
+            std::string text = htmlText(withoutScripts(scriptString(body, quote)));
+            if (text.empty() || contains(message, text.c_str())) continue;
+            message += (message.empty() ? "" : " ") + text;
+        }
+    }
+    std::string low = toLower(message);
+    bool good = contains(low, "úspešne ") || contains(low, "Úspešne ") || contains(low, "úspešnom vypožičaní") || contains(low, "úspešná");
+    bool bad = contains(low, "neúspešn") || contains(low, "nepodaril") || contains(low, "chyb") ||
+               contains(low, "nie je") || contains(low, "nemôže");
+    return good && !bad ? DwLoan::Ok : DwLoan::Unknown;
+}
 
 }  // namespace kn

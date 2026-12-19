@@ -88,10 +88,7 @@ bool KatalogClient::csrf(std::string& token, std::string& err) {
 }
 
 bool KatalogClient::login(std::string& err) {
-    if (isDawinci(url_)) {  // the password never goes there
-        err = "cat_borrow";
-        return false;
-    }
+    if (isDawinci(url_)) return loginDawinci(err);
     std::string token;
     if (!csrf(token, err)) return false;
     // the form posts to /process-login at the site root, the library goes in "wd"
@@ -175,8 +172,88 @@ bool KatalogClient::searchDawinci(const std::string& query, int page, SearchResu
     return true;
 }
 
+bool KatalogClient::loginDawinci(std::string& err) {
+    HttpResponse r;
+    if (!get(dwLoginPageUrl(url_), r, err)) return false;
+    if (r.code != 200 || !isDwLoginPage(r.body)) {
+        err = r.code != 200 ? httpError(r.code) : "Katalog: no login form";
+        return false;
+    }
+    if (!post(dwLoginUrl(url_), dwLoginBody(r.body, user_, password_), r, err)) return false;
+    bool refused = dwLoginRefused(r.body);
+    if (log_) log_("catalog login: HTTP %ld%s", r.code, refused ? ", refused" : "");
+    if (refused) {
+        err = "cat_bad_login";
+        return false;
+    }
+    if (r.code != 200 && !isRedirect(r.code)) {
+        err = httpError(r.code);
+        return false;
+    }
+    loggedIn_ = true;  // the answer to a loan shows the login window when this is wrong
+    return true;
+}
+
+bool KatalogClient::dawinciRecord(long long workId, std::string& html, std::string& notice, std::string& err) {
+    HttpResponse r;
+    if (!get(dwRecordUrl(url_, workId), r, err)) return false;
+    if (r.code != 200) {
+        err = httpError(r.code);
+        return false;
+    }
+    DwLoanButton button = parseDwLoanButton(r.body);
+    if (!button.found) {
+        if (log_) log_("catalog record %lld: no loan button", workId);
+        err = "cat_borrow";
+        return false;
+    }
+    html = r.body;
+    notice = button.notice;
+    return true;
+}
+
+bool KatalogClient::dawinciNotice(long long workId, std::string& notice, std::string& err) {
+    std::string html;
+    return (loggedIn_ || login(err)) && dawinciRecord(workId, html, notice, err);
+}
+
+bool KatalogClient::borrowDawinci(long long workId, const std::string& agreed, bool& posted, std::string& message,
+                                  std::string& err) {
+    posted = false;
+    message.clear();
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        if (!loggedIn_ && !login(err)) return false;
+        std::string html, notice;
+        if (!dawinciRecord(workId, html, notice, err)) return false;
+        if (notice != agreed) {
+            err = "cat_notice";
+            return false;
+        }
+        HttpResponse r;
+        posted = true;
+        if (!post(dwLoanUrl(url_), dwLoanBody(html), r, err)) return false;
+        DwLoan result = r.code == 200 ? classifyDwLoan(r.body, message) : DwLoan::Unknown;
+        if (log_)
+            log_("catalog borrow %lld: HTTP %ld, %d bytes, %s: %s", workId, r.code, static_cast<int>(r.body.size()),
+                 result == DwLoan::Ok ? "ok" : result == DwLoan::NeedLogin ? "login" : "unknown", message.c_str());
+        if (result == DwLoan::Ok) return true;
+        if (result == DwLoan::Unknown) {
+            err = "cat_answer";
+            return false;
+        }
+        loggedIn_ = false;  // not logged in, so nothing was borrowed: log in once more and try again
+        posted = false;
+    }
+    err = "cat_bad_login";
+    return false;
+}
+
 bool KatalogClient::borrow(long long workId, bool& posted, std::string& err) {
     posted = false;
+    if (isDawinci(url_)) {  // the reader has to agree with the library's notice: borrowDawinci
+        err = "cat_borrow";
+        return false;
+    }
     for (int attempt = 0; attempt < 2; ++attempt) {
         if (!loggedIn_ && !login(err)) return false;
         std::string token;
@@ -218,6 +295,10 @@ bool KatalogClient::loanQuota(int knownLimit, LoanQuota& out, std::string& err) 
         ~ShortTimeout() { t = TIMEOUT; }
     } shortTimeout(timeout_);
     out = LoanQuota();
+    if (isDawinci(url_)) {  // its page of loans is not known to the app
+        err = "cat_quota";
+        return false;
+    }
     for (int attempt = 0; attempt < 2 && out.active < 0; ++attempt) {
         if (!loggedIn_ && !login(err)) return false;
         HttpResponse r;

@@ -302,8 +302,15 @@ void App::buildRows() {
                                  settings_.catUrl.empty() ? T("unset") : name.empty() ? settings_.catUrl : name,
                                  [this] { chooseCatalog(); }, Icon::Search});
             }
-            rows_.push_back({T("cat_pass"), settings_.catPassword.empty() ? T("unset") : "••••••",
-                             [this] { editText(T("cat_pass"), &settings_.catPassword, true); }, Icon::Key});
+            {
+                bool card = isDawinci(settings_.catUrl);
+                if (card)
+                    rows_.push_back({T("cat_card"), settings_.catCard.empty() ? T("unset") : settings_.catCard,
+                                     [this] { editText(T("cat_card"), &settings_.catCard, false); }, Icon::Key});
+                const char* label = card ? "cat_card_pass" : "cat_pass";
+                rows_.push_back({T(label), settings_.catPassword.empty() ? T("unset") : "••••••",
+                                 [this, label] { editText(T(label), &settings_.catPassword, true); }, Icon::Key});
+            }
             rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }, Icon::Folder});
             rows_.push_back({T("auto_updates"), settings_.autoUpdate ? T("on") : T("off"),
                              [this] {
@@ -1691,7 +1698,7 @@ void App::chooseKnownCatalog(const std::string& region) {
         draw();
         const auto& known = knownCatalogs();
         if (index >= 1 && index <= static_cast<int>(known.size())) {
-            settings_.catUrl = known[index - 1].url;
+            settings_.setCatalog(known[index - 1].url);
             quota_ = LoanQuota();  // loans of the other library
             pending_.clear();
             saveSettings();
@@ -1713,7 +1720,7 @@ void App::editCatalogUrl() {
             info(ICON_WARNING, T("bad_cat_url"));
             return;
         }
-        settings_.catUrl = u.text();
+        settings_.setCatalog(u.text());
         quota_ = LoanQuota();
         pending_.clear();
         saveSettings();
@@ -1940,17 +1947,13 @@ void App::detailButton() {
     Book* b = nullptr;
     switch (detailAction(&b)) {
         case BookAction::Borrow:
-            if (isDawinci(settings_.catUrl)) {
-                draw();  // the button is inverted
-                info(ICON_INFORMATION, Tf("cat_no_borrow", settings_.catUrl.c_str()));
-                return;
-            }
             if (settings_.hasCatLogin()) {
-                borrow(work_);
+                if (isDawinci(settings_.catUrl)) askDawinci(work_);
+                else borrow(work_);
                 return;
             }
             draw();  // the button is inverted
-            info(ICON_INFORMATION, T("no_cat_login"));
+            info(ICON_INFORMATION, T(isDawinci(settings_.catUrl) ? "no_card_login" : "no_cat_login"));
             return;
         case BookAction::Open:
             openBook(store_.filePath(*b));
@@ -1972,7 +1975,6 @@ void App::borrow(const Work& w) {
     KatalogClient* k = &katalog();
     auto posted = std::make_shared<bool>(false);  // written by the task, read after it has finished
     long long workId = w.workId;
-    std::string title = w.title;
     run(T("borrowing"),
         [k, workId, posted](Task& t, std::string& err) {
             k->setCancel(&t.cancel);
@@ -1981,28 +1983,86 @@ void App::borrow(const Work& w) {
             *posted = sent;
             return ok;
         },
-        [this, posted, workId, title](bool ok, const std::string& err) {
-            if (ok) {
-                if (quota_.known()) ++quota_.active;
-                quota_.works.push_back(workId);
-                if (later_.remove(settings_.catUrl, workId)) saveLater();
-                PendingLoan p;
-                p.workId = workId;
-                p.title = title;
-                p.known = loansKnown_;
-                if (loansKnown_) p.before = store_.endTimes();
-                pending_.push_back(p);
-                draw();
-                awaitLoan(workId);
+        [this, posted, w](bool ok, const std::string& err) {
+            if (ok) borrowed(w);
+            else borrowFailed(*posted, err);
+        });
+}
+
+void App::borrowed(const Work& w) {
+    if (quota_.known()) ++quota_.active;
+    quota_.works.push_back(w.workId);
+    if (later_.remove(settings_.catUrl, w.workId)) saveLater();
+    PendingLoan p;
+    p.workId = w.workId;
+    p.title = w.title;
+    p.known = loansKnown_;
+    if (loansKnown_) p.before = store_.endTimes();
+    pending_.push_back(p);
+    draw();
+    awaitLoan(w.workId);
+}
+
+void App::borrowFailed(bool posted, const std::string& err) {
+    draw();
+    if (borrowOutcomeUnknown(posted, err)) {
+        appLog("borrow unknown: %s", err.c_str());
+        info(ICON_WARNING, T("borrow_unknown"));
+    } else if (err != "cancelled") {
+        appLog("borrow failed: %s", err.c_str());
+        bool card = err == "cat_bad_login" && isDawinci(settings_.catUrl);
+        info(ICON_WARNING, card ? T("bad_card_login") : catalogErrorText(err));
+    }
+}
+
+void App::askDawinci(const Work& w) {
+    if (!online()) return;
+    KatalogClient* k = &katalog();
+    auto notice = std::make_shared<std::string>();
+    long long workId = w.workId;
+    run(T("loading"),
+        [k, workId, notice](Task& t, std::string& err) {
+            k->setCancel(&t.cancel);
+            return k->dawinciNotice(workId, *notice, err);
+        },
+        [this, w, notice](bool ok, const std::string& err) {
+            if (!ok) {
+                borrowFailed(false, err);
                 return;
             }
             draw();
-            if (borrowOutcomeUnknown(*posted, err)) {
-                appLog("borrow unknown: %s", err.c_str());
-                info(ICON_WARNING, T("borrow_unknown"));
-            } else if (err != "cancelled") {
-                appLog("borrow failed: %s", err.c_str());
-                info(ICON_WARNING, catalogErrorText(err));
+            std::string terms = notice->empty() ? std::string(T("borrow_no_notice")) : Tf("borrow_notice", notice->c_str());
+            dialog(ICON_QUESTION, Tf("borrow_ask", w.title.c_str()) + "\n\n" + terms, T("borrow"), T("cancel"), nullptr,
+                   [this, w, notice](int button) {
+                       draw();
+                       if (button == 1) borrowDawinci(w, *notice);
+                   });
+        });
+}
+
+void App::borrowDawinci(const Work& w, const std::string& agreed) {
+    if (!online()) return;
+    KatalogClient* k = &katalog();
+    struct Answer {
+        bool posted = false;
+        std::string message;
+    };
+    auto a = std::make_shared<Answer>();  // written by the task, read after it has finished
+    long long workId = w.workId;
+    run(T("borrowing"),
+        [k, workId, agreed, a](Task& t, std::string& err) {
+            k->setCancel(&t.cancel);
+            return k->borrowDawinci(workId, agreed, a->posted, a->message, err);
+        },
+        [this, w, a](bool ok, const std::string& err) {
+            if (ok) {
+                borrowed(w);
+            } else if (err == "cat_answer") {
+                draw();
+                info(ICON_WARNING, a->message.empty() ? std::string(T("borrow_unknown"))
+                                                      : Tf("borrow_answer", a->message.c_str()) + "\n\n" + T("borrow_unknown"));
+            } else {
+                borrowFailed(a->posted, err);
             }
         });
 }

@@ -45,6 +45,23 @@ void queueFound(kt::FakeNet& n, const std::string& list) {
     n.page(list);
 }
 
+// The record's page: the button as the catalogues have it, with the library's notice or without.
+std::string record(const std::string& notice) {
+    std::string click = notice.empty() ? "ae(&#39;anRecordEbooks&#39;,&#39;imgRecordEbooksClickAjax&#39;);"
+                                       : "createCustomAlertPosCallFnc(&#39;anRecordEbooks&#39;,&#39;" + notice +
+                                             "&#39;,&#39;imgRecordEbooksClickAjax&#39;);var elmnt = 1;";
+    return "<a  id=\"anRecordEbooks\" class=\"button-blue\" tabindex=\"0\" onclick=\"javascript:" + click +
+           "\" >Požičať e-knihu</a><input name=\"fc\" id=\"fc\" type=\"hidden\" value=\"00000470\" />";
+}
+
+const char* const LOGIN_PAGE = "<input type=\"password\" id=\"editPassword\" name=\"editPassword\" value=\"\" />"
+                               "<input name=\"fc\" id=\"fc\" type=\"hidden\" value=\"000002D3\" />";
+const char* const LOGIN_REFUSED = "<script>window.location.assign(\"?fn=login_userPswd\");</script>";
+const char* const LOGIN_DONE = "<script>window.location.assign(\"?fn=*borrows\");</script>";
+const char* const LOGIN_WINDOW = "$('#divLogin').replaceWith('<div id=\"divLogin\" ><script>x();</script>Prihlásenie"
+                                 "<input type=\"password\" name=\"fmRFframeDiv11__edPassword\" /></div>');centerWindow();";
+const char* const LENT = "$('#w').replaceWith('<div class=\\\"m\\\"><script>x();</script>E-kniha bola úspešne požičaná.</div>');";
+
 }  // namespace
 
 TEST(dawinci_address) {
@@ -199,10 +216,117 @@ TEST(client_dawinci_nothing_and_errors) {
     CHECK(err.compare(0, 9, "Katalog: ") == 0);
 }
 
-// The password must not go to a server whose login is not known to the app.
-TEST(client_dawinci_never_logs_in) {
+TEST(dawinci_loan_button) {
+    CHECK(!kn::parseDwLoanButton("<a id=\"anRecord\">x</a>").found);
+    kn::DwLoanButton b = kn::parseDwLoanButton(record(""));
+    CHECK(b.found);
+    CHECK_EQ(b.notice, std::string());
+    b = kn::parseDwLoanButton(record("\n\t Suma <b>1,50€</b>.<br/> Potvrdením súhlasíte. "));
+    CHECK(b.found);
+    CHECK_EQ(b.notice, std::string("Suma 1,50€ . Potvrdením súhlasíte."));
+    CHECK_EQ(kn::parseDwLoanButton(record("Suma &lt;b&gt;1,50€&lt;/b&gt;")).notice, std::string("Suma 1,50€"));
+    // another action than the known one is not clicked
+    CHECK(!kn::parseDwLoanButton("<a id=\"anRecordEbooks\" onclick=\"javascript:ae(&#39;a&#39;,&#39;b&#39;);\">x</a>").found);
+}
+
+TEST(dawinci_loan_answer) {
+    std::string m;
+    CHECK(kn::classifyDwLoan(LOGIN_WINDOW, m) == kn::DwLoan::NeedLogin);
+    CHECK(kn::classifyDwLoan(LENT, m) == kn::DwLoan::Ok);
+    CHECK_EQ(m, std::string("E-kniha bola úspešne požičaná."));
+    CHECK(kn::classifyDwLoan("createCustomAlert('Nepodarilo sa vykonať objednávku cez vzdialenú službu');", m) ==
+          kn::DwLoan::Unknown);
+    CHECK_EQ(m, std::string("Nepodarilo sa vykonať objednávku cez vzdialenú službu"));
+    CHECK(kn::classifyDwLoan("alert(\"Požičanie bolo neúspešné\");", m) == kn::DwLoan::Unknown);
+    CHECK(kn::classifyDwLoan("", m) == kn::DwLoan::Unknown);
+    CHECK_EQ(m, std::string());
+}
+
+TEST(client_dawinci_borrow) {
     auto& n = kt::resetNet();
-    kn::KatalogClient k(mkb(), "me@x.sk", "secret", nullptr);
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_DONE);
+    n.page(record("Poplatok 1 €"));
+    kn::KatalogClient k(mkb(), "12345", "tajné&", nullptr);
+    std::string notice, message, err;
+    bool posted = true;
+    CHECK(k.dawinciNotice(77, notice, err));
+    CHECK_EQ(notice, std::string("Poplatok 1 €"));
+    CHECK_EQ(n.count("POST", "recview"), 0);  // nothing is borrowed before the reader agrees
+    CHECK(n.calls.size() == 3 && n.calls[1].url == std::string(MKB) + "/?fn=login_userPswd");
+    CHECK(n.calls[1].body.find("editID=12345&editPassword=tajn%C3%A9%26&") == 0);
+    CHECK(n.calls[1].body.find("fc=000002D3") != std::string::npos);
+    CHECK(n.calls[2].url.find("uid=77&") != std::string::npos);
+    n.page(record("Poplatok 1 €"));
+    n.page(LENT);
+    CHECK(k.borrowDawinci(77, notice, posted, message, err));
+    CHECK(posted);
+    CHECK_EQ(n.count("POST", "recview"), 1);
+    CHECK(n.calls.back().body.find("fo=anRecordEbooks&fc=00000470&") != std::string::npos);
+    CHECK_EQ(n.count("POST", "login_userPswd"), 1);
+}
+
+TEST(client_dawinci_borrow_only_as_agreed) {
+    auto& n = kt::resetNet();
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_DONE);
+    n.page(record("Poplatok 2 €"));
+    kn::KatalogClient k(mkb(), "12345", "x", nullptr);
+    std::string message, err;
+    bool posted = true;
+    CHECK(!k.borrowDawinci(77, "Poplatok 1 €", posted, message, err));
+    CHECK_EQ(err, std::string("cat_notice"));
+    CHECK(!posted);
+    CHECK_EQ(n.count("POST", "recview"), 0);
+}
+
+TEST(client_dawinci_unclear_answer_is_not_repeated) {
+    for (int i = 0; i < 3; ++i) {
+        auto& n = kt::resetNet();
+        n.page(LOGIN_PAGE);
+        n.page(LOGIN_DONE);
+        n.page(record(""));
+        if (i == 0) n.page("alert('Limit');");
+        else if (i == 1) n.status(500);
+        else n.fail("curl 28: timeout");
+        kn::KatalogClient k(mkb(), "12345", "x", nullptr);
+        std::string message, err;
+        bool posted = false;
+        CHECK(!k.borrowDawinci(77, "", posted, message, err));
+        CHECK(posted);
+        CHECK_EQ(n.count("POST", "recview"), 1);
+        CHECK_EQ(err, std::string(i == 2 ? "curl 28: timeout" : "cat_answer"));
+        CHECK_EQ(message, std::string(i == 0 ? "Limit" : ""));
+    }
+}
+
+TEST(client_dawinci_bad_login) {
+    auto& n = kt::resetNet();
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_REFUSED);
+    kn::KatalogClient k(mkb(), "12345", "x", nullptr);
+    std::string notice, message, err;
+    bool posted = true;
+    CHECK(!k.dawinciNotice(77, notice, err));
+    CHECK_EQ(err, std::string("cat_bad_login"));
+    CHECK_EQ(n.calls.size(), size_t(2));
+    // the session has expired: one new login, then the same book again
+    kt::resetNet();
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_DONE);
+    n.page(record(""));
+    n.page(LOGIN_WINDOW);
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_REFUSED);
+    CHECK(!k.borrowDawinci(77, "", posted, message, err));
+    CHECK_EQ(err, std::string("cat_bad_login"));
+    CHECK(!posted);
+}
+
+// Without the reader's agreement nothing is sent, and no loans are read there.
+TEST(client_dawinci_plain_borrow_is_refused) {
+    auto& n = kt::resetNet();
+    kn::KatalogClient k(mkb(), "12345", "secret", nullptr);
     bool posted = true;
     std::string err;
     kn::LoanQuota q;

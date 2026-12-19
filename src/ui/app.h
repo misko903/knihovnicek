@@ -137,6 +137,10 @@ private:
     bool isBorrowed(const Work& w);
     PendingLoan* pending(long long workId);
     void borrow(const Work& w);
+    void askDawinci(const Work& w);  // shows what the library charges, then borrowDawinci
+    void borrowDawinci(const Work& w, const std::string& agreed);
+    void borrowed(const Work& w);    // after the library has lent the book
+    void borrowFailed(bool posted, const std::string& err);
     void maybeCheckUpdate(bool connect);
     void checkUpdateNow();
     void offerUpdate(const Release& rel);
