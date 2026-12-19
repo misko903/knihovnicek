@@ -121,6 +121,8 @@ private:
     void chooseCatalog();   // menu: Slovak regions, Czech libraries or a custom address
     void chooseKnownCatalog(const std::string& region);  // "" = Czech ones
     void editCatalogUrl();
+    void detectCatalog(const CatalogUrl& u);  // a typed address: Tritius or DaWinci?
+    void saveCatalog(const std::string& url, bool dawinci);
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
     void runSearch(const std::string& query, int page, int step = 1);  // step: see KatalogClient::search

@@ -336,3 +336,45 @@ TEST(client_dawinci_plain_borrow_is_refused) {
     CHECK(!k.loanQuota(-1, q, err));
     CHECK(n.calls.empty());
 }
+
+TEST(client_detects_the_system) {
+    const std::string dawinci = "<script src=\"/docs/dwjava/window.js?v=3\"></script>";
+    const std::string tritius = "<title>Katalog Tritius</title><input type=\"hidden\" name=\"_csrf\" value=\"abc\"/>";
+    const std::string website = "<a href=\"https://x.tritius.sk\">Katalóg</a>";  // only links to a catalogue
+    kn::CatalogUrl u;
+    CHECK(kn::parseCatalogUrl("katalog.example.sk", u));
+    struct Case { std::string page; kn::CatalogSystem system; } cases[] = {
+        {dawinci, kn::CatalogSystem::Dawinci}, {tritius, kn::CatalogSystem::Tritius},
+        {website, kn::CatalogSystem::Unknown}, {"", kn::CatalogSystem::Unknown}};
+    std::string err;
+    kn::CatalogSystem system;
+    for (const Case& c : cases) {
+        auto& n = kt::resetNet();
+        n.page(c.page);
+        kn::KatalogClient k(u, "", "", nullptr);
+        CHECK(k.detect(system, err));
+        CHECK(system == c.system);
+        CHECK_EQ(n.calls[0].url, std::string("https://katalog.example.sk/"));
+    }
+    auto& n = kt::resetNet();
+    n.status(404);
+    n.redirect("/challenge");
+    kn::KatalogClient k(u, "", "", nullptr);
+    CHECK(!k.detect(system, err));
+    CHECK_EQ(err, std::string("Katalog: HTTP 404"));
+    CHECK(!k.detect(system, err));
+    CHECK_EQ(err, std::string("cat_captcha"));
+}
+
+TEST(client_searches_a_detected_dawinci) {
+    auto& n = kt::resetNet();
+    kn::CatalogUrl u;
+    CHECK(kn::parseCatalogUrl("katalog.example.sk", u));
+    u.dawinci = true;
+    n.page(page("mkb-empty.html"));
+    kn::KatalogClient k(u, "", "", nullptr);
+    kn::SearchResult r;
+    std::string err;
+    CHECK(k.search("x", 1, r, err));
+    CHECK(n.calls.size() == 1 && n.calls[0].url == "https://katalog.example.sk/?fn=searchform");
+}

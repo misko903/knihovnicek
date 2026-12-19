@@ -48,7 +48,7 @@ stejně tak i nová ikona po aktualizaci aplikace.
 | --- | --- |
 | E-mail (Palmknihy a městská knihovna) | e-mail, kterým se přihlašujete do Palmknihy i do městské knihovny |
 | Heslo Palmknihy | heslo do účtu Palmknihy |
-| Městská knihovna – katalog | nepovinné – výběr z ověřených knihoven nebo **Vlastní adresa…** katalogu Tritius (viz [Hledání v knihovně](#hledání-v-knihovně)) |
+| Městská knihovna – katalog | nepovinné – výběr z ověřených knihoven nebo **Vlastní adresa…** katalogu Tritius nebo DaWinci (viz [Hledání v knihovně](#hledání-v-knihovně)) |
 | Heslo do knihovny (většinou rodné číslo) | heslo, kterým se přihlašujete na webu knihovny – většinou rodné číslo; bez něj lze jen hledat, ne půjčovat |
 | Číslo průkazu do knihovny | jen u knihoven se systémem DaWinci (viz [Půjčení v knihovnách s DaWinci](#půjčení-v-knihovnách-s-dawinci)) |
 | Složka | kam se stahují knihy; výchozí `Knihovnicek` ve vnitřní paměti |
@@ -241,9 +241,10 @@ Pokud vaše knihovna není v menu, adresu jejího katalogu zjistíte takto:
 
 1. Na webu knihovny otevřete **on-line katalog** (odkaz bývá nazván „Katalog“,
    „On-line katalog“ nebo „Vyhledávání“).
-2. Ověřte, že jde o **Tritius**: na kartě prohlížeče je napsáno „Katalog Tritius | …“
-   a v patičce stránky „© Tritius Solutions“. Jiné katalogy (např. Clavius, KOHA, DaWinci,
-   ARL, Verbis/Portaro) Knihovníček neumí; výjimkou jsou knihovny se systémem DaWinci označené 🔍 v [tabulce](#ověřené-knihovny).
+2. Ověřte, že jde o **Tritius** nebo **DaWinci**; po zadání adresy to zkontroluje i Knihovníček. Tritius má
+   na kartě prohlížeče napsáno „Katalog Tritius | …“ a v patičce stránky „© Tritius Solutions“, DaWinci
+   mívá v adrese `dawinci.sk` nebo `?fn=`. Jiné katalogy (např. Clavius, KOHA, ARL, Verbis/Portaro)
+   Knihovníček neumí.
 3. Zkopírujte adresu z řádku prohlížeče:
    - pokud obsahuje `/library/<kód>`, stačí po kód, např. `https://katalog.tsk.sk/library/vkmr`,
    - jinak stačí začátek, např. `https://tritius.knihovnatrinec.cz`.
@@ -253,7 +254,8 @@ Pokud vaše knihovna není v menu, adresu jejího katalogu zjistíte takto:
    U e-knih, které lze vypůjčit, je tlačítko **Půjčit E-knihu**. Pokud tam není,
    Knihovníček v tomto katalogu nic k vypůjčení nenajde.
 5. V Knihovníčku zvolte **Nastavení → Městská knihovna – katalog → Vlastní adresa…**, zadejte adresu
-   a pak **Heslo do knihovny** (přihlašuje se stejným e-mailem jako do Palmknihy).
+   a pak **Heslo do knihovny** (přihlašuje se stejným e-mailem jako do Palmknihy,
+   u systému DaWinci [číslem průkazu](#půjčení-v-knihovnách-s-dawinci)).
 
 Pokud vám jiná knihovna funguje, napište nám ji v [Issues](../../issues) a přidáme ji do menu.
 
@@ -297,7 +299,7 @@ Aplikace zatím:
 
 - běží na PocketBookách s firmwarem 6.x (viz [Otestované čtečky](#otestované-čtečky)),
 - pracuje jen s e-knihami (audioknihy přeskakuje),
-- hledá jen v katalozích Tritius a v knihovnách se systémem DaWinci označených 🔍 (v nich neumí zjistit, kolik e-knih máte právě vypůjčených),
+- hledá jen v katalozích Tritius a DaWinci (v druhých neumí zjistit, kolik e-knih máte právě vypůjčených),
 - neumí pracovat s katalogy Tritius chráněnými ověřením „Human Verification“ (CAPTCHA) –
   viz [Knihovny s CAPTCHA](#knihovny-s-captcha).
 
