@@ -25,17 +25,19 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out);
 struct KnownCatalog {
     const char* name;
     const char* url;  // as CatalogUrl::text()
-    bool webOnly;     // behind a CAPTCHA: books are borrowed on its web page, the app only downloads them
-    const char* region;  // Slovak region ("Trnavský kraj"), "" for a Czech library; a region's libraries are together
+    bool webOnly;     // behind a CAPTCHA or in an unknown system: borrow on its web page, the app only downloads
+    const char* region;  // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first
 };
 const std::vector<KnownCatalog>& knownCatalogs();
 // Name of a known catalogue, "" for any other address.
 std::string catalogName(const std::string& url);
 // A known catalogue that the app must not search or log in to (KnownCatalog::webOnly).
 bool catalogWebOnly(const std::string& url);
-// Regions of the known Slovak catalogues, in the order of the list.
-const std::vector<std::string>& catalogRegions();
-// Region of a known catalogue; "" for a Czech one and for any other address.
+// An address in the .cz domain.
+bool catalogCzech(const std::string& url);
+// Regions of the known Slovak or Czech catalogues, in the order of the list.
+std::vector<std::string> catalogRegions(bool czech);
+// Region of a known catalogue; "" for any other address.
 std::string catalogRegion(const std::string& url);
 // For the main screen: the name, or the address without https:// when it is not a known one; "" when unset.
 std::string catalogLabel(const std::string& url);

@@ -79,7 +79,7 @@ TEST(dawinci_address) {
     CHECK(!kn::isDawinci(std::string("https://dawinci.sk.example.com")));
     int count = 0;
     for (const auto& c : kn::knownCatalogs()) count += kn::isDawinci(std::string(c.url));
-    CHECK_EQ(count, 23);
+    CHECK_EQ(count, 26);
 }
 
 // The other two layouts of a record.

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks that the library catalogues offered in Settings (knownCatalogs() in src/core/katalog.cpp)
-# still answer with a Tritius (or DaWinci) page. One plain request per catalogue, repeated only after a failure.
+# still answer with a Tritius (or DaWinci, ARL) page. One plain request per catalogue, repeated only after a failure.
 # The anti-bot page counts as an answer: the address works, and this check does not go around it.
 # Usage: sh tools/check_catalogs.sh [file with the list]
 list=${1:-src/core/katalog.cpp}
@@ -25,7 +25,7 @@ for url in $urls; do
         case "$answer" in
             *i-am-not-a-robot* | *i-am-a-robot*) result="ok (robot check)" ;;
             *error=library_not_found*) ;;  # a shared catalogue without this library
-            "200 "*) grep -qiE "tritius|dwform_searchform" "$page" && result=ok ;;
+            "200 "*) grep -qiE "tritius|dwform_searchform|IPAC" "$page" && result=ok ;;
         esac
         [ -z "$result" ] || break
     done

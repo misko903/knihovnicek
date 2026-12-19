@@ -98,6 +98,10 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
         u.code = rest.substr(lib.size(), p - lib.size());
         if (u.code.empty()) return false;
         u.path = "/library/" + u.code;
+    } else if (rest.compare(0, 5, "/arl-") == 0) {  // ARL: several libraries share a host
+        size_t p = 5;
+        while (p < rest.size() && codeChar(rest[p])) ++p;
+        if (p > 5) u.path = rest.substr(0, p);
     }
     out = u;
     return true;
@@ -106,15 +110,21 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 // Verified 2026-11-30 (Dobruška, Nový Bor and Vimperk 2026-12-19): an anonymous search finds e-books that
 // can be borrowed (README lists the same).
 // Search not tried yet: Staromestská, Pezinok, Žilina, Čadca and Dolný Kubín. Their catalogues offer the source
-// "Palmknihy", but on 2026-11-30 no e-book was found in the last three.
-// true: behind a CAPTCHA ("/challenge", 2026-12-19), but the library's website offers Palmknihy e-books.
+// "Palmknihy", but on 2026-11-30 no e-book was found in the last three. The same holds for the Czech ones added
+// 2026-12-19 from the Palmknihy map of libraries: Bílina, Český Krumlov, Český Těšín, Horní Bříza, Jilemnice, Jílové,
+// Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice and Volyně.
+// true: behind a CAPTCHA ("/challenge", 2026-12-19), but the library's website or the map of Palmknihy
+// (https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) says that it lends e-books.
+// Also true: Ružinov and Malacky, whose system (ARL) the app does not know.
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
         // Bratislavský kraj
         {"Mestská knižnica v Bratislave", "https://opac.mestskakniznica.sk", false, "Bratislavský kraj"},
         {"Knižnica Petržalka, Bratislava", "https://petrzalka.tritius.sk", false, "Bratislavský kraj"},
+        {"Knižnica Ružinov, Bratislava", "https://www.library.sk/arl-ruz", true, "Bratislavský kraj"},
         {"Staromestská knižnica, Bratislava", "https://starlib.tritius.sk", false, "Bratislavský kraj"},
         {"Knižnica Bratislava-Nové Mesto", "https://opac.kbnm.sk", false, "Bratislavský kraj"},
+        {"Knižnica MCK, Malacky", "https://arl4.library.sk/arl-mal", true, "Bratislavský kraj"},
         {"Malokarpatská knižnica, Pezinok", "https://pezinok.tritius.sk", false, "Bratislavský kraj"},
         // Trnavský kraj
         {"Knižnica Juraja Fándlyho, Trnava", "https://ttkjf.dawinci.sk", false, "Trnavský kraj"},
@@ -127,6 +137,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         // Nitriansky kraj
         {"Krajská knižnica K. Kmeťka, Nitra", "https://kkk.dawinci.sk", false, "Nitriansky kraj"},
         {"Knižnica A. Bernoláka, Nové Zámky", "https://nzkab.dawinci.sk", false, "Nitriansky kraj"},
+        {"Tekovská knižnica, Levice", "https://tklv.dawinci.sk", false, "Nitriansky kraj"},
         {"Tribečská knižnica, Topoľčany", "https://topolcany.dawinci.sk", false, "Nitriansky kraj"},
         // Žilinský kraj
         {"Krajská knižnica v Žiline", "https://zsk.tritius.sk", false, "Žilinský kraj"},
@@ -136,6 +147,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         // Banskobystrický kraj
         {"Verejná knižnica M. Kováča, Banská Bystrica", "https://vkmk.dawinci.sk", false, "Banskobystrický kraj"},
         {"Krajská knižnica Ľ. Štúra, Zvolen", "https://catalog.kskls.sk", false, "Banskobystrický kraj"},
+        {"Novohradská knižnica, Lučenec", "https://nklc.dawinci.sk", false, "Banskobystrický kraj"},
         {"Knižnica M. Hrebendu, Rimavská Sobota", "https://opac.kmh.sk", false, "Banskobystrický kraj"},
         {"Knižnica A. H. Škultétyho, Veľký Krtíš", "https://katalog.hnk-vk.sk", false, "Banskobystrický kraj"},
         {"Knižnica Jána Kollára, Kremnica", "https://katalog.kjkk.sk", false, "Banskobystrický kraj"},
@@ -143,6 +155,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Krajská knižnica P. O. Hviezdoslava, Prešov", "https://kpoh.dawinci.sk", false, "Prešovský kraj"},
         {"Podtatranská knižnica, Poprad", "https://pppk.dawinci.sk", false, "Prešovský kraj"},
         {"Okresná knižnica D. Gutgesela, Bardejov", "https://bjkdg.dawinci.sk", false, "Prešovský kraj"},
+        {"Knižnica Jána Henkela, Levoča", "https://levoca.dawinci.sk", false, "Prešovský kraj"},
         {"Vihorlatská knižnica, Humenné", "https://hevk.dawinci.sk", false, "Prešovský kraj"},
         {"Ľubovnianska knižnica, Stará Ľubovňa", "https://sllk.dawinci.sk", false, "Prešovský kraj"},
         {"Podduklianska knižnica, Svidník", "https://skpk.dawinci.sk", false, "Prešovský kraj"},
@@ -152,25 +165,55 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Zemplínska knižnica, Michalovce", "https://michalovce.dawinci.sk", false, "Košický kraj"},
         {"Zemplínska knižnica, Trebišov", "https://trebisov.dawinci.sk", false, "Košický kraj"},
         {"Gemerská knižnica P. Dobšinského, Rožňava", "https://roznava.dawinci.sk", false, "Košický kraj"},
-        // Česko
-        {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz", false, ""},
-        {"Městská knihovna Děčín", "https://decin.tritius.cz", false, ""},
-        {"Městská knihovna Dobruška", "https://dobruska.tritius.cz", false, ""},
-        {"Krajská knihovna Vysočiny, Havlíčkův Brod", "https://tritius.kkvysociny.cz", true, ""},
-        {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz", false, ""},
-        {"Městská knihovna Kolín", "https://kolin.tritius.cz", true, ""},
-        {"Městská knihovna Most", "https://most.tritius.cz", false, ""},
-        {"Knihovna Náchod", "https://nachod.tritius.cz", true, ""},
-        {"Knihovna Vladislava Jindry, Nový Bor", "https://novybor.tritius.cz", false, ""},
-        {"Knihovna města Olomouce", "https://tritius.kmol.cz", false, ""},
-        {"Knihovna města Ostravy", "https://tritius.kmo.cz", true, ""},
-        {"Krajská knihovna v Pardubicích", "https://kkpce.tritius.cz", false, ""},
-        {"Městská knihovna Pelhřimov", "https://tritius.knih-pe.cz", true, ""},
-        {"Městská knihovna Telč", "https://mktelc.tritius.cz", true, ""},
-        {"Knihovna Třinec", "https://tritius.knihovnatrinec.cz", false, ""},
-        {"Knihovna BBB, Uherské Hradiště", "https://knihovnabbb.tritius.cz", false, ""},
-        {"Knihovna Ústeckého kraje, Ústí nad Labem", "https://tritius.knihovnauk.cz", false, ""},
-        {"Městská knihovna Vimperk", "https://vimperk.tritius.cz", false, ""},
+        // Jihočeský kraj
+        {"Městská knihovna v Českém Krumlově", "https://ckrumlov.tritius.cz", false, "Jihočeský kraj"},
+        {"Městská knihovna Vimperk", "https://vimperk.tritius.cz", false, "Jihočeský kraj"},
+        {"Městská knihovna Volyně", "https://volyne.tritius.cz", false, "Jihočeský kraj"},
+        // Jihomoravský kraj
+        {"Městská knihovna Moravský Krumlov", "https://mkrumlov.tritius.cz", false, "Jihomoravský kraj"},
+        // Karlovarský kraj
+        {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz", false, "Karlovarský kraj"},
+        {"Městská knihovna Karlovy Vary", "https://mkkv.tritius.cz", true, "Karlovarský kraj"},
+        // Kraj Vysočina
+        {"Krajská knihovna Vysočiny, Havlíčkův Brod", "https://tritius.kkvysociny.cz", true, "Kraj Vysočina"},
+        {"Městská knihovna Pelhřimov", "https://tritius.knih-pe.cz", true, "Kraj Vysočina"},
+        {"Městská knihovna Telč", "https://mktelc.tritius.cz", true, "Kraj Vysočina"},
+        {"Městská knihovna v Třebíči", "https://trebic.tritius.cz", true, "Kraj Vysočina"},
+        // Královéhradecký kraj
+        {"Městská knihovna Dobruška", "https://dobruska.tritius.cz", false, "Královéhradecký kraj"},
+        {"Knihovna Náchod", "https://nachod.tritius.cz", true, "Královéhradecký kraj"},
+        // Liberecký kraj
+        {"Městská knihovna J. Havlíčka, Jilemnice", "https://jilemnice.tritius.cz", false, "Liberecký kraj"},
+        {"Knihovna Vladislava Jindry, Nový Bor", "https://novybor.tritius.cz", false, "Liberecký kraj"},
+        // Moravskoslezský kraj
+        {"Městská knihovna Český Těšín", "https://ceskytesin.tritius.cz", false, "Moravskoslezský kraj"},
+        {"Knihovna Petra Bezruče v Opavě", "https://kpbo.tritius.cz", false, "Moravskoslezský kraj"},
+        {"Knihovna města Ostravy", "https://tritius.kmo.cz", true, "Moravskoslezský kraj"},
+        {"Knihovna Třinec", "https://tritius.knihovnatrinec.cz", false, "Moravskoslezský kraj"},
+        // Olomoucký kraj
+        {"Městská knihovna Litovel", "https://litovel.tritius.cz", false, "Olomoucký kraj"},
+        {"Knihovna města Olomouce", "https://tritius.kmol.cz", false, "Olomoucký kraj"},
+        // Pardubický kraj
+        {"Krajská knihovna v Pardubicích", "https://kkpce.tritius.cz", false, "Pardubický kraj"},
+        // Plzeňský kraj
+        {"Městská knihovna Horní Bříza", "https://hornibriza.tritius.cz", false, "Plzeňský kraj"},
+        // Středočeský kraj
+        {"Městská knihovna Kladno", "https://mkkl.tritius.cz", false, "Středočeský kraj"},
+        {"Městská knihovna Kolín", "https://kolin.tritius.cz", true, "Středočeský kraj"},
+        {"Městská knihovna Mělník", "https://melnik.tritius.cz", false, "Středočeský kraj"},
+        {"Městská knihovna Nymburk", "https://tritius.knihovnanymburk.cz", false, "Středočeský kraj"},
+        {"Městská knihovna Poděbrady", "https://tritius.knihovnapodebrady.cz", false, "Středočeský kraj"},
+        {"Městská knihovna Sedlčany", "https://sedlcany.tritius.cz", false, "Středočeský kraj"},
+        // Ústecký kraj
+        {"Městská knihovna Bílina", "https://tritius.knihovnabilina.cz", false, "Ústecký kraj"},
+        {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz", false, "Ústecký kraj"},
+        {"Městská knihovna Děčín", "https://decin.tritius.cz", false, "Ústecký kraj"},
+        {"Městská knihovna Jílové", "https://jilove.tritius.cz", false, "Ústecký kraj"},
+        {"Městská knihovna Most", "https://most.tritius.cz", false, "Ústecký kraj"},
+        {"Regionální knihovna Teplice", "https://tritius.knihovna-teplice.cz", false, "Ústecký kraj"},
+        {"Knihovna Ústeckého kraje, Ústí nad Labem", "https://tritius.knihovnauk.cz", false, "Ústecký kraj"},
+        // Zlínský kraj
+        {"Knihovna BBB, Uherské Hradiště", "https://knihovnabbb.tritius.cz", false, "Zlínský kraj"},
     };
     return list;
 }
@@ -187,14 +230,16 @@ bool catalogWebOnly(const std::string& url) {
     return false;
 }
 
-const std::vector<std::string>& catalogRegions() {
-    static const std::vector<std::string> list = [] {
-        std::vector<std::string> regions;
-        for (const auto& c : knownCatalogs())
-            if (*c.region && (regions.empty() || regions.back() != c.region)) regions.push_back(c.region);
-        return regions;
-    }();
-    return list;
+bool catalogCzech(const std::string& url) {
+    CatalogUrl u;
+    return parseCatalogUrl(url, u) && u.host.compare(u.host.size() - 3, 3, ".cz") == 0;
+}
+
+std::vector<std::string> catalogRegions(bool czech) {
+    std::vector<std::string> regions;
+    for (const auto& c : knownCatalogs())
+        if (catalogCzech(c.url) == czech && (regions.empty() || regions.back() != c.region)) regions.push_back(c.region);
+    return regions;
 }
 
 std::string catalogRegion(const std::string& url) {
