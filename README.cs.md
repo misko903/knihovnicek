@@ -97,22 +97,24 @@ výpůjček, proto potřebuje heslo do knihovny.
 Ověřené adresy (listopad 2026). ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
 že se v katalogu dají najít e-knihy k vypůjčení:
 
-| Knižnica / Knihovna / Library | Adresa / Address | Otestováno |
-| --- | --- | :---: |
-| Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |
-| Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |  |
-| Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |  |
-| Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
-| Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |  |
-| Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |  |
-| Městská knihovna Děčín | `https://decin.tritius.cz` |  |
-| Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |  |
-| Městská knihovna Most | `https://most.tritius.cz` |  |
-| Knihovna města Olomouce | `https://tritius.kmol.cz` |  |
-| Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |  |
-| Knihovna Třinec | `https://tritius.knihovnatrinec.cz` | ✅ |
-| Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |  |
-| Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |  |
+|  | Knižnica / Knihovna / Library | Adresa / Address | Otestováno |
+| :---: | --- | --- | :---: |
+|  | **Slovenské knihovny** |  |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg/40px-Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg.png" height="24" alt="Trenčín"></a> | Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Prievidza.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_Arms_of_Prievidza.svg/40px-Coat_of_Arms_of_Prievidza.svg.png" height="24" alt="Prievidza"></a> | Hornonitrianska knižnica v Prievidzi | `https://katalog.tsk.sk/library/hnkpd` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg/40px-Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg.png" height="24" alt="Považská Bystrica"></a> | Považská knižnica v Považskej Bystrici | `https://katalog.tsk.sk/library/kniznicapb` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/40px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="24" alt="Petržalka"></a> | Knižnica Petržalka, Bratislava | `https://petrzalka.tritius.sk` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Igl%C3%B3.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coa_Slovakia_Town_Igl%C3%B3.svg/40px-Coa_Slovakia_Town_Igl%C3%B3.svg.png" height="24" alt="Spišská Nová Ves"></a> | Spišská knižnica, Spišská Nová Ves | `https://snv.tritius.sk` |  |
+|  | **České knihovny** |  |  |
+| <a href="https://commons.wikimedia.org/wiki/File:ChomutovCoA.PNG"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/ChomutovCoA.PNG/40px-ChomutovCoA.PNG" height="24" alt="Chomutov"></a> | Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg/40px-Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg" height="24" alt="Děčín"></a> | Městská knihovna Děčín | `https://decin.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Karlovy_Vary_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Karlovy_Vary_COA.svg/40px-Karlovy_Vary_COA.svg.png" height="24" alt="Karlovy Vary"></a> | Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Most_CoA.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Most_CoA.gif/40px-Most_CoA.gif" height="24" alt="Most"></a> | Městská knihovna Most | `https://most.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg/40px-Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg.png" height="24" alt="Olomouc"></a> | Knihovna města Olomouce | `https://tritius.kmol.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Pardubice_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Pardubice_CoA_CZ.svg/40px-Pardubice_CoA_CZ.svg.png" height="24" alt="Pardubice"></a> | Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_T%C5%99inec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Coat_of_arms_of_T%C5%99inec.svg/40px-Coat_of_arms_of_T%C5%99inec.svg.png" height="24" alt="Třinec"></a> | Knihovna Třinec | `https://tritius.knihovnatrinec.cz` | ✅ |
+| <a href="https://commons.wikimedia.org/wiki/File:UH_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/UH_znak.png/40px-UH_znak.png" height="24" alt="Uherské Hradiště"></a> | Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg/40px-CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg.png" height="24" alt="Ústí nad Labem"></a> | Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |  |
 
 Tyto knihovny jsou přímo v menu. Adresa jiné knihovny s katalogem Tritius vypadá podobně (např. `https://tritius.<knihovna>.cz`
 nebo `…/library/<kód>`); pokud vám funguje, dejte vědět a přidáme ji sem.
@@ -124,6 +126,7 @@ V těchto katalozích se 30. 11. 2026 nenašly žádné e-knihy, které by šlo 
 
 | Knihovna | Adresa |
 | --- | --- |
+| **Slovenské knihovny** |  |
 | CTK v Myjave | `https://katalog.tsk.sk/library/ctk` |
 | GMAB v Trenčíne | `https://katalog.tsk.sk/library/gmab` |
 | HNM v Prievidzi | `https://katalog.tsk.sk/library/hnm` |
@@ -140,6 +143,7 @@ V těchto katalozích se 30. 11. 2026 nenašly žádné e-knihy, které by šlo 
 | Oravská knižnica, Dolný Kubín | `https://zsk.tritius.sk/library/dolnykubin` |
 | Turčianska knižnica v Martine | `https://zsk.tritius.sk/library/martin` |
 | Súborný katalóg Žilinského kraja | `https://zsk.tritius.sk/library/skzsk` |
+| **České knihovny** |  |
 | Obecní knihovna Bocanovice | `https://tritius.knihovnatrinec.cz/library/Obk_bocanovice` |
 | Bukovec | `https://tritius.knihovnatrinec.cz/library/bukovec` |
 | Dolní Lomná | `https://tritius.knihovnatrinec.cz/library/dolnilomna` |
@@ -217,6 +221,8 @@ který vytvořil **Tomáš Halman** ([@thalman](https://github.com/thalman)), p�
 
 Ikony: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Pictogrammers,
 Apache 2.0, viz `third_party/MDI-LICENSE`). JSON: [cJSON](https://github.com/DaveGamble/cJSON) (MIT).
+
+Znaky měst: [Wikimedia Commons](https://commons.wikimedia.org) (většinou volné dílo; znak Uherského Hradiště [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 
 ## Vývoj
 
