@@ -204,3 +204,17 @@ TEST(save_load_roundtrip) {
     t.merge({rent(6, "Zmazaná", ACTIVE)});
     CHECK_EQ(t.toDownload(NOW).size(), size_t(0));  // "deleted" survived the round trip
 }
+
+TEST(deleted_loans_can_be_downloaded_again) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "b", ACTIVE), rent(2, "A", ACTIVE), rent(3, "C", EXPIRED), rent(4, "D", ACTIVE)});
+    for (long long id : {1, 2, 3}) s.deleteBook(id, NOW);
+    auto d = s.deletedLoans(NOW);  // not the expired one, not the one still listed
+    CHECK_EQ(d.size(), size_t(2));
+    CHECK_EQ(d.front()->title, std::string("A"));
+    CHECK_EQ(s.toDownload(NOW).size(), size_t(1));  // never downloaded without asking
+    s.markDownloaded(1, "b.epub", "/d");
+    CHECK_EQ(s.deletedLoans(NOW).size(), size_t(1));
+    CHECK_EQ(s.visible().size(), size_t(2));
+}

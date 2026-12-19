@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <memory>
+#include <utility>
 
 #include "cJSON.h"
 #include "util.h"
@@ -103,13 +104,26 @@ void BookStore::merge(const std::vector<Rent>& rents, long long now) {
     }
 }
 
+namespace {
+std::vector<Book*> byTitle(std::vector<Book*> list) {
+    std::stable_sort(list.begin(), list.end(),
+                     [](const Book* a, const Book* b) { return toLower(a->title) < toLower(b->title); });
+    return list;
+}
+}  // namespace
+
 std::vector<Book*> BookStore::visible() {
     std::vector<Book*> list;
     for (auto& kv : books_)
         if (kv.second.status != Status::Deleted) list.push_back(&kv.second);
-    std::stable_sort(list.begin(), list.end(),
-                     [](const Book* a, const Book* b) { return toLower(a->title) < toLower(b->title); });
-    return list;
+    return byTitle(std::move(list));
+}
+
+std::vector<Book*> BookStore::deletedLoans(long long now) {
+    std::vector<Book*> list;
+    for (auto& kv : books_)
+        if (kv.second.status == Status::Deleted && !isExpired(kv.second, now)) list.push_back(&kv.second);
+    return byTitle(std::move(list));
 }
 
 std::vector<Book*> BookStore::toDownload(long long now) {

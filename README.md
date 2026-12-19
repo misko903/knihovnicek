@@ -196,7 +196,7 @@ Aplikácia zatiaľ:
   napr. Knihovna města Ostravy a Krajská knihovna Vysočiny.
 
 Aktívnu výpožičku, ktorej súbor zmažete, aplikácia skryje až do vypršania lehoty,
-takže sa už nesťahuje znova.
+takže sa už sama nesťahuje. Znova ju stiahnete cez **Moje výpožičky** → **Stiahnuť znova zmazané**.
 
 ## Pôvod a poďakovanie
 

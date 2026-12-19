@@ -269,6 +269,17 @@ void App::buildRows() {
                                  store_.fileExists(*b) ? Icon::BookFull : Icon::BookEmpty,
                                  [this, id] { bookMenu(id); }});
             }
+            auto deleted = store_.deletedLoans(now());
+            if (!deleted.empty()) {
+                std::vector<long long> ids;
+                std::vector<std::string> titles;
+                for (Book* b : deleted) {
+                    ids.push_back(b->palmId);
+                    titles.push_back(b->title);
+                }
+                rows_.push_back({Tf("deleted_again", static_cast<int>(ids.size())), joinList(titles),
+                                 [this, ids] { download(ids); }, Icon::Download});
+            }
             if (rows_.empty()) rows_.push_back({T("no_loans"), "", nullptr});
             break;
         }
@@ -945,6 +956,17 @@ void App::downloadNew(bool afterBorrow) {
     fetchLoans([this, afterBorrow] {
         std::vector<long long> ids;
         for (Book* b : store_.toDownload(now())) ids.push_back(b->palmId);
+        std::vector<long long> deleted;
+        for (Book* b : store_.deletedLoans(now())) deleted.push_back(b->palmId);
+        if (ids.empty() && !afterBorrow && !deleted.empty()) {
+            draw();
+            dialog(ICON_QUESTION, Tf("nothing_new_deleted", static_cast<int>(deleted.size())), T("download"), T("close"),
+                   nullptr, [this, deleted](int button) {
+                       draw();
+                       if (button == 1) download(deleted);
+                   });
+            return;
+        }
         if (ids.empty()) {
             draw();
             info(ICON_INFORMATION, T(afterBorrow ? "borrow_not_yet" : "nothing_new"));

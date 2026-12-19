@@ -36,6 +36,9 @@ public:
     std::vector<Book*> visible();
     // Visible, not expired, file not on disk.
     std::vector<Book*> toDownload(long long now);
+    // Deleted by the user but still on loan, sorted by title: they can be downloaded again
+    // (markDownloaded brings them back to the list).
+    std::vector<Book*> deletedLoans(long long now);
     // A missing or unparsable end time never counts as expired.
     bool isExpired(const Book& b, long long now) const;
     bool fileExists(const Book& b) const;

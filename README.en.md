@@ -195,7 +195,7 @@ For now the application:
   e.g. Knihovna města Ostravy and Krajská knihovna Vysočiny.
 
 An active loan whose file you delete is hidden until it expires, so it is not
-downloaded again.
+downloaded by itself. To get it back, use **My loans** → **Download deleted again**.
 
 ## Origin and credits
 

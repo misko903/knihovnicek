@@ -195,7 +195,7 @@ Aplikace zatím:
   např. Knihovna města Ostravy a Krajská knihovna Vysočiny.
 
 Aktivní výpůjčku, jejíž soubor smažete, aplikace skryje až do vypršení lhůty,
-takže se už znovu nestahuje.
+takže se už sama nestahuje. Znovu ji stáhnete přes **Moje výpůjčky** → **Stáhnout znovu smazané**.
 
 ## Původ a poděkování
 
