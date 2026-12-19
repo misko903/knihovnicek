@@ -44,7 +44,7 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, About, Folder, Results };
+    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
@@ -99,7 +99,8 @@ private:
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
     void chooseCatalog();   // menu: known libraries + a custom address
     void editCatalogUrl();
-    void searchDialog();
+    void openSearch();  // recent searches, or the keyboard when there are none
+    void searchDialog(const std::string& text);
     void runSearch(const std::string& query, int page);
     void confirmBorrow(const Work& w);
     void borrow(long long workId);
@@ -126,7 +127,6 @@ private:
     std::unique_ptr<KatalogClient> katalog_;
     SearchResult results_;    // Screen::Results
     LoanQuota quota_;         // e-loans left in the library catalogue, from the last loan download
-    std::string lastQuery_;
     std::string folderDir_;  // folder browser: current folder, "" = storage list
     bool started_ = false;
     std::unique_ptr<Task> task_;

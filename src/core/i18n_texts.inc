@@ -90,6 +90,8 @@
 {"continue", "Continue", "Pokračovat", "Pokračovať"},
 {"search", "Search the library", "Hledat v knihovně", "Vyhľadať v knižnici"},
 {"search_title", "Book title or author", "Název knihy nebo autor", "Názov knihy alebo autor"},
+{"search_new", "New search", "Nové hledání", "Nové hľadanie"},
+{"search_clear", "Clear history", "Vymazat historii", "Vymazať históriu"},
 {"searching", "Searching…", "Hledám…", "Hľadám…"},
 {"no_results", "Nothing found", "Nic nenalezeno", "Nič sa nenašlo"},
 {"no_ebooks_page", "No e-books on this page", "Na této straně nejsou e-knihy", "Na tejto strane nie sú e-knihy"},

@@ -227,7 +227,7 @@ void App::buildRows() {
     switch (screen_) {
         case Screen::Main: {
             int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
-            rows_.push_back({T("search"), catalogLabel(settings_.catUrl), [this] { searchDialog(); }, Icon::Search});
+            rows_.push_back({T("search"), catalogLabel(settings_.catUrl), [this] { openSearch(); }, Icon::Search});
             std::string loansNote = quotaText(quota_);
             if (soon > 0) loansNote += (loansNote.empty() ? "" : " · ") + Tf("expiring_n", soon);
             rows_.push_back({T("my_loans"), loansNote,
@@ -310,6 +310,18 @@ void App::buildRows() {
         case Screen::Folder:
             buildFolderRows();
             break;
+        case Screen::Search:
+            rows_.push_back({T("search_new"), "", [this] { searchDialog(""); }, Icon::Search});
+            for (const std::string& q : settings_.searchHistory)
+                rows_.push_back({q, "", [this, q] { runSearch(q, 1); }, Icon::Search, [this, q] { searchDialog(q); }});
+            rows_.push_back({T("search_clear"), "",
+                             [this] {
+                                 settings_.searchHistory.clear();
+                                 saveSettings();
+                                 show(Screen::Main);
+                             },
+                             Icon::Trash});
+            break;
         case Screen::Results: {
             std::string query = results_.query;
             int page = results_.page;
@@ -388,6 +400,7 @@ void App::draw() {
                         : screen_ == Screen::Settings ? T("settings")
                         : screen_ == Screen::About    ? T("about")
                         : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
+                        : screen_ == Screen::Search   ? T("search")
                         : screen_ == Screen::Results  ? resultsTitle()
                                                       : T("title");
     SetFont(titleFont, BLACK);
@@ -498,6 +511,9 @@ void App::back() {
                 folderDir_ = storageRoot(up).empty() ? "" : up;
                 show(Screen::Folder);
             }
+            break;
+        case Screen::Results:
+            show(settings_.searchHistory.empty() ? Screen::Main : Screen::Search);
             break;
         default:
             show(Screen::Main);
@@ -946,6 +962,7 @@ void App::confirmLogout() {
                if (button == 2) {
                    settings_.email.clear();
                    settings_.password.clear();
+                   settings_.searchHistory.clear();
                    saveSettings();
                    appLog("login forgotten");
                }
@@ -1311,20 +1328,27 @@ std::string App::resultsTitle() const {
     return withQuota(Tf("results", results_.total), quota_);
 }
 
-void App::searchDialog() {
+void App::openSearch() {
     if (settings_.catUrl.empty()) {
         info(ICON_INFORMATION, T("no_cat_url"));
         return;
     }
-    keyboard(T("search_title"), lastQuery_, false, [this](bool ok, const std::string& query) {
+    if (settings_.searchHistory.empty()) searchDialog("");
+    else show(Screen::Search);
+}
+
+void App::searchDialog(const std::string& text) {
+    keyboard(T("search_title"), text, false, [this](bool ok, const std::string& query) {
         draw();
-        if (!ok || query.empty()) return;
-        lastQuery_ = query;
-        runSearch(query, 1);
+        if (ok && !trim(query).empty()) runSearch(trim(query), 1);
     });
 }
 
 void App::runSearch(const std::string& query, int page) {
+    if (page == 1) {
+        settings_.rememberSearch(query);
+        saveSettings();
+    }
     if (!online()) return;
     KatalogClient* k = &katalog();
     auto result = std::make_shared<SearchResult>();

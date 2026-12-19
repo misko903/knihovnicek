@@ -85,3 +85,27 @@ TEST(settings_cat_limit_roundtrip) {
     CHECK_EQ(t.catLimit, 10);
     CHECK_EQ(t.catLimitUrl, s.catLimitUrl);
 }
+
+TEST(settings_search_history) {
+    kn::Settings s;
+    for (int i = 1; i <= 9; ++i) s.rememberSearch("q" + std::to_string(i));
+    CHECK_EQ(s.searchHistory.size(), kn::SEARCH_HISTORY_SIZE);
+    CHECK_EQ(s.searchHistory.front(), std::string("q9"));
+    CHECK_EQ(s.searchHistory.back(), std::string("q2"));
+    s.rememberSearch("  Q5 ");  // moves up, no duplicate
+    CHECK_EQ(s.searchHistory.size(), kn::SEARCH_HISTORY_SIZE);
+    CHECK_EQ(s.searchHistory[0], std::string("Q5"));
+    CHECK_EQ(s.searchHistory[1], std::string("q9"));
+    s.rememberSearch("   ");
+    CHECK_EQ(s.searchHistory[0], std::string("Q5"));
+}
+
+TEST(settings_search_history_saved) {
+    kn::Settings s, t;
+    t.parse(s.serialize());
+    CHECK(t.searchHistory.empty());
+    s.rememberSearch("Karel \xC4\x8C" "apek");
+    s.rememberSearch("a\\b=c");
+    t.parse(s.serialize());
+    CHECK(t.searchHistory == s.searchHistory);
+}

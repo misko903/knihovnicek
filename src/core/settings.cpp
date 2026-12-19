@@ -1,7 +1,10 @@
 #include "settings.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <sstream>
+
+#include "util.h"
 
 namespace kn {
 
@@ -37,6 +40,15 @@ std::string unescape(const std::string& s) {
 
 }  // namespace
 
+void Settings::rememberSearch(const std::string& query) {
+    std::string q = trim(query), key = toLower(q);
+    if (q.empty()) return;
+    auto& h = searchHistory;
+    h.erase(std::remove_if(h.begin(), h.end(), [&key](const std::string& s) { return toLower(s) == key; }), h.end());
+    h.insert(h.begin(), q);
+    if (h.size() > SEARCH_HISTORY_SIZE) h.resize(SEARCH_HISTORY_SIZE);
+}
+
 bool Settings::parse(const std::string& text) {
     *this = Settings();
     std::istringstream in(text);
@@ -57,6 +69,12 @@ bool Settings::parse(const std::string& text) {
         else if (key == "cat_pass") catPassword = value;
         else if (key == "cat_limit") catLimit = static_cast<int>(std::strtol(value.c_str(), nullptr, 10));
         else if (key == "cat_limit_url") catLimitUrl = value;
+        else if (key == "search_history") {
+            std::istringstream items(value);
+            std::string q;
+            while (std::getline(items, q) && searchHistory.size() < SEARCH_HISTORY_SIZE)
+                if (!q.empty()) searchHistory.push_back(q);
+        }
         else if (key == "update_skip") updateSkip = value;
         else if (key == "update_checked") updateChecked = std::strtoll(value.c_str(), nullptr, 10);
     }
@@ -64,12 +82,14 @@ bool Settings::parse(const std::string& text) {
 }
 
 std::string Settings::serialize() const {
+    std::string history;
+    for (const auto& q : searchHistory) history += (history.empty() ? "" : "\n") + q;
     return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
            "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
            "\nupdate_skip=" + escape(updateSkip) +
            "\nauto_download=" + (autoDownload ? "1" : "0") + "\nauto_clean=" + (autoClean ? "1" : "0") + "\ncat_url=" + escape(catUrl) +
            "\ncat_pass=" + escape(catPassword) + "\ncat_limit=" + std::to_string(catLimit) +
-           "\ncat_limit_url=" + escape(catLimitUrl) + "\n";
+           "\ncat_limit_url=" + escape(catLimitUrl) + "\nsearch_history=" + escape(history) + "\n";
 }
 
 }  // namespace kn

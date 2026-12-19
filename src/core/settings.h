@@ -1,8 +1,11 @@
 // Application settings, stored as plain "key=value" lines (values escape \\, \n and \r).
 #pragma once
 #include <string>
+#include <vector>
 
 namespace kn {
+
+const size_t SEARCH_HISTORY_SIZE = 8;
 
 extern const char* const DEFAULT_DIR;     // "/mnt/ext1/Knihovnicek"
 extern const char* const SETTINGS_PATH;   // "/mnt/ext1/system/config/knihovnicek.cfg"
@@ -18,9 +21,12 @@ struct Settings {
     std::string catUrl, catPassword;  // library catalogue (Tritius); it logs in with the same e-mail
     int catLimit = -1;                // e-loans allowed at once, read from catalogue catLimitUrl; -1 unknown
     std::string catLimitUrl;
+    std::vector<std::string> searchHistory;  // searches in the library, the newest first
     bool hasLogin() const { return !email.empty() && !password.empty(); }
     std::string catLogin() const { return email; }
     bool hasCatLogin() const { return !catLogin().empty() && !catPassword.empty(); }
+    // Puts the query first (once, whatever its case) and drops the oldest ones.
+    void rememberSearch(const std::string& query);
     bool parse(const std::string& text);
     std::string serialize() const;
 };

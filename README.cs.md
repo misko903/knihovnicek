@@ -74,6 +74,7 @@ můžete si e-knihu najít a vypůjčit přímo ve čtečce:
    **Vlastní adresa…**, stačí i bez `https://`). Pak zadejte **Heslo do knihovny**.
    Do katalogu se přihlašuje stejným e-mailem jako do Palmknihy.
 2. Na hlavní obrazovce ťukněte na **Hledat v knihovně** a zadejte název nebo autora.
+   Příště tam najdete poslední hledání: ťuknutím hledání zopakujete, podržením ho upravíte.
 3. Ťukněte na knihu a potvrďte **Půjčit**. Pak aplikace nabídne stažení nových
    výpůjček (nová výpůjčka se v Palmknihy někdy objeví až za chvíli).
 
