@@ -41,9 +41,11 @@ jobs:
           # The SDK's clang needs ncurses 5 (libtinfo.so.5), which Ubuntu 24.04 no longer ships:
           # install the package from Ubuntu 22.04. The release version stays in the pool;
           # its security updates (6.3-2ubuntu0.N) are removed when the next one comes out.
+          # The SHA256 comes from the signed index of the release (dists/jammy/InRelease).
           if [ ! -e /usr/lib/x86_64-linux-gnu/libtinfo.so.5 ]; then
             curl -sSfLo /tmp/libtinfo5.deb \
-              http://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2_amd64.deb
+              https://archive.ubuntu.com/ubuntu/pool/universe/n/ncurses/libtinfo5_6.3-2_amd64.deb
+            echo "d2597b5aec92a930cf549e1b429ad892595813e72ec7814685ea146a9fb715e5  /tmp/libtinfo5.deb" | sha256sum -c -
             sudo dpkg -i /tmp/libtinfo5.deb
           fi
           "$SDK/SDK-B288/bin/update_path.sh"
