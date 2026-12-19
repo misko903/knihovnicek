@@ -225,7 +225,7 @@ void App::buildRows() {
     switch (screen_) {
         case Screen::Main: {
             int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
-            rows_.push_back({T("search"), "", [this] { searchDialog(); }, Icon::Search});
+            rows_.push_back({T("search"), catalogLabel(settings_.catUrl), [this] { searchDialog(); }, Icon::Search});
             std::string loansNote = quotaText(quota_);
             if (soon > 0) loansNote += (loansNote.empty() ? "" : " · ") + Tf("expiring_n", soon);
             rows_.push_back({T("my_loans"), loansNote,

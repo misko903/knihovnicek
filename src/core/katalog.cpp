@@ -130,6 +130,13 @@ std::string catalogName(const std::string& url) {
     return std::string();
 }
 
+std::string catalogLabel(const std::string& url) {
+    std::string name = catalogName(url);
+    if (!name.empty()) return name;
+    const std::string scheme = "https://";
+    return url.compare(0, scheme.size(), scheme) == 0 ? url.substr(scheme.size()) : url;
+}
+
 int ebookArea(const CatalogUrl& u) {
     return u.host == "https://katalog.tsk.sk" && u.code == "vkmr" ? 701 : -1;
 }

@@ -278,3 +278,9 @@ TEST(active_eloans_unknown_when_list_is_not_complete) {
     html.replace(at, 10, "z celkom 12");  // more loans than this page lists: an active one may be missing
     CHECK_EQ(kn::parseActiveEloans(html), -1);
 }
+
+TEST(catalog_label_for_main_screen) {
+    CHECK_EQ(kn::catalogLabel("https://petrzalka.tritius.sk"), std::string("Knižnica Petržalka, Bratislava"));
+    CHECK_EQ(kn::catalogLabel("https://katalog.tsk.sk/library/gmab"), std::string("katalog.tsk.sk/library/gmab"));
+    CHECK_EQ(kn::catalogLabel(""), std::string(""));
+}

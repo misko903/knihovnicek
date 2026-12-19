@@ -27,6 +27,8 @@ struct KnownCatalog {
 const std::vector<KnownCatalog>& knownCatalogs();
 // Name of a known catalogue, "" for any other address.
 std::string catalogName(const std::string& url);
+// For the main screen: the name, or the address without https:// when it is not a known one; "" when unset.
+std::string catalogLabel(const std::string& url);
 // Catalogue "area" holding only e-books where it is known (701 for VKMR Trenčín), otherwise -1 (all).
 int ebookArea(const CatalogUrl& u);
 std::string urlEncode(const std::string& s);  // unreserved characters kept, space -> %20
