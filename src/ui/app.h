@@ -31,7 +31,7 @@ public:
     void pollTask();    // timer: updates the progress window, finishes the background task
     void cancelTask();  // the Cancel button of the progress window
     void pollUpdateCheck();  // timer: result of the automatic update check
-    void tryOpen();          // timer: opens openPath_, again when the reader is not ready yet
+    void tryOpen();          // timer: opens openPath_ after a restart, again when refused
     void pollBook();         // timer: description and cover of the book detail
 
     // State shared with the background task.
@@ -67,7 +67,9 @@ private:
     void buildRows();
     void buildFolderRows();
     void draw();
-    void drawMessage(const char* text);  // the only thing on the screen
+    void drawMessage(const char* text, const char* button = nullptr);  // the only thing on the screen
+    void drawButton(const char* text);  // the wide button at the bottom
+    bool onButton(int x, int y) const;
     void drawDetail();  // Screen::Detail below the header
     void drawCover();   // the cover box only
     void drawDescription();
@@ -101,6 +103,7 @@ private:
     void removeBook(long long palmId);
     void confirmLogout();
     void openBook(const std::string& path);
+    void cancelOpen();
     void deleteBook(long long palmId);
     void cleanExpired();
     void openFolderBrowser();
@@ -126,7 +129,7 @@ private:
     void installLauncher();
     bool finishUpdate();  // true when it shows a message (startActions follow it)
     void registerDesktop();
-    void restartApp();
+    bool restartApp();
     void saveBooks();
     void saveSettings();
     std::string resultsTitle() const;
@@ -157,7 +160,7 @@ private:
     std::vector<std::string> descPages_;  // desc_ cut for the screen, empty = not cut yet
     int descPage_ = 0, descY_ = 0, descH_ = 0;
     int coverX_ = 0, coverY_ = 0, coverW_ = 0, coverH_ = 0;
-    int buttonY_ = 0, buttonH_ = 0;  // the Borrow button
+    int buttonY_ = 0, buttonH_ = 0;  // the wide button (Borrow, Cancel)
     std::chrono::steady_clock::time_point detailShown_;
     LoanQuota quota_;         // e-loans left in the library catalogue, from the last loan download
     std::string folderDir_;  // folder browser: current folder, "" = storage list

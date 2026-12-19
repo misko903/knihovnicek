@@ -33,7 +33,8 @@ const char* const LOG_PATH = "/mnt/ext1/system/knihovnicek.log";
 const long MAX_LOG = 256 * 1024;
 const char* const CONFIG_DIR = "/mnt/ext1/system/config";
 const char* const COVER_PATH = "/tmp/knihovnicek-cover.jpg";  // LoadJPEG reads only files
-const int OPEN_TRIES = 6;         // with the pauses about 15 seconds
+const char* const OPEN_PATH = "/tmp/knihovnicek-open";  // the book to open after a restart (see openBook)
+const int OPEN_TRIES = 20;         // with the pauses about a minute
 const int OPEN_PAUSE_MS = 3000;
 const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
 
@@ -396,17 +397,19 @@ void App::buildFolderRows() {
 
 void App::draw() {
     if (task_) return;  // the system progress window is on top
-    if (!openPath_.empty()) {
-        drawMessage(T("opening_wait"));
-        return;
-    }
     width_ = ScreenWidth();
     height_ = ScreenHeight() - PanelHeight();
     margin_ = width_ / 25;
     headerH_ = height_ / 9;
     footerH_ = height_ / 11;
     rowH_ = height_ / 8;
+    buttonH_ = rowH_;
+    buttonY_ = height_ - margin_ - buttonH_;
     fonts(height_);
+    if (!openPath_.empty()) {
+        drawMessage(T("opening_wait"), T("cancel"));
+        return;
+    }
 
     buildRows();
     int page = pager_ ? pager_->page() : startPage_;
@@ -476,8 +479,6 @@ void App::draw() {
 // Cover on the left, title, authors, publisher and keywords next to it, then the description, the
 // e-loans left and the Borrow button at the bottom. Long texts are cut so that everything stays on one screen.
 void App::drawDetail() {
-    buttonH_ = rowH_;
-    buttonY_ = height_ - margin_ - buttonH_;
     coverX_ = margin_;
     coverY_ = headerH_ + margin_;
     coverW_ = width_ / 3;
@@ -514,9 +515,17 @@ void App::drawDetail() {
         SetFont(subFont, BLACK);
         DrawTextRect(margin_, quotaY, width_ - 2 * margin_, quotaH, left.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
     }
+    drawButton(T("borrow"));
+}
+
+void App::drawButton(const char* text) {
     FillArea(margin_, buttonY_, width_ - 2 * margin_, buttonH_, BLACK);
     SetFont(rowFont, WHITE);
-    DrawTextRect(margin_, buttonY_, width_ - 2 * margin_, buttonH_, T("borrow"), ALIGN_CENTER | VALIGN_MIDDLE);
+    DrawTextRect(margin_, buttonY_, width_ - 2 * margin_, buttonH_, text, ALIGN_CENTER | VALIGN_MIDDLE);
+}
+
+bool App::onButton(int x, int y) const {
+    return y >= buttonY_ && y < buttonY_ + buttonH_ && x >= margin_ && x < width_ - margin_;
 }
 
 // One page of the description; "1 / 3 ›" below it when there are more.
@@ -591,7 +600,12 @@ void App::cancelTask() {
 }
 
 void App::tap(int x, int y, bool hold) {
-    if (task_ || !pager_ || !openPath_.empty()) return;
+    if (task_) return;
+    if (!openPath_.empty()) {
+        if (onButton(x, y)) cancelOpen();
+        return;
+    }
+    if (!pager_) return;
     lastTapX_ = x;
     lastTapY_ = y;
     if (y < headerH_) {
@@ -609,7 +623,7 @@ void App::tap(int x, int y, bool hold) {
             turnDescription(x < width_ / 3 ? -1 : 1);
             return;
         }
-        if (y < buttonY_ || y >= buttonY_ + buttonH_ || x < margin_ || x >= width_ - margin_) return;
+        if (!onButton(x, y)) return;
         // the second tap of a double tap on a result must not borrow (an e-loan cannot be returned)
         if (std::chrono::steady_clock::now() - detailShown_ < std::chrono::milliseconds(1500)) return;
         InvertAreaBW(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
@@ -657,6 +671,8 @@ int App::onEvent(int type, int par1, int par2) {
     switch (type) {
         case EVT_INIT:
             setLang(currentLang() ? currentLang() : "");
+            if (readFile(OPEN_PATH, openPath_)) removeFile(OPEN_PATH);  // once, whatever happens next
+            if (!fileExistsOnDisk(openPath_)) openPath_.clear();
             SetPanelType(PANEL_ENABLED);
             appLog("start %s, lang %s, reader %s, firmware %s", KN_VERSION, orUnknown(currentLang()),
                    orUnknown(GetDeviceModel()), orUnknown(GetSoftwareVersion()));
@@ -667,7 +683,9 @@ int App::onEvent(int type, int par1, int par2) {
                 started_ = true;
                 installLauncher();
                 registerDesktop();
-                if (!finishUpdate()) later([this] { startActions(); });
+                if (finishUpdate()) openPath_.clear();  // its message goes first
+                else if (!openPath_.empty()) SetHardTimer("kn_open", openTimer, OPEN_PAUSE_MS);
+                else later([this] { startActions(); });
             }
             break;
         case EVT_POINTERDOWN:
@@ -687,10 +705,7 @@ int App::onEvent(int type, int par1, int par2) {
                 if (par1 == IV_KEY_BACK) cancelTask();
             } else if (!openPath_.empty()) {
                 if (par1 == IV_KEY_HOME) CloseApp();
-                if (par1 != IV_KEY_BACK) break;
-                appLog("open: given up by the user");
-                openPath_.clear();
-                draw();
+                else if (par1 == IV_KEY_BACK) cancelOpen();
             } else if (par1 == IV_KEY_BACK) {
                 back();
             } else if (par1 == IV_KEY_HOME) {
@@ -805,12 +820,13 @@ void App::askLogin(std::function<void()> then) {
     });
 }
 
-void App::drawMessage(const char* text) {
+void App::drawMessage(const char* text, const char* button) {
     int w = ScreenWidth(), h = ScreenHeight();
     fonts(h);
     ClearScreen();
     SetFont(rowFont, BLACK);
     DrawTextRect(w / 10, h / 4, w * 8 / 10, h / 3, text, ALIGN_CENTER | VALIGN_MIDDLE);
+    if (button) drawButton(button);
     FullUpdate();
 }
 
@@ -1070,36 +1086,55 @@ void App::removeBook(long long palmId) {
 }
 
 // The system reader starts on top of the applications only when this one is gone:
-// so it closes after a successful OpenBook. A book downloaded a moment ago may be refused until the
-// system has processed it (seen with a PDF), so a refused one is tried again for a while.
+// so it closes after a successful OpenBook. The firmware refuses (rc 1) a book downloaded by this very
+// process, however long it waits (30 tries in 2 minutes with a PDF), and opens it at once after a
+// restart of the application. So a refused book is opened by a new process (OPEN_PATH, tryOpen).
 void App::openBook(const std::string& path) {
     iv_filetype* ft = FileType(path.c_str());
     const char* handler = GetFileHandler(path.c_str());
     appLog("open %s (handler %s, program %s)", path.c_str(), handler ? handler : "-",
            ft && ft->program ? ft->program : "-");
-    openPath_ = path;
-    openTries_ = 0;
-    tryOpen();
+    int rc = OpenBook(path.c_str(), "", 0);
+    appLog("OpenBook rc=%d", rc);
+    if (rc == 0) {
+        CloseApp();
+        return;
+    }
+    if (writeFileAtomic(OPEN_PATH, path)) {
+        openPath_ = path;
+        draw();  // the waiting message stays until the new process draws its own
+        if (restartApp()) return;
+        openPath_.clear();
+        removeFile(OPEN_PATH);
+    }
+    draw();
+    info(ICON_WARNING, T("open_from_library"));
 }
 
 void App::tryOpen() {
     if (openPath_.empty()) return;
     int rc = OpenBook(openPath_.c_str(), "", 0);
     ++openTries_;
-    appLog("OpenBook rc=%d, try %d", rc, openTries_);
+    appLog("OpenBook after restart rc=%d, try %d", rc, openTries_);
     if (rc == 0) {
         openPath_.clear();
         CloseApp();
         return;
     }
     if (openTries_ < OPEN_TRIES) {
-        if (openTries_ == 1) draw();  // the waiting message
         SetHardTimer("kn_open", openTimer, OPEN_PAUSE_MS);
         return;
     }
     openPath_.clear();
     draw();
-    info(ICON_ERROR, Tf("cannot_open", rc));
+    info(ICON_WARNING, T("open_from_library"));
+}
+
+void App::cancelOpen() {
+    appLog("open: cancelled");
+    removeFile(OPEN_PATH);
+    openPath_.clear();
+    draw();
 }
 
 void App::deleteBook(long long palmId) {
@@ -1306,8 +1341,8 @@ void App::installUpdate(const Release& rel) {
             appLog("update: installed %s", rel.version.c_str());
             dialog(ICON_INFORMATION, Tf("update_done", rel.version.c_str()), T("restart"), T("later"), nullptr,
                    [this](int button) {
-                       if (button == 1) restartApp();
-                       else draw();
+                       if (button != 1) draw();
+                       else if (!restartApp()) CloseApp();
                    });
         });
 }
@@ -1315,8 +1350,8 @@ void App::installUpdate(const Release& rel) {
 // --- helpers ------------------------------------------------------------------------------
 
 // Starts the (just replaced) program as a new task and closes this one. NewTask is looked up at
-// run time (a firmware without it only closes the application).
-void App::restartApp() {
+// run time; false: this firmware cannot do it and the application still runs.
+bool App::restartApp() {
     using NewTaskFn = int (*)(const char*, const char* const[], const char*, const char*, const ibitmap*, unsigned int);
     auto newTask = reinterpret_cast<NewTaskFn>(dlsym(RTLD_DEFAULT, "NewTask"));
     int rc = -1;
@@ -1325,7 +1360,9 @@ void App::restartApp() {
         rc = newTask(APP_PATH, args, "knihovnicek", T("title"), nullptr, TASK_MAKEACTIVE);
     }
     appLog("restart: NewTask %s rc=%d", newTask ? "found" : "missing", rc);
+    if (rc < 0) return false;
     CloseApp();
+    return true;
 }
 
 // knihovnicek.app that is still the program (installed before the launcher, or replaced by the
