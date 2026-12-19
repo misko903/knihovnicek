@@ -15,7 +15,7 @@
 
 namespace kn {
 
-bool isDawinci(const CatalogUrl& u);  // any *.dawinci.sk and the known ones with their own domain
+bool isDawinci(const CatalogUrl& u);  // any *.dawinci.sk, the known ones with their own domain, or u.dawinci
 bool isDawinci(const std::string& url);  // CatalogUrl::text()
 
 std::string dwFormUrl(const CatalogUrl& u);

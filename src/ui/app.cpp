@@ -303,7 +303,7 @@ void App::buildRows() {
                                  [this] { chooseCatalog(); }, Icon::Search});
             }
             {
-                bool card = isDawinci(settings_.catUrl);
+                bool card = settings_.dawinci();
                 if (card)
                     rows_.push_back({T("cat_card"), settings_.catCard.empty() ? T("unset") : settings_.catCard,
                                      [this] { editText(T("cat_card"), &settings_.catCard, false); }, Icon::Key});
@@ -946,7 +946,7 @@ void App::fetchLoans(std::function<void()> then) {
     std::string email = settings_.email, password = settings_.password;
     // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
     bool askCatalog = !settings_.catUrl.empty() && !catalogWebOnly(settings_.catUrl) &&
-                      !isDawinci(settings_.catUrl) && settings_.hasCatLogin();
+                      !settings_.dawinci() && settings_.hasCatLogin();
     KatalogClient* k = askCatalog ? &katalog() : nullptr;
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
@@ -1648,9 +1648,7 @@ KatalogClient& App::katalog() {
     const std::string& url = settings_.catUrl;
     std::string user = settings_.catLogin();
     if (!katalog_ || !katalog_->sameAs(url, user, settings_.catPassword)) {
-        CatalogUrl u;
-        parseCatalogUrl(url, u);
-        katalog_.reset(new KatalogClient(u, user, settings_.catPassword, appLog));
+        katalog_.reset(new KatalogClient(settings_.catalog(), user, settings_.catPassword, appLog));
     }
     return *katalog_;
 }
@@ -1698,14 +1696,7 @@ void App::chooseKnownCatalog(const std::string& region) {
         draw();
         const auto& known = knownCatalogs();
         if (index >= 1 && index <= static_cast<int>(known.size())) {
-            settings_.setCatalog(known[index - 1].url);
-            quota_ = LoanQuota();  // loans of the other library
-            pending_.clear();
-            saveSettings();
-            appLog("catalog: %s", settings_.catUrl.c_str());
-            draw();
-            if (catalogWebOnly(settings_.catUrl))
-                info(ICON_INFORMATION, Tf("cat_web_only", settings_.catUrl.c_str()));
+            saveCatalog(known[index - 1].url, false);
         }
     });
 }
@@ -1720,13 +1711,51 @@ void App::editCatalogUrl() {
             info(ICON_WARNING, T("bad_cat_url"));
             return;
         }
-        settings_.setCatalog(u.text());
-        quota_ = LoanQuota();
-        pending_.clear();
-        saveSettings();
-        appLog("catalog: %s", settings_.catUrl.c_str());
-        draw();
+        if (!catalogName(u.text()).empty() || isDawinci(u)) saveCatalog(u.text(), false);
+        else detectCatalog(u);
     });
+}
+
+void App::detectCatalog(const CatalogUrl& u) {
+    if (!online()) return;
+    auto client = std::make_shared<KatalogClient>(u, "", "", appLog);
+    auto system = std::make_shared<CatalogSystem>(CatalogSystem::Unknown);
+    std::string url = u.text();
+    run(T("cat_checking"),
+        [client, system](Task& t, std::string& err) {
+            client->setCancel(&t.cancel);
+            return client->detect(*system, err);
+        },
+        [this, system, url](bool ok, const std::string& err) {
+            draw();
+            if (err == "cancelled") return;
+            if (ok && *system != CatalogSystem::Unknown) {
+                saveCatalog(url, *system == CatalogSystem::Dawinci);
+                return;
+            }
+            if (err == "cat_captcha") {  // only Tritius has it
+                saveCatalog(url, false);
+                info(ICON_INFORMATION, catalogErrorText(err));
+                return;
+            }
+            if (!ok) appLog("catalog not checked: %s", err.c_str());
+            std::string why = ok ? std::string(T("cat_unknown_system")) : T("cat_not_checked") + std::string("\n") + catalogErrorText(err);
+            dialog(ICON_WARNING, why, T("cancel"), T("cat_save_anyway"), nullptr, [this, url](int button) {
+                draw();
+                if (button == 2) saveCatalog(url, false);
+            });
+        });
+}
+
+void App::saveCatalog(const std::string& url, bool dawinci) {
+    settings_.setCatalog(url, dawinci);
+    katalog_.reset();      // the system may be another one at the same address
+    quota_ = LoanQuota();  // loans of the other library
+    pending_.clear();
+    saveSettings();
+    appLog("catalog: %s%s", url.c_str(), settings_.dawinci() ? " (DaWinci)" : "");
+    draw();
+    if (catalogWebOnly(url)) info(ICON_INFORMATION, Tf("cat_web_only", url.c_str()));
 }
 
 // "Výsledkov: 42 · požičané 1 z 10"
@@ -1836,9 +1865,8 @@ bool App::saveLater() {
 void App::loadBook() {
     // DaWinci lists no Palmknihy number: it is read from the page of the record first
     std::string record;
-    CatalogUrl library;
-    if (work_.palmId <= 0 && isDawinci(settings_.catUrl) && parseCatalogUrl(settings_.catUrl, library))
-        record = dwRecordUrl(library, work_.workId);
+    if (work_.palmId <= 0 && settings_.dawinci())
+        record = dwRecordUrl(settings_.catalog(), work_.workId);
     long long id = record.empty() ? work_.palmId : -work_.workId;
     if (id != 0 && bookId_ == id) return;  // loaded already or still loading
     if (bookJob_) bookJob_->cancel = true;
@@ -1948,12 +1976,12 @@ void App::detailButton() {
     switch (detailAction(&b)) {
         case BookAction::Borrow:
             if (settings_.hasCatLogin()) {
-                if (isDawinci(settings_.catUrl)) askDawinci(work_);
+                if (settings_.dawinci()) askDawinci(work_);
                 else borrow(work_);
                 return;
             }
             draw();  // the button is inverted
-            info(ICON_INFORMATION, T(isDawinci(settings_.catUrl) ? "no_card_login" : "no_cat_login"));
+            info(ICON_INFORMATION, T(settings_.dawinci() ? "no_card_login" : "no_cat_login"));
             return;
         case BookAction::Open:
             openBook(store_.filePath(*b));
@@ -2010,7 +2038,7 @@ void App::borrowFailed(bool posted, const std::string& err) {
         info(ICON_WARNING, T("borrow_unknown"));
     } else if (err != "cancelled") {
         appLog("borrow failed: %s", err.c_str());
-        bool card = err == "cat_bad_login" && isDawinci(settings_.catUrl);
+        bool card = err == "cat_bad_login" && settings_.dawinci();
         info(ICON_WARNING, card ? T("bad_card_login") : catalogErrorText(err));
     }
 }

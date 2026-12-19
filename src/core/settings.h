@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "dawinci.h"
+
 namespace kn {
 
 const size_t SEARCH_HISTORY_SIZE = 8;
@@ -20,13 +22,16 @@ struct Settings {
     bool autoClean = false;         // delete files of expired loans when the application starts
     std::string catUrl, catPassword;  // library catalogue; Tritius logs in with the same e-mail,
     std::string catCard;              // DaWinci with the number of the library card
+    bool catDawinci = false;          // catUrl was typed and its page is a DaWinci one
     int catLimit = -1;                // e-loans allowed at once, read from catalogue catLimitUrl; -1 unknown
     std::string catLimitUrl;
     std::vector<std::string> searchHistory;  // searches in the library, the newest first
     bool hasLogin() const { return !email.empty() && !password.empty(); }
     std::string catLogin() const;
     // Another catalogue: the card number belongs to the former library and must not be sent to this one.
-    void setCatalog(const std::string& url);
+    void setCatalog(const std::string& url, bool dawinci = false);
+    bool dawinci() const { return isDawinci(catalog()); }
+    CatalogUrl catalog() const;  // catUrl with what is known about it
     bool hasCatLogin() const { return !catLogin().empty() && !catPassword.empty(); }
     // Puts the query first (once, whatever its case) and drops the oldest ones.
     void rememberSearch(const std::string& query);

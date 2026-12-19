@@ -21,6 +21,8 @@ public:
     bool sameAs(const std::string& urlText, const std::string& user, const std::string& password) const;
     void setCancel(const std::atomic<bool>* cancel) { http_.setCancel(cancel); }
 
+    // What runs at the address, from its home page. Errors as search; "cat_captcha" is a Tritius one.
+    bool detect(CatalogSystem& system, std::string& err);
     // Pages without e-books are passed over in the direction of step (1 or -1), at most MAX_SKIPPED_PAGES.
     // Errors: "cat_bot_check", "cat_captcha", "Katalog: HTTP <code>", curl errors, "cancelled".
     bool search(const std::string& query, int page, SearchResult& out, std::string& err, int step = 1);

@@ -14,6 +14,7 @@ struct CatalogUrl {
     std::string host;  // "https://katalog.tsk.sk" (always https, lower-case host, no trailing /)
     std::string path;  // "/library/vkmr" or "" (catalogue at the root)
     std::string code;  // "vkmr" or ""; posted as "wd" at login
+    bool dawinci = false;  // found to be a DaWinci catalogue although its address does not say so (isDawinci)
     std::string text() const { return host + path; }
 };
 
@@ -48,6 +49,8 @@ std::string findCsrf(const std::string& html);
 // A redirect to the anti-bot page (i-am-not-a-robot / i-am-a-robot).
 bool isBotCheck(const std::string& location);
 // A redirect to the CAPTCHA page (/challenge), which only a person in a web browser can pass.
+enum class CatalogSystem { Tritius, Dawinci, Unknown };
+CatalogSystem classifyCatalog(const std::string& homePage);
 bool isCaptcha(const std::string& location);
 std::string stripQuery(const std::string& url);  // also drops ";jsessionid=..." (logs never hold the session)
 // Location of a redirect as an absolute URL ("/x" -> "<host>/x").

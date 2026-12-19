@@ -241,6 +241,13 @@ bool isBotCheck(const std::string& location) {
 
 std::string stripQuery(const std::string& url) { return url.substr(0, url.find_first_of("?;")); }
 
+CatalogSystem classifyCatalog(const std::string& homePage) {
+    if (contains(homePage, "/dwjava/")) return CatalogSystem::Dawinci;  // the scripts of every DaWinci page
+    // a library's website may only link to its Tritius: the catalogue itself has forms with the token
+    if (contains(toLower(homePage), "tritius") && !findCsrf(homePage).empty()) return CatalogSystem::Tritius;
+    return CatalogSystem::Unknown;
+}
+
 bool isCaptcha(const std::string& location) {
     const std::string page = "/challenge";
     std::string path = stripQuery(location);

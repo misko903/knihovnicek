@@ -48,7 +48,7 @@ rovnako aj nová ikona po aktualizácii aplikácie.
 | --- | --- |
 | E-mail (Palmknihy a mestská knižnica) | e-mail, ktorým sa prihlasujete do Palmknihy aj do mestskej knižnice |
 | Heslo Palmknihy | heslo do účtu Palmknihy |
-| Mestská knižnica – katalóg | nepovinné – výber z overených knižníc alebo **Vlastná adresa…** katalógu Tritius (pozri [Vyhľadávanie v knižnici](#vyhľadávanie-v-knižnici)) |
+| Mestská knižnica – katalóg | nepovinné – výber z overených knižníc alebo **Vlastná adresa…** katalógu Tritius alebo DaWinci (pozri [Vyhľadávanie v knižnici](#vyhľadávanie-v-knižnici)) |
 | Heslo do knižnice (väčšinou rodné číslo) | heslo, ktorým sa prihlasujete na webe knižnice – väčšinou rodné číslo; bez neho sa dá len hľadať, nie požičať |
 | Číslo preukazu do knižnice | len pri knižniciach so systémom DaWinci (pozri [Požičanie v knižniciach s DaWinci](#požičanie-v-knižniciach-s-dawinci)) |
 | Priečinok | kam sa sťahujú knihy; predvolene `Knihovnicek` vo vnútornej pamäti |
@@ -241,9 +241,10 @@ Ak vaša knižnica nie je v menu, adresu jej katalógu zistíte takto:
 
 1. Na webovej stránke knižnice otvorte **on-line katalóg** (odkaz býva nazvaný „Katalóg“,
    „On-line katalóg“ alebo „Vyhľadávanie“).
-2. Overte, že je to **Tritius**: na karte prehliadača je napísané „Katalóg Tritius | …“
-   a v pätičke stránky „© Tritius Solutions“. Iné katalógy (napr. Clavius, KOHA, DaWinci,
-   ARL, Verbis/Portaro) Knihovníček nevie; výnimkou sú knižnice so systémom DaWinci označené 🔍 v [tabuľke](#overené-knižnice).
+2. Overte, že je to **Tritius** alebo **DaWinci**; po zadaní adresy to skontroluje aj Knihovníček. Tritius má
+   na karte prehliadača napísané „Katalóg Tritius | …“ a v pätičke stránky „© Tritius Solutions“, DaWinci
+   máva v adrese `dawinci.sk` alebo `?fn=`. Iné katalógy (napr. Clavius, KOHA, ARL, Verbis/Portaro)
+   Knihovníček nevie.
 3. Skopírujte adresu z riadku prehliadača:
    - ak obsahuje `/library/<kód>`, stačí po kód, napr. `https://katalog.tsk.sk/library/vkmr`,
    - inak stačí začiatok, napr. `https://tritius.knihovnatrinec.cz`.
@@ -253,7 +254,8 @@ Ak vaša knižnica nie je v menu, adresu jej katalógu zistíte takto:
    Pri e-knihách, ktoré sa dajú požičať, je tlačidlo **Požičať E-knihu**. Ak tam nie je,
    Knihovníček v tomto katalógu nič na požičanie nenájde.
 5. V Knihovníčku zvoľte **Nastavenia → Mestská knižnica – katalóg → Vlastná adresa…**, zadajte adresu
-   a potom **Heslo do knižnice** (prihlasuje sa rovnakým e-mailom ako do Palmknihy).
+   a potom **Heslo do knižnice** (prihlasuje sa rovnakým e-mailom ako do Palmknihy,
+   pri systéme DaWinci [číslom preukazu](#požičanie-v-knižniciach-s-dawinci)).
 
 Ak vám iná knižnica funguje, napíšte nám ju v [Issues](../../issues) a pridáme ju do menu.
 
@@ -298,7 +300,7 @@ Aplikácia zatiaľ:
 
 - beží na PocketBookoch s firmvérom 6.x (pozri [Otestované čítačky](#otestované-čítačky)),
 - pracuje len s e-knihami (audioknihy preskakuje),
-- vyhľadáva len v katalógoch Tritius a v knižniciach so systémom DaWinci označených 🔍 (v nich nevie zistiť, koľko e-kníh máte práve požičaných),
+- vyhľadáva len v katalógoch Tritius a DaWinci (v druhých nevie zistiť, koľko e-kníh máte práve požičaných),
 - nevie pracovať s katalógmi Tritius chránenými overením „Human Verification“ (CAPTCHA) –
   pozri [Knižnice s CAPTCHA](#knižnice-s-captcha).
 

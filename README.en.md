@@ -48,7 +48,7 @@ restarting the e-reader; so does a new icon after the application is updated.
 | --- | --- |
 | E-mail (Palmknihy and city library) | the e-mail you use for Palmknihy and for your city library |
 | Palmknihy password | your Palmknihy account password |
-| City library – catalogue | optional – pick one of the verified libraries or a **Custom address…** of a Tritius catalogue (see [Searching the library](#searching-the-library)) |
+| City library – catalogue | optional – pick one of the verified libraries or a **Custom address…** of a Tritius or DaWinci catalogue (see [Searching the library](#searching-the-library)) |
 | Library password (usually your birth number) | the password you use on the library's website – usually your birth number; without it you can search but not borrow |
 | Library card number | only for DaWinci libraries (see [Borrowing from DaWinci libraries](#borrowing-from-dawinci-libraries)) |
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
@@ -240,9 +240,10 @@ If your library is not in the menu, find the address of its catalogue like this:
 
 1. On your library's website, open the **online catalogue** (the link is usually called
    "Katalóg", "Katalog", "On-line katalóg" or "Vyhľadávanie/Vyhledávání").
-2. Check that it is **Tritius**: the browser tab says "Katalóg Tritius | …" or
-   "Katalog Tritius | …" and the page footer says "© Tritius Solutions". Other catalogues
-   (e.g. Clavius, KOHA, DaWinci, ARL, Verbis/Portaro) are not supported, except the DaWinci libraries marked 🔍 in the [table](#verified-libraries).
+2. Check that it is **Tritius** or **DaWinci**; Knihovníček checks it too once you enter the address. With Tritius
+   the browser tab says "Katalóg Tritius | …" or "Katalog Tritius | …" and the page footer says
+   "© Tritius Solutions"; DaWinci usually has `dawinci.sk` or `?fn=` in the address. Other catalogues
+   (e.g. Clavius, KOHA, ARL, Verbis/Portaro) are not supported.
 3. Copy the address from the browser's address bar:
    - if it contains `/library/<code>`, keep it up to the code, e.g. `https://katalog.tsk.sk/library/vkmr`,
    - otherwise the beginning is enough, e.g. `https://tritius.knihovnatrinec.cz`.
@@ -252,7 +253,8 @@ If your library is not in the menu, find the address of its catalogue like this:
    E-books that can be borrowed have a **Požičať E-knihu / Půjčit E-knihu** button. Without it,
    Knihovníček finds nothing to borrow in that catalogue.
 5. In Knihovníček choose **Settings → City library – catalogue → Custom address…**, enter the address
-   and then the **Library password** (the login uses the same e-mail as Palmknihy).
+   and then the **Library password** (the login uses the same e-mail as Palmknihy,
+   or the [library card number](#borrowing-from-dawinci-libraries) with DaWinci).
 
 If another library works for you, tell us in [Issues](../../issues) and we will add it to the menu.
 
@@ -296,7 +298,7 @@ For now the application:
 
 - runs on PocketBooks with firmware 6.x (see [Tested e-readers](#tested-e-readers)),
 - works with e-books only (audiobooks are skipped),
-- searches Tritius catalogues and the DaWinci libraries marked 🔍 only (it cannot tell how many e-books you have borrowed in the latter),
+- searches Tritius and DaWinci catalogues only (it cannot tell how many e-books you have borrowed in the latter),
 - cannot use Tritius catalogues protected by a "Human Verification" check (CAPTCHA),
   see [Libraries with a CAPTCHA](#libraries-with-a-captcha).
 

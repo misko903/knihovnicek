@@ -94,6 +94,24 @@ TEST(settings_dawinci_login_is_the_card) {
     CHECK_EQ(t.catLogin(), std::string("a@b.sk"));
 }
 
+TEST(settings_typed_dawinci_catalog) {
+    kn::Settings s;
+    s.email = "a@b.sk";
+    s.setCatalog("https://katalog.example.sk", true);
+    s.catCard = "123";
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK(t.dawinci());
+    CHECK(kn::isDawinci(t.catalog()));
+    CHECK_EQ(t.catLogin(), std::string("123"));
+    t.setCatalog("https://katalog.example.sk");  // found to be Tritius later
+    CHECK(!t.dawinci());
+    CHECK_EQ(t.catLogin(), std::string("a@b.sk"));
+    CHECK(!kn::Settings().dawinci());
+    t.setCatalog("https://kpoh.dawinci.sk");  // known by its address
+    CHECK(t.dawinci());
+}
+
 TEST(settings_cat_limit_roundtrip) {
     kn::Settings s;
     CHECK_EQ(s.catLimit, -1);

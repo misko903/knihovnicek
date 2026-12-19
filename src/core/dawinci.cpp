@@ -127,6 +127,7 @@ Work parseRecord(const std::string& block) {
 }  // namespace
 
 bool isDawinci(const CatalogUrl& u) {
+    if (u.dawinci) return true;
     const std::string domain = ".dawinci.sk";
     if (u.host.size() > domain.size() && u.host.compare(u.host.size() - domain.size(), domain.size(), domain) == 0)
         return true;

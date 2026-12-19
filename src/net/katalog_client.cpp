@@ -118,6 +118,21 @@ bool KatalogClient::login(std::string& err) {
     }
 }
 
+bool KatalogClient::detect(CatalogSystem& system, std::string& err) {
+    HttpResponse r;
+    system = CatalogSystem::Unknown;
+    if (!get(url_.text() + "/", r, err)) return false;
+    if (r.code != 200) {
+        err = httpError(r.code);
+        return false;
+    }
+    system = classifyCatalog(r.body);
+    if (log_)
+        log_("catalog system of %s: %s", url_.text().c_str(),
+             system == CatalogSystem::Dawinci ? "DaWinci" : system == CatalogSystem::Tritius ? "Tritius" : "unknown");
+    return true;
+}
+
 bool KatalogClient::search(const std::string& query, int page, SearchResult& out, std::string& err,
                            int step) {
     if (isDawinci(url_)) return searchDawinci(query, page, out, err);
