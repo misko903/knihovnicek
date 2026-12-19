@@ -39,6 +39,7 @@ bool dialogOpen = false;  // a Dialog is on screen
 char kbdBuf[512];
 ifont* titleFont = nullptr;
 ifont* rowFont = nullptr;
+ifont* boldFont = nullptr;
 ifont* subFont = nullptr;
 
 void laterTrampoline() {
@@ -116,16 +117,13 @@ void dialogTrampoline(int button) {
 }
 
 void dialog(int icon, const std::string& text, const char* b1, const char* b2, const char* b3,
-            std::function<void(int)> done, const std::string& title = "") {
-    // The dialog's body is plain text; its heading is the only part drawn in bold.
-    static std::string heading;
-    heading = title.empty() ? T("title") : title;
+            std::function<void(int)> done) {
     dialogDone = std::move(done);
     dialogOpen = true;
     if (b3)
-        Dialog3(icon, heading.c_str(), text.c_str(), b1, b2, b3, dialogTrampoline);
+        Dialog3(icon, T("title"), text.c_str(), b1, b2, b3, dialogTrampoline);
     else
-        Dialog(icon, heading.c_str(), text.c_str(), b1, b2, dialogTrampoline);
+        Dialog(icon, T("title"), text.c_str(), b1, b2, dialogTrampoline);
 }
 
 void info(int icon, const std::string& text) { dialog(icon, text, T("close"), nullptr, nullptr, nullptr); }
@@ -170,6 +168,7 @@ void fonts(int h) {
     appLog("fonts: using %s", medium.c_str());
     titleFont = OpenFont(medium.c_str(), h / 25, 1);
     rowFont = OpenFont(medium.c_str(), h / 32, 1);
+    boldFont = OpenFont(DEFAULTFONTB, h / 32, 1);
     subFont = OpenFont(DEFAULTFONT, h / 40, 1);
 }
 
@@ -232,7 +231,7 @@ void App::buildRows() {
             rows_.push_back({T("download_new"), "", [this] { downloadNew(); }, Icon::Download});
             rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
             rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }, Icon::Gear});
-            rows_.push_back({T("about"), "", [this] { about(); }, Icon::Info});
+            rows_.push_back({T("about"), "", [this] { show(Screen::About); }, Icon::Info});
             rows_.push_back({T("exit_app"), "", [] { CloseApp(); }, Icon::Exit});
             break;
         }
@@ -294,6 +293,14 @@ void App::buildRows() {
             if (settings_.hasLogin())
                 rows_.push_back({T("logout"), T("logout_sub"), [this] { confirmLogout(); }, Icon::Logout});
             break;
+        case Screen::About: {
+            Row name{std::string(T("title")) + " " + KN_VERSION, T("about_text"), nullptr, Icon::Info, nullptr};
+            name.bold = true;
+            rows_.push_back(name);
+            rows_.push_back({"GitHub", "https://github.com/misko903/knihovnicek", nullptr, Icon::Books});
+            rows_.push_back({T("check_updates"), "", [this] { checkUpdateNow(); }, Icon::Update});
+            break;
+        }
         case Screen::Folder:
             buildFolderRows();
             break;
@@ -373,6 +380,7 @@ void App::draw() {
     ClearScreen();
     std::string title = screen_ == Screen::Loans      ? withQuota(T("my_loans"), quota_)
                         : screen_ == Screen::Settings ? T("settings")
+                        : screen_ == Screen::About    ? T("about")
                         : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
                         : screen_ == Screen::Results  ? resultsTitle()
                                                       : T("title");
@@ -401,7 +409,7 @@ void App::draw() {
             SetFont(rowFont, row.action ? BLACK : DGRAY);
             DrawTextRect(x, y, w, rowH_, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
         } else {
-            SetFont(rowFont, BLACK);
+            SetFont(row.bold ? boldFont : rowFont, BLACK);
             DrawTextRect(x, y + rowH_ / 10, w, rowH_ / 2, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
             SetFont(subFont, DGRAY);
             DrawTextRect(x, y + rowH_ / 2, w, rowH_ * 2 / 5, row.subtitle.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
@@ -973,14 +981,6 @@ void App::newFolder() {
         folderDir_ = path;
         show(Screen::Folder);
     });
-}
-
-void App::about() {
-    // Name and version go in the dialog's heading, which the firmware draws in bold
-    dialog(ICON_INFORMATION, T("about_text"), T("check_updates"), T("close"), nullptr, [this](int button) {
-        draw();
-        if (button == 1) checkUpdateNow();
-    }, std::string(T("title")) + " " + KN_VERSION);
 }
 
 // --- updates ------------------------------------------------------------------------------

@@ -44,12 +44,13 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, Folder, Results };
+    enum class Screen { Main, Loans, Settings, About, Folder, Results };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
         Icon icon = Icon::None;
         std::function<void()> hold;  // long press; none -> the same as a tap
+        bool bold = false;           // title in bold (only drawn for rows with a subtitle)
     };
     struct Result {
         long long palmId;
@@ -94,7 +95,6 @@ private:
     void cleanExpired();
     void openFolderBrowser();
     void newFolder();
-    void about();
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
     void chooseCatalog();   // menu: known libraries + a custom address

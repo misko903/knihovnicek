@@ -37,7 +37,7 @@
 {"file_deleted", "File deleted", "Soubor smazán", "Súbor zmazaný"},
 {"unset", "(not set)", "(nenastaveno)", "(nenastavené)"},
 {"about", "About", "O aplikaci", "O aplikácii"},
-{"about_text", "Loans of e-books from libraries via Palmknihy.\nhttps://github.com/misko903/knihovnicek", "Výpůjčky e-knih z knihoven přes Palmknihy.\nhttps://github.com/misko903/knihovnicek", "Výpožičky e-kníh z knižníc cez Palmknihy.\nhttps://github.com/misko903/knihovnicek"},
+{"about_text", "Loans of e-books from libraries via Palmknihy.", "Výpůjčky e-knih z knihoven přes Palmknihy.", "Výpožičky e-kníh z knižníc cez Palmknihy."},
 {"folder_not_writable", "Cannot write to this folder, the previous one is kept:\n%s", "Do této složky nelze zapisovat, zůstává původní:\n%s", "Do tohto priečinka sa nedá zapisovať, zostáva pôvodný:\n%s"},
 {"probe_ok", "Palmknihy login works. Loans: %d", "Přihlášení do Palmknihy funguje. Výpůjčky: %d", "Prihlásenie do Palmknihy funguje. Výpožičky: %d"},
 {"connecting", "Connecting to the network…", "Připojování k síti…", "Pripájam sa k sieti…"},
