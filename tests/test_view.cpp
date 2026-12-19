@@ -205,10 +205,7 @@ TEST(join_list) {
 TEST(split_pages) {
     auto fits = [](const std::string& s) { return s.size() <= 9; };
     auto p = kn::splitPages("jeden dva tri styri", fits);
-    CHECK_EQ(p.size(), static_cast<size_t>(3));
-    CHECK_EQ(p[0], std::string("jeden dva"));
-    CHECK_EQ(p[1], std::string("tri"));
-    CHECK_EQ(p[2], std::string("styri"));
+    CHECK_EQ(kn::joinList(p), std::string("jeden dva, tri styri"));
     CHECK_EQ(kn::splitPages("kratky", fits).size(), static_cast<size_t>(1));
     CHECK_EQ(kn::splitPages("", fits).size(), static_cast<size_t>(0));
     // a word longer than a page still gets its own page

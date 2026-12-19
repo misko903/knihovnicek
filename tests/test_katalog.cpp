@@ -312,3 +312,26 @@ TEST(description_from_json_ld) {
     CHECK_EQ(kn::parseDescription("<script type=\"application/ld+json\">{\"description\":\"x\"}"), std::string(""));
     CHECK_EQ(kn::parseDescription(""), std::string(""));
 }
+
+TEST(jpeg_size) {
+    int w = 0, h = 0;
+    // SOI, an APP0 segment of 4 bytes, SOF0 with 500 x 322 (height first)
+    std::string jpg("\xFF\xD8\xFF\xE0\x00\x04\x00\x00\xFF\xC0\x00\x11\x08\x01\xF4\x01\x42\x03", 18);
+    CHECK(kn::jpegSize(jpg, w, h));
+    CHECK_EQ(w, 322);
+    CHECK_EQ(h, 500);
+    CHECK(!kn::jpegSize(jpg.substr(0, 12), w, h));
+    CHECK(!kn::jpegSize("", w, h));
+}
+
+TEST(fit_into_box) {
+    int w = 322, h = 500;
+    kn::fitInto(357, 535, w, h);  // narrower than the box
+    CHECK_EQ(w, 344);
+    CHECK_EQ(h, 535);
+    w = 400;
+    h = 400;
+    kn::fitInto(357, 535, w, h);
+    CHECK_EQ(w, 357);
+    CHECK_EQ(h, 357);
+}

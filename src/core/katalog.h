@@ -82,6 +82,10 @@ std::string bookPageUrl(long long palmId);
 std::string parseDescription(const std::string& html);
 // Do the bytes start like a JPEG? (The server answers errors with JSON.)
 bool isJpeg(const std::string& data);
+// Size of the picture from the JPEG header; false when it is not there.
+bool jpegSize(const std::string& data, int& width, int& height);
+// Largest size with the proportions of width x height that fits into boxW x boxH.
+void fitInto(int boxW, int boxH, int& width, int& height);
 
 // How many e-books the reader may still borrow: limit at once (-1 unknown) and active e-loans (-1 unknown).
 struct LoanQuota {

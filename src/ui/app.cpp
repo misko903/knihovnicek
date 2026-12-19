@@ -1571,7 +1571,10 @@ void App::pollBook() {
     }
     bookJob_.reset();
     if (!job->cover.empty()) {
-        if (writeFileAtomic(COVER_PATH, job->cover)) cover_ = LoadJPEG(COVER_PATH, coverW_, coverH_, 100, 100, 1);
+        // LoadJPEG returned exactly the requested size for any cover, so the proportions are kept here
+        int w = coverW_, h = coverH_;
+        if (jpegSize(job->cover, w, h)) fitInto(coverW_, coverH_, w, h);
+        if (writeFileAtomic(COVER_PATH, job->cover)) cover_ = LoadJPEG(COVER_PATH, w, h, 100, 100, 0);
         else job->coverErr = std::string("cannot write ") + COVER_PATH;
         removeFile(COVER_PATH);
         if (!cover_ && job->coverErr.empty()) job->coverErr = "LoadJPEG failed";

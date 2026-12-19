@@ -530,4 +530,33 @@ std::string parseDescription(const std::string& html) {
 
 bool isJpeg(const std::string& data) { return data.size() > 3 && data.compare(0, 3, "\xFF\xD8\xFF") == 0; }
 
+bool jpegSize(const std::string& data, int& width, int& height) {
+    if (!isJpeg(data)) return false;
+    auto byte = [&data](size_t i) { return static_cast<int>(static_cast<unsigned char>(data[i])); };
+    size_t pos = 2;
+    while (pos + 9 <= data.size() && byte(pos) == 0xFF) {
+        int marker = byte(pos + 1), length = byte(pos + 2) * 256 + byte(pos + 3);
+        // the frame headers SOF0..SOF15; C4, C8 and CC are something else
+        if (marker >= 0xC0 && marker <= 0xCF && marker != 0xC4 && marker != 0xC8 && marker != 0xCC) {
+            height = byte(pos + 5) * 256 + byte(pos + 6);
+            width = byte(pos + 7) * 256 + byte(pos + 8);
+            return width > 0 && height > 0;
+        }
+        if (length < 2) return false;
+        pos += 2 + static_cast<size_t>(length);
+    }
+    return false;
+}
+
+void fitInto(int boxW, int boxH, int& width, int& height) {
+    long long w = width, h = height;
+    if (w * boxH > h * boxW) {
+        width = boxW;
+        height = std::max(1, static_cast<int>(h * boxW / w));
+    } else {
+        height = boxH;
+        width = std::max(1, static_cast<int>(w * boxH / h));
+    }
+}
+
 }  // namespace kn
