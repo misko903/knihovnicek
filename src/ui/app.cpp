@@ -302,7 +302,7 @@ void App::buildRows() {
                                  settings_.catUrl.empty() ? T("unset") : name.empty() ? settings_.catUrl : name,
                                  [this] { chooseCatalog(); }, Icon::Search});
             }
-            {
+            if (!settings_.arl()) {  // no password there: the app does not log in
                 bool card = settings_.dawinci();
                 if (card)
                     rows_.push_back({T("cat_card"), settings_.catCard.empty() ? T("unset") : settings_.catCard,
@@ -946,7 +946,7 @@ void App::fetchLoans(std::function<void()> then) {
     std::string email = settings_.email, password = settings_.password;
     // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
     bool askCatalog = !settings_.catUrl.empty() && !catalogWebOnly(settings_.catUrl) &&
-                      !settings_.dawinci() && settings_.hasCatLogin();
+                      !settings_.dawinci() && !settings_.arl() && settings_.hasCatLogin();
     KatalogClient* k = askCatalog ? &katalog() : nullptr;
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
@@ -1987,6 +1987,11 @@ void App::detailButton() {
     Book* b = nullptr;
     switch (detailAction(&b)) {
         case BookAction::Borrow:
+            if (settings_.arl()) {
+                draw();  // the button is inverted
+                info(ICON_INFORMATION, Tf("borrow_on_web", settings_.catUrl.c_str()));
+                return;
+            }
             if (settings_.hasCatLogin()) {
                 if (settings_.dawinci()) askDawinci(work_);
                 else borrow(work_);

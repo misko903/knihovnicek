@@ -52,6 +52,8 @@ private:
     bool loginDawinci(std::string& err);
     bool dawinciRecord(long long workId, std::string& html, std::string& notice, std::string& err);
     bool searchDawinci(const std::string& query, int page, SearchResult& out, std::string& err);
+    // Catalogues of the ARL system (core/arl.h), only searching.
+    bool searchArl(const std::string& query, int page, SearchResult& out, std::string& err, int step);
 
     CatalogUrl url_;
     std::string user_, password_;

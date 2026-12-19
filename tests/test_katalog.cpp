@@ -281,13 +281,13 @@ TEST(known_catalogs_by_region) {
 TEST(catalogs_behind_captcha_are_web_only) {
     int webOnly = 0;
     for (const auto& c : kn::knownCatalogs()) webOnly += c.webOnly;
-    CHECK_EQ(webOnly, 11);
+    CHECK_EQ(webOnly, 9);
     CHECK(kn::catalogWebOnly("https://ruzomberok.tritius.sk"));
     CHECK(kn::catalogWebOnly("https://tritius.kmo.cz"));
     CHECK(kn::catalogWebOnly("https://kolin.tritius.cz"));
     CHECK(kn::catalogWebOnly("https://mkkv.tritius.cz"));
-    CHECK(kn::catalogWebOnly("https://www.library.sk/arl-ruz"));
-    CHECK(kn::catalogWebOnly("https://arl4.library.sk/arl-mal"));
+    CHECK(!kn::catalogWebOnly("https://www.library.sk/arl-ruz"));
+    CHECK(!kn::catalogWebOnly("https://arl4.library.sk/arl-mal"));
     CHECK(kn::catalogWebOnly("https://trebic.tritius.cz"));
     CHECK(!kn::catalogWebOnly("https://katalog.knihovnakv.cz"));
     CHECK(!kn::catalogWebOnly("https://katalog.tsk.sk/library/vkmr"));

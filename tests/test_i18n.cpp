@@ -51,7 +51,7 @@ TEST(i18n_catalog_keys) {
                                 "borrow_not_yet", "borrow_unknown", "cat_url", "cat_czech", "cat_custom", "cat_custom_info", "cat_address",
                                 "cat_checking", "cat_unknown_system", "cat_not_checked", "cat_save_anyway",
                                 "cat_pass", "no_cat_url", "bad_cat_url", "no_cat_login", "bad_cat_login",
-                                "err_bot_check", "err_captcha", "cat_web_only", "cat_card", "cat_card_pass", "no_card_login", "bad_card_login", "borrow_ask", "borrow_notice",
+                                "err_bot_check", "err_captcha", "cat_web_only", "borrow_on_web", "cat_card", "cat_card_pass", "no_card_login", "bad_card_login", "borrow_ask", "borrow_notice",
                                 "borrow_no_notice", "borrow_answer", "err_notice", "err_catalog", "err_no_catalog", "err_borrow"};
     for (const char* lang : {"en", "cs", "sk"}) {
         kn::setLang(lang);
@@ -64,7 +64,8 @@ TEST(i18n_catalog_keys) {
     }
     for (const char* lang : {"en", "cs", "sk"}) {
         kn::setLang(lang);
-        CHECK(kn::Tf("cat_web_only", "https://tritius.kmo.cz").find("\nhttps://tritius.kmo.cz\n") != std::string::npos);
+        for (const char* k : {"cat_web_only", "borrow_on_web"})
+            CHECK(kn::Tf(k, "https://tritius.kmo.cz").find("\nhttps://tritius.kmo.cz\n") != std::string::npos);
     }
     kn::setLang("sk");
     CHECK_EQ(kn::Tf("results", 6), std::string("V\xC3\xBDsledkov: 6"));
