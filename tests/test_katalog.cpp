@@ -85,6 +85,10 @@ TEST(bot_check_and_strip) {
     CHECK(kn::isBotCheck("https://h/i-am-not-a-robot?returnUrl=x"));
     CHECK(kn::isBotCheck("/library/vkmr/i-am-a-robot"));
     CHECK(!kn::isBotCheck("https://h/library/vkmr/"));
+    CHECK(kn::isCaptcha("https://h/challenge?rd=%2Fsearch%3Fq%3Dx"));
+    CHECK(kn::isCaptcha("/challenge"));
+    CHECK(!kn::isCaptcha("https://h/search?q=/challenge"));
+    CHECK(!kn::isCaptcha("https://h/i-am-not-a-robot?returnUrl=x"));
     CHECK_EQ(kn::stripQuery("https://h/x?search=1&page=2"), std::string("https://h/x"));
     CHECK_EQ(kn::stripQuery("https://h/x"), std::string("https://h/x"));
 }
@@ -94,6 +98,7 @@ TEST(classify_login) {
     CHECK(kn::classifyLogin(302, "https://h/login?error") == kn::CatResult::BadLogin);
     CHECK(kn::classifyLogin(302, "https://h/?error=bad") == kn::CatResult::BadLogin);
     CHECK(kn::classifyLogin(302, "https://h/i-am-not-a-robot") == kn::CatResult::BotCheck);
+    CHECK(kn::classifyLogin(302, "/challenge?rd=%2Fprocess-login") == kn::CatResult::Captcha);
     CHECK(kn::classifyLogin(200, "") == kn::CatResult::Unexpected);
 }
 
@@ -102,6 +107,7 @@ TEST(classify_borrow) {
     CHECK(kn::classifyBorrow(302, "https://h/library/vkmr/login") == kn::CatResult::NeedLogin);
     CHECK(kn::classifyBorrow(302, "https://h/i-am-a-robot") == kn::CatResult::BotCheck);
     CHECK(kn::classifyBorrow(302, "https://h/library/vkmr/eborrow/1?error") == kn::CatResult::Unexpected);
+    CHECK(kn::classifyBorrow(302, "/challenge?rd=%2Flogin") == kn::CatResult::Captcha);
     CHECK(kn::classifyBorrow(200, "") == kn::CatResult::Unexpected);
 }
 

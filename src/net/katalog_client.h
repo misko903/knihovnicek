@@ -22,7 +22,7 @@ public:
     void setCancel(const std::atomic<bool>* cancel) { http_.setCancel(cancel); }
 
     // Pages without e-books are passed over in the direction of step (1 or -1), at most MAX_SKIPPED_PAGES.
-    // Errors: "cat_bot_check", "Katalog: HTTP <code>", curl errors, "cancelled".
+    // Errors: "cat_bot_check", "cat_captcha", "Katalog: HTTP <code>", curl errors, "cancelled".
     bool search(const std::string& query, int page, SearchResult& out, std::string& err, int step = 1);
     // posted becomes true once the loan request has been started (its result is unknown after a cancel).
     // Errors as search, plus "cat_bad_login", "cat_no_csrf", "cat_borrow".

@@ -39,13 +39,15 @@ std::string searchUrl(const CatalogUrl& u, const std::string& query, int page);
 std::string findCsrf(const std::string& html);
 // A redirect to the anti-bot page (i-am-not-a-robot / i-am-a-robot).
 bool isBotCheck(const std::string& location);
+// A redirect to the CAPTCHA page (/challenge), which only a person in a web browser can pass.
+bool isCaptcha(const std::string& location);
 std::string stripQuery(const std::string& url);  // also drops ";jsessionid=..." (logs never hold the session)
 // Location of a redirect as an absolute URL ("/x" -> "<host>/x").
 std::string absoluteUrl(const CatalogUrl& u, const std::string& location);
 // Token from the answer of /jsapi/pow/token ({"token": "<uuid>"}); "" when it is not there.
 std::string parseBotToken(const std::string& json);
 
-enum class CatResult { Ok, BadLogin, NeedLogin, BotCheck, Unexpected };
+enum class CatResult { Ok, BadLogin, NeedLogin, BotCheck, Captcha, Unexpected };
 // Answer of POST /process-login.
 CatResult classifyLogin(long code, const std::string& location);
 // Answer of POST <library>/request-eborrow.

@@ -56,6 +56,10 @@ bool KatalogClient::get(const std::string& url, HttpResponse& r, std::string& er
             next = url;  // the original page again
             continue;
         }
+        if (isCaptcha(r.location)) {
+            err = "cat_captcha";
+            return false;
+        }
         next = absoluteUrl(url_, r.location);
     }
     err = httpError(r.code);
@@ -101,6 +105,9 @@ bool KatalogClient::login(std::string& err) {
             return false;
         case CatResult::BotCheck:
             err = "cat_bot_check";
+            return false;
+        case CatResult::Captcha:
+            err = "cat_captcha";
             return false;
         default:
             err = httpError(r.code);
@@ -149,6 +156,9 @@ bool KatalogClient::borrow(long long workId, bool& posted, std::string& err) {
                 continue;
             case CatResult::BotCheck:
                 err = "cat_bot_check";
+                return false;
+            case CatResult::Captcha:
+                err = "cat_captcha";
                 return false;
             default:
                 err = "cat_borrow";

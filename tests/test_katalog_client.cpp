@@ -172,6 +172,33 @@ TEST(client_bot_check_once) {
     CHECK_EQ(err, std::string("cat_bot_check"));
 }
 
+// The CAPTCHA page must not look like a search that found nothing.
+TEST(client_captcha_is_reported) {
+    auto& n = kt::resetNet();
+    n.redirect("/challenge?rd=%2Fsearch");
+    Client c;
+    kn::SearchResult r;
+    std::string err;
+    CHECK(!c.k.search("x", 1, r, err));
+    CHECK_EQ(err, std::string("cat_captcha"));
+    CHECK_EQ(n.calls.size(), size_t(1));  // the page is not opened
+
+    kt::resetNet();
+    n.page(FORM);
+    n.redirect("/challenge?rd=%2Fprocess-login");
+    bool posted = true;
+    CHECK(!c.k.borrow(42, posted, err));
+    CHECK(!posted);
+    CHECK_EQ(err, std::string("cat_captcha"));
+
+    kt::resetNet();
+    queueLogin(n);
+    queueBorrow(n, "/challenge?rd=%2Frequest-eborrow");
+    CHECK(!c.k.borrow(42, posted, err));
+    CHECK_EQ(err, std::string("cat_captcha"));
+    CHECK_EQ(n.count("POST", "request-eborrow"), 1);
+}
+
 TEST(client_redirects) {
     auto& n = kt::resetNet();
     n.redirect("/elsewhere");
