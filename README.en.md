@@ -188,7 +188,7 @@ register and borrow e-books (including linking your library account with Palmkni
 
 For now the application:
 
-- runs on PocketBooks with firmware 6.x (tested on a PocketBook Verse Pro),
+- runs on PocketBooks with firmware 6.x (tested on a PocketBook Verse Pro with firmware 6.10 and a PocketBook Touch HD 3 with firmware 6.11),
 - works with e-books only (audiobooks are skipped),
 - searches Tritius catalogues only (not, e.g., the Bratislava City Library),
 - cannot use Tritius catalogues protected by a "Human Verification" check (CAPTCHA),

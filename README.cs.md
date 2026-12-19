@@ -188,7 +188,7 @@ pak výpůjčku stáhne do čtečky. Návod na registraci a půjčování e-knih
 
 Aplikace zatím:
 
-- běží na PocketBookách s firmwarem 6.x (vyzkoušeno na PocketBook Verse Pro),
+- běží na PocketBookách s firmwarem 6.x (vyzkoušeno na PocketBook Verse Pro s firmwarem 6.10 a PocketBook Touch HD 3 s firmwarem 6.11),
 - pracuje jen s e-knihami (audioknihy přeskakuje),
 - hledá jen v katalozích Tritius (ne např. v Městské knihovně v Bratislavě),
 - neumí pracovat s katalogy Tritius chráněnými ověřením „Human Verification“ (CAPTCHA) –
