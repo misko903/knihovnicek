@@ -39,7 +39,8 @@ Načítavanie, hľadanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie j
 
 Pri prvom spustení sa Knihovníček zapíše do menu aplikácií s vlastnou ikonou
 (medzi aplikácie PocketBooku; do súboru `system/config/desktop/view.json`, pôvodný
-súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštarte čítačky.
+súbor si uloží ako `view.json.knihovnicek.bak`). Ikona sa ukáže po reštarte čítačky;
+rovnako aj nová ikona po aktualizácii aplikácie.
 
 ## Nastavenie
 
