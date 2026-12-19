@@ -26,6 +26,7 @@ enum class Icon {
     Exit,       // leave the application
     Update,     // automatic updates
     Search,     // library catalogue
+    App,        // the application icon (app_icon_data.inc)
 };
 
 // Draws the icon into the square (x, y, size, size).

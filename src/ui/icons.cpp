@@ -17,6 +17,7 @@ namespace {
 const int SRC = 128;
 const unsigned char DATA[][SRC * SRC] = {
 #include "icon_data.inc"
+#include "app_icon_data.inc"
 };
 const int COUNT = sizeof DATA / sizeof DATA[0];
 
