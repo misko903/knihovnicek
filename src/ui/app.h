@@ -118,8 +118,8 @@ private:
     void newFolder();
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
-    void chooseCatalog();   // menu: Slovak or Czech libraries or a custom address
-    void chooseKnownCatalog(bool slovak);
+    void chooseCatalog();   // menu: Slovak regions, Czech libraries or a custom address
+    void chooseKnownCatalog(const std::string& region);  // "" = Czech ones
     void editCatalogUrl();
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);

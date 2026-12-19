@@ -249,13 +249,21 @@ TEST(known_catalogs) {
     CHECK_EQ(kn::catalogName("https://katalog.tsk.sk/library/gmab"), std::string(""));
 }
 
-TEST(known_catalogs_by_country) {
+TEST(known_catalogs_by_region) {
+    const auto& regions = kn::catalogRegions();
+    CHECK_EQ(regions.size(), size_t(8));  // each once: its libraries are together in the list
     int slovak = 0;
-    for (const auto& c : kn::knownCatalogs()) slovak += kn::catalogSlovak(c.url);
+    for (const auto& c : kn::knownCatalogs()) {
+        bool sk = std::string(c.url).find(".sk") != std::string::npos;
+        CHECK_EQ(std::string(c.region).empty(), !sk);
+        slovak += sk;
+    }
     CHECK_EQ(slovak, 34);
-    CHECK(kn::catalogSlovak("https://zsk.tritius.sk/library/cadca"));
-    CHECK(!kn::catalogSlovak("https://most.tritius.cz"));
-    CHECK(!kn::catalogSlovak(""));
+    CHECK_EQ(regions[0], std::string("Bratislavský kraj"));
+    CHECK_EQ(kn::catalogRegion("https://zsk.tritius.sk/library/cadca"), std::string("Žilinský kraj"));
+    CHECK_EQ(kn::catalogRegion("https://ttkjf.dawinci.sk"), std::string("Trnavský kraj"));
+    CHECK_EQ(kn::catalogRegion("https://most.tritius.cz"), std::string(""));
+    CHECK_EQ(kn::catalogRegion(""), std::string(""));
 }
 
 TEST(catalogs_behind_captcha_are_web_only) {
