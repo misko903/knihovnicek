@@ -455,7 +455,7 @@ SearchPage parseSearch(const std::string& html) {
 SearchResult filterBorrowable(const SearchPage& p, const std::string& query, int page) {
     SearchResult r;
     r.query = query;
-    r.page = page;
+    r.page = r.first = r.last = page;
     for (const Work& w : p.works)
         if (w.ebook && !w.audiobook) r.works.push_back(w);
     r.pages = p.total > 0 ? (p.total + KATALOG_PAGE_SIZE - 1) / KATALOG_PAGE_SIZE : 1;

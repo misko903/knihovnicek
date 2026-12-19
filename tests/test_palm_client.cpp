@@ -1,0 +1,91 @@
+#include <ctime>
+
+#include "fake_http.h"
+#include "palm_client.h"
+#include "test.h"
+
+namespace {
+
+const char* const RENTS = "{\"results\": [{\"palm_id\": 7, \"title\": \"A\", \"end_time\": \"2026-12-20T00:00:00Z\"}]}";
+
+struct Palm {
+    kn::Http http;
+    std::shared_ptr<kn::PalmSession> session = std::make_shared<kn::PalmSession>();
+    kn::PalmClient client{http, "me@x.sk", "pw", session};
+    void remember(const char* token) { session->set("me@x.sk", "pw", token, std::time(nullptr)); }
+};
+
+}  // namespace
+
+TEST(palm_login_and_loans) {
+    auto& n = kt::resetNet();
+    n.page("{\"token\": \"t1\"}");
+    n.page(RENTS);
+    Palm p;
+    std::string err;
+    std::vector<kn::Rent> rents;
+    CHECK(p.client.login(err) && p.client.rents(rents, err));
+    CHECK_EQ(rents.size(), size_t(1));
+    CHECK(n.calls.back().headers.find("Authorization: Bearer t1\n") != std::string::npos);
+
+    kn::PalmClient next(p.http, "me@x.sk", "pw", p.session);  // the login is kept for the next client
+    n.calls.clear();
+    CHECK(next.login(err));
+    CHECK(n.calls.empty());
+}
+
+TEST(palm_refused_session_logs_in_again_once) {
+    auto& n = kt::resetNet();
+    Palm p;
+    p.remember("old");
+    n.status(401);
+    n.page("{\"token\": \"new\"}");
+    n.page(RENTS);
+    std::string err;
+    std::vector<kn::Rent> rents;
+    CHECK(p.client.login(err) && p.client.rents(rents, err));
+    CHECK_EQ(n.calls.size(), size_t(3));
+    CHECK(n.calls.back().headers.find("Bearer new\n") != std::string::npos);
+
+    kt::resetNet();
+    n.status(401);  // a fresh login refused as well: an error, no endless logins
+    CHECK(!p.client.rents(rents, err));
+    CHECK_EQ(n.calls.size(), size_t(1));
+}
+
+TEST(palm_bad_login) {
+    auto& n = kt::resetNet();
+    n.status(401);
+    Palm p;
+    std::string err;
+    CHECK(!p.client.login(err));
+    CHECK_EQ(err, std::string("bad_login"));
+
+    kt::resetNet();
+    n.status(503);  // the server's trouble is not a bad password
+    CHECK(!p.client.login(err));
+    CHECK_EQ(err, std::string("Palmknihy: HTTP 503"));
+}
+
+TEST(palm_download) {
+    auto& n = kt::resetNet();
+    Palm p;
+    p.remember("t");
+    kn::Book b;
+    b.palmId = 7;
+    b.variantPalmId = 3;
+    std::string err, name;
+    CHECK(p.client.login(err));
+    n.page("{\"status\": false}");
+    CHECK(!p.client.download(b, "/d", name, err));
+    CHECK_EQ(err, std::string("pending"));
+    CHECK_EQ(n.count("DOWNLOAD", ""), 0);
+
+    n.page("{\"status\": true, \"file\": \"https://x.cz/f?filename=kniha&url=https%3A%2F%2Fcdn.palmknihy.cz%2Fk\"}");
+    n.page("");
+    CHECK(p.client.download(b, "/d", name, err));
+    CHECK(n.calls.front().url.find("/v3/books/file/7/3/") != std::string::npos);
+    CHECK_EQ(n.calls.back().url, std::string("https://cdn.palmknihy.cz/k"));
+    CHECK_EQ(n.calls.back().body, std::string("/d/kniha"));
+    CHECK_EQ(name, std::string("kniha.epub"));
+}

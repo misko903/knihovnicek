@@ -1,5 +1,6 @@
 #include "katalog_client.h"
 
+#include <algorithm>
 #include <utility>
 
 namespace kn {
@@ -107,15 +108,22 @@ bool KatalogClient::login(std::string& err) {
     }
 }
 
-bool KatalogClient::search(const std::string& query, int page, SearchResult& out, std::string& err) {
-    HttpResponse r;
-    if (!get(searchUrl(url_, query, page), r, err)) return false;
-    if (r.code >= 300) {
-        err = httpError(r.code);
-        return false;
+bool KatalogClient::search(const std::string& query, int page, SearchResult& out, std::string& err,
+                           int step) {
+    const int start = page;
+    for (int skipped = 0;; ++skipped, page += step) {
+        HttpResponse r;
+        if (!get(searchUrl(url_, query, page), r, err)) return false;
+        if (r.code >= 300) {
+            err = httpError(r.code);
+            return false;
+        }
+        out = filterBorrowable(parseSearch(r.body), query, page);
+        out.first = std::min(start, page);
+        out.last = std::max(start, page);
+        bool more = step < 0 ? page > 1 : page < out.pages;
+        if (!out.works.empty() || !more || skipped >= MAX_SKIPPED_PAGES) return true;
     }
-    out = filterBorrowable(parseSearch(r.body), query, page);
-    return true;
 }
 
 bool KatalogClient::borrow(long long workId, bool& posted, std::string& err) {

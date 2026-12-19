@@ -13,6 +13,7 @@
 #include <cstring>
 #include <ctime>
 
+#include "cacert.h"
 #include "desktop.h"
 #include "fsutil.h"
 #include "icons.h"
@@ -357,13 +358,13 @@ void App::buildRows() {
             break;
         case Screen::Results: {
             std::string query = results_.query;
-            int page = results_.page;
-            if (page > 1)
-                rows_.push_back({T("prev_page"), "", [this, query, page] { runSearch(query, page - 1); }});
+            int before = results_.first - 1, after = results_.last + 1;
+            if (before >= 1)
+                rows_.push_back({T("prev_page"), "", [this, query, before] { runSearch(query, before, -1); }});
             for (const Work& w : results_.works) rows_.push_back(workRow(w));
             if (results_.works.empty()) rows_.push_back({T("no_ebooks_page"), "", nullptr});
-            if (page < results_.pages)
-                rows_.push_back({T("next_page"), "", [this, query, page] { runSearch(query, page + 1); }});
+            if (after <= results_.pages)
+                rows_.push_back({T("next_page"), "", [this, query, after] { runSearch(query, after); }});
             break;
         }
         case Screen::Later:
@@ -772,6 +773,7 @@ int App::onEvent(int type, int par1, int par2) {
                 started_ = true;
                 installLauncher();
                 installIcons();
+                installCertificates();
                 registerDesktop();
                 if (finishUpdate()) openPath_.clear();  // its message goes first
                 else if (!openPath_.empty()) SetHardTimer("kn_open", openTimer, OPEN_PAUSE_MS);
@@ -1591,6 +1593,16 @@ void App::installIcons() {
     }
 }
 
+// The CA certificates (assets/cacert.pem) come with the program for the same reason: an old file would
+// one day stop verifying the servers on readers whose own certificates are too old (see Http::perform).
+void App::installCertificates() {
+    const std::string path = "/mnt/ext1/applications/knihovnicek/cacert.pem", data = caCertificates();
+    std::string current;
+    if (readFile(path, current) && current == data) return;
+    bool ok = makeDirs("/mnt/ext1/applications/knihovnicek") && writeFileAtomic(path, data);
+    appLog("certificates: %s", ok ? "written" : "writing failed");
+}
+
 // Adds the application with its icon to the desktop's view.json (see desktop.h). Keeps a backup
 // of the original file and writes nothing when the backup fails or the file has an unknown shape.
 void App::registerDesktop() {
@@ -1705,7 +1717,7 @@ void App::searchDialog(const std::string& text) {
     });
 }
 
-void App::runSearch(const std::string& query, int page) {
+void App::runSearch(const std::string& query, int page, int step) {
     if (page == 1) {
         settings_.rememberSearch(query);
         saveSettings();
@@ -1714,9 +1726,9 @@ void App::runSearch(const std::string& query, int page) {
     KatalogClient* k = &katalog();
     auto result = std::make_shared<SearchResult>();
     run(T("searching"),
-        [k, query, page, result](Task& t, std::string& err) {
+        [k, query, page, step, result](Task& t, std::string& err) {
             k->setCancel(&t.cancel);
-            return k->search(query, page, *result, err);
+            return k->search(query, page, *result, err, step);
         },
         [this, result](bool ok, const std::string& err) {
             if (!ok) {
@@ -1729,7 +1741,7 @@ void App::runSearch(const std::string& query, int page) {
             }
             appLog("search: %d e-books, page %d/%d", static_cast<int>(result->works.size()), result->page,
                    result->pages);
-            if (result->works.empty() && result->page == 1 && result->pages <= 1) {
+            if (result->works.empty() && result->first == 1 && result->last >= result->pages) {
                 draw();
                 info(ICON_INFORMATION, T("no_results"));
                 return;
