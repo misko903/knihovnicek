@@ -97,7 +97,7 @@ výpožičiek, preto potrebuje heslo do knižnice.
 Overené adresy (november 2026). ✅ = otestované aj s aplikáciou v čítačke; pri ostatných je overené len to,
 že sa v katalógu dajú nájsť e-knihy na požičanie:
 
-|  | Knižnica / Knihovna / Library | Adresa / Address | Otestované |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Otestované |
 | :---: | --- | --- | :---: |
 |  | **Slovenské knižnice** |  |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg/40px-Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg.png" height="24" alt="Trenčín"></a> | Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |

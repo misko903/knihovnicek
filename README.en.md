@@ -97,7 +97,7 @@ it downloads loans, so it needs the library password.
 Verified addresses (November 2026). ✅ = also tested with the application on an e-reader; for the others we only
 checked that the catalogue lists e-books to borrow:
 
-|  | Knižnica / Knihovna / Library | Adresa / Address | Tested |
+| &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Tested |
 | :---: | --- | --- | :---: |
 |  | **Slovak libraries** |  |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg/40px-Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg.png" height="24" alt="Trenčín"></a> | Verejná knižnica Michala Rešetku v Trenčíne | `https://katalog.tsk.sk/library/vkmr` | ✅ |
