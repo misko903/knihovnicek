@@ -101,7 +101,6 @@
 {"quota_left_q", "You can borrow %d more of %d.", "Můžete si půjčit ještě %d z %d.", "Môžete si požičať ešte %d z %d."},
 {"next_page", "Next page ›", "Další strana ›", "Ďalšia strana ›"},
 {"prev_page", "‹ Previous page", "‹ Předchozí strana", "‹ Predchádzajúca strana"},
-{"borrow_q", "Borrow this book?\n%s", "Půjčit si tuto knihu?\n%s", "Požičať si túto knihu?\n%s"},
 {"borrow", "Borrow", "Půjčit", "Požičať"},
 {"borrowing", "Borrowing…", "Půjčuji…", "Požičiavam…"},
 {"borrowed", "Borrowed. Download new loans now?", "Vypůjčeno. Stáhnout nové výpůjčky?", "Vypožičané. Stiahnuť nové výpožičky?"},

@@ -5,9 +5,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 
@@ -30,6 +32,7 @@ namespace {
 const char* const LOG_PATH = "/mnt/ext1/system/knihovnicek.log";
 const long MAX_LOG = 256 * 1024;
 const char* const CONFIG_DIR = "/mnt/ext1/system/config";
+const char* const COVER_PATH = "/tmp/knihovnicek-cover.jpg";  // LoadJPEG reads only files
 const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
 
 App* theApp = nullptr;
@@ -58,6 +61,10 @@ void taskTimer() {
 
 void updateTimer() {
     if (theApp) theApp->pollUpdateCheck();
+}
+
+void coverTimer() {
+    if (theApp) theApp->pollCover();
 }
 
 // GitHub's answer about the latest release (runs in a thread).
@@ -329,12 +336,14 @@ void App::buildRows() {
                 rows_.push_back({T("prev_page"), "", [this, query, page] { runSearch(query, page - 1); }});
             for (const Work& w : results_.works)
                 rows_.push_back({w.title.empty() ? std::string("?") : w.title, joinAuthors(w.authors),
-                                 [this, w] { confirmBorrow(w); }, Icon::BookEmpty});
+                                 [this, w] { openDetail(w); }, Icon::BookEmpty});
             if (results_.works.empty()) rows_.push_back({T("no_ebooks_page"), "", nullptr});
             if (page < results_.pages)
                 rows_.push_back({T("next_page"), "", [this, query, page] { runSearch(query, page + 1); }});
             break;
         }
+        case Screen::Detail:
+            break;  // no rows, see drawDetail()
     }
 }
 
@@ -390,7 +399,8 @@ void App::draw() {
     fonts(height_);
 
     buildRows();
-    int page = pager_ ? pager_->page() : 0;
+    int page = pager_ ? pager_->page() : startPage_;
+    startPage_ = 0;
     int count = static_cast<int>(rows_.size());
     pager_.reset(new Pager(headerH_, pagerBottom(headerH_, height_, footerH_, rowH_, count), rowH_, count));
     for (int i = 0; i < page; ++i) pager_->next();
@@ -402,6 +412,7 @@ void App::draw() {
                         : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
                         : screen_ == Screen::Search   ? T("search")
                         : screen_ == Screen::Results  ? resultsTitle()
+                        : screen_ == Screen::Detail   ? T("book_info")
                                                       : T("title");
     SetFont(titleFont, BLACK);
     int tx = margin_;
@@ -413,6 +424,7 @@ void App::draw() {
     DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
     FillArea(0, headerH_ - 3, width_, 3, BLACK);
 
+    if (screen_ == Screen::Detail) drawDetail();
     int first = pager_->first();
     for (int r = 0; r < pager_->perPage() && first + r < static_cast<int>(rows_.size()); ++r) {
         const Row& row = rows_[first + r];
@@ -449,6 +461,60 @@ void App::draw() {
     }
     DrawPanel(nullptr, "", nullptr, -1);  // system status bar: clock, battery
     FullUpdate();
+}
+
+// Cover on the left, title, authors and publisher next to it, then keywords, the e-loans left and
+// the Borrow button at the bottom. Long texts are cut so that everything stays on one screen.
+void App::drawDetail() {
+    buttonH_ = rowH_;
+    buttonY_ = height_ - margin_ - buttonH_;
+    coverX_ = margin_;
+    coverY_ = headerH_ + margin_;
+    coverW_ = width_ * 2 / 5;
+    coverH_ = std::min(coverW_ * 3 / 2, (buttonY_ - coverY_) * 2 / 3);
+    drawCover();
+
+    // Draws text at y, at most maxH high, and returns the y below it.
+    auto block = [this](ifont* font, int color, int x, int y, int w, int maxH, const std::string& text) {
+        if (text.empty() || maxH <= 0) return y;
+        SetFont(font, color);
+        int h = TextRectHeight(w, text.c_str(), ALIGN_LEFT);
+        int flags = ALIGN_LEFT | VALIGN_TOP;
+        if (h > maxH) {
+            h = maxH;
+            flags |= DOTS;
+        }
+        DrawTextRect(x, y, w, h, text.c_str(), flags);
+        return y + h + margin_ / 2;
+    };
+    int x = coverX_ + coverW_ + margin_, w = width_ - x - margin_, bottom = coverY_ + coverH_;
+    int y = block(boldFont, BLACK, x, coverY_, w, coverH_ / 2, work_.title.empty() ? "?" : work_.title);
+    y = block(rowFont, BLACK, x, y, w, std::min(coverH_ / 4, bottom - y), joinAuthors(work_.authors));
+    block(subFont, DGRAY, x, y, w, bottom - y, work_.publishInfo);
+
+    std::string left = quotaQuestion(quota_);
+    int quotaH = left.empty() ? 0 : rowH_ / 2;
+    int quotaY = buttonY_ - margin_ / 2 - quotaH;
+    y = bottom + margin_;
+    block(subFont, DGRAY, margin_, y, width_ - 2 * margin_, quotaY - y, joinList(work_.keywords));
+    if (quotaH) {
+        SetFont(subFont, BLACK);
+        DrawTextRect(margin_, quotaY, width_ - 2 * margin_, quotaH, left.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
+    }
+    FillArea(margin_, buttonY_, width_ - 2 * margin_, buttonH_, BLACK);
+    SetFont(rowFont, WHITE);
+    DrawTextRect(margin_, buttonY_, width_ - 2 * margin_, buttonH_, T("borrow"), ALIGN_CENTER | VALIGN_MIDDLE);
+}
+
+void App::drawCover() {
+    FillArea(coverX_, coverY_, coverW_, coverH_, WHITE);
+    if (cover_ && coverId_ == work_.palmId) {
+        DrawBitmap(coverX_ + (coverW_ - cover_->width) / 2, coverY_, cover_);
+        return;
+    }
+    DrawRect(coverX_, coverY_, coverW_, coverH_, LGRAY);
+    int s = coverW_ / 3;
+    drawIcon(Icon::BookEmpty, coverX_ + (coverW_ - s) / 2, coverY_ + (coverH_ - s) / 2, s, BLACK);
 }
 
 void App::updateProgress() {
@@ -488,6 +554,15 @@ void App::tap(int x, int y, bool hold) {
         draw();
         return;
     }
+    if (screen_ == Screen::Detail) {
+        if (y < buttonY_ || y >= buttonY_ + buttonH_ || x < margin_ || x >= width_ - margin_) return;
+        // the second tap of a double tap on a result must not borrow (an e-loan cannot be returned)
+        if (std::chrono::steady_clock::now() - detailShown_ < std::chrono::milliseconds(1500)) return;
+        InvertAreaBW(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
+        PartialUpdate(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
+        confirmBorrow();
+        return;
+    }
     int idx = pager_->itemAt(y);
     if (idx >= 0 && idx < static_cast<int>(rows_.size()) && rows_[idx].action) {
         // a copy: the action may rebuild rows_
@@ -514,6 +589,9 @@ void App::back() {
             break;
         case Screen::Results:
             show(settings_.searchHistory.empty() ? Screen::Main : Screen::Search);
+            break;
+        case Screen::Detail:
+            closeDetail();
             break;
         default:
             show(Screen::Main);
@@ -567,6 +645,7 @@ int App::onEvent(int type, int par1, int par2) {
             break;
         case EVT_EXIT:
             appLog("exit");
+            if (coverJob_) coverJob_->cancel = true;  // its thread is detached
             if (updateThread_.joinable()) updateThread_.detach();  // never wait for GitHub here
             if (task_) {
                 task_->cancel = true;
@@ -1378,19 +1457,77 @@ void App::runSearch(const std::string& query, int page) {
         });
 }
 
-void App::confirmBorrow(const Work& w) {
-    if (!settings_.hasCatLogin()) {
-        info(ICON_INFORMATION, T("no_cat_login"));
+void App::openDetail(const Work& w) {
+    work_ = w;
+    resultsPage_ = pager_ ? pager_->page() : 0;
+    appLog("detail: work %lld, book %lld", w.workId, w.palmId);
+    show(Screen::Detail);
+    detailShown_ = std::chrono::steady_clock::now();
+    loadCover();
+}
+
+void App::closeDetail() {
+    startPage_ = resultsPage_;
+    show(Screen::Results);
+}
+
+void App::loadCover() {
+    if (coverId_ == work_.palmId) return;  // shown already or still downloading
+    if (coverJob_) coverJob_->cancel = true;
+    coverJob_.reset();
+    std::free(cover_);
+    cover_ = nullptr;
+    coverId_ = work_.palmId;
+    std::string url = coverUrl(work_.palmId);
+    if (url.empty()) return;
+    auto job = std::make_shared<CoverJob>();
+    coverJob_ = job;
+    std::thread([job, url] {
+        Http http;
+        http.setCancel(&job->cancel);
+        HttpResponse r;
+        if (http.request("GET", url, {}, "", 30, r, job->err)) {
+            if (r.code == 200 && isJpeg(r.body)) job->data = r.body;
+            else job->err = "HTTP " + std::to_string(r.code) + ", " + r.contentType;
+        }
+        job->done = true;
+    }).detach();
+    SetHardTimer("kn_cover", coverTimer, 300);
+}
+
+void App::pollCover() {
+    if (!coverJob_) return;
+    // nothing may be drawn over a progress window, a dialog, a keyboard or a menu
+    if (!coverJob_->done.load() || task_ || dialogOpen || keyboardDone || menuDone) {
+        SetHardTimer("kn_cover", coverTimer, 300);
         return;
     }
-    long long id = w.workId;
-    std::string question = Tf("borrow_q", w.title.c_str());
-    std::string left = quotaQuestion(quota_);
-    if (!left.empty()) question += "\n\n" + left;
-    dialog(ICON_QUESTION, question, T("borrow"), T("cancel"), nullptr, [this, id](int button) {
-        draw();
-        if (button == 1) borrow(id);
-    });
+    auto job = coverJob_;
+    coverJob_.reset();
+    if (!job->data.empty()) {
+        if (writeFileAtomic(COVER_PATH, job->data)) cover_ = LoadJPEG(COVER_PATH, coverW_, coverH_, 100, 100, 1);
+        else job->err = std::string("cannot write ") + COVER_PATH;
+        removeFile(COVER_PATH);
+        if (!cover_ && job->err.empty()) job->err = "LoadJPEG failed";
+    }
+    if (!cover_) {
+        appLog("cover %lld: %s", coverId_, job->err.c_str());
+        coverId_ = 0;  // the next visit tries again
+        return;
+    }
+    appLog("cover %lld: %dx%d in %dx%d", coverId_, cover_->width, cover_->height, coverW_, coverH_);
+    if (screen_ != Screen::Detail) return;
+    drawCover();
+    PartialUpdate(coverX_, coverY_, coverW_, coverH_);
+}
+
+void App::confirmBorrow() {
+    if (settings_.hasCatLogin()) {
+        borrow(work_.workId);
+        return;
+    }
+    draw();  // the button is inverted
+    info(ICON_INFORMATION, T("no_cat_login"));
 }
 
 void App::borrow(long long workId) {
@@ -1406,9 +1543,10 @@ void App::borrow(long long workId) {
             return ok;
         },
         [this, posted](bool ok, const std::string& err) {
-            draw();
+            if (ok && quota_.known()) ++quota_.active;
+            if (ok) closeDetail();  // the book is borrowed: no second Borrow button
+            else draw();
             if (ok) {
-                if (quota_.known()) ++quota_.active;
                 dialog(ICON_INFORMATION, T("borrowed"), T("download_new"), T("later"), nullptr, [this](int button) {
                     draw();
                     if (button == 1) downloadNew(true);

@@ -75,7 +75,7 @@ find and borrow an e-book right on the e-reader:
    via **Custom address…**, `https://` may be left out). Then enter the **Library password**. The catalogue login uses the same e-mail as Palmknihy.
 2. On the main screen, tap **Search the library** and enter a title or an author.
    Next time it lists your recent searches: tap one to repeat it, hold it to edit it.
-3. Tap a book and confirm **Borrow**. The application then offers to download new loans
+3. Tap a book to see its cover and details, then tap **Borrow**. The application then offers to download new loans
    (a new loan sometimes takes a moment to appear in Palmknihy).
 
 Only e-books that can be borrowed are shown (no audiobooks or printed books).

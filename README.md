@@ -75,7 +75,7 @@ môžete si e-knihu nájsť a požičať priamo v čítačke:
    Do katalógu sa prihlasuje rovnakým e-mailom ako do Palmknihy.
 2. Na hlavnej obrazovke ťuknite na **Vyhľadať v knižnici** a zadajte názov alebo autora.
    Nabudúce tam nájdete posledné hľadania: ťuknutím hľadanie zopakujete, podržaním ho upravíte.
-3. Ťuknite na knihu a potvrďte **Požičať**. Potom aplikácia ponúkne stiahnutie nových
+3. Ťuknite na knihu – ukáže sa obálka a podrobnosti – a potom na **Požičať**. Následne aplikácia ponúkne stiahnutie nových
    výpožičiek (nová výpožička sa v Palmknihy niekedy objaví až o chvíľu).
 
 Zobrazujú sa len e-knihy, ktoré sa dajú požičať (audioknihy a tlačené knihy nie).

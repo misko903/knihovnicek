@@ -196,3 +196,8 @@ TEST(title_with_quota) {
     q.active = 1;
     CHECK_EQ(kn::withQuota("Moje výpožičky", q), std::string("Moje výpožičky · požičané 1 z 10"));
 }
+
+TEST(join_list) {
+    CHECK_EQ(kn::joinList({"romány", "", "e-knihy"}), std::string("romány, e-knihy"));
+    CHECK_EQ(kn::joinList({}), std::string(""));
+}

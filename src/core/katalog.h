@@ -74,6 +74,11 @@ struct SearchResult {
 // catalogue's count of all records.
 SearchResult filterBorrowable(const SearchPage& p, const std::string& query, int page);
 
+// Public cover image (JPEG) of a Palmknihy book; "" for an unknown book (palmId 0).
+std::string coverUrl(long long palmId);
+// Do the bytes start like a JPEG? (The server answers errors with JSON.)
+bool isJpeg(const std::string& data);
+
 // How many e-books the reader may still borrow: limit at once (-1 unknown) and active e-loans (-1 unknown).
 struct LoanQuota {
     int limit = -1;

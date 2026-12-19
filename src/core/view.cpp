@@ -114,6 +114,13 @@ std::string quotaText(const LoanQuota& q) {
     return Tf("quota_borrowed", q.active, q.limit);
 }
 
+std::string joinList(const std::vector<std::string>& items) {
+    std::string out;
+    for (const auto& s : items)
+        if (!s.empty()) out += (out.empty() ? "" : ", ") + s;
+    return out;
+}
+
 std::string quotaQuestion(const LoanQuota& q) {
     if (!q.known() || q.limit < 0) return std::string();
     return Tf("quota_left_q", std::max(0, q.limit - q.active), q.limit);

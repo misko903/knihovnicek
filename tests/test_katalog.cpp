@@ -284,3 +284,14 @@ TEST(catalog_label_for_main_screen) {
     CHECK_EQ(kn::catalogLabel("https://katalog.tsk.sk/library/gmab"), std::string("katalog.tsk.sk/library/gmab"));
     CHECK_EQ(kn::catalogLabel(""), std::string(""));
 }
+
+TEST(cover_url) {
+    CHECK_EQ(kn::coverUrl(123456), std::string("https://core.palmknihy.cz/api/books/123456/cover/400"));
+    CHECK_EQ(kn::coverUrl(0), std::string(""));
+}
+
+TEST(cover_is_jpeg) {
+    CHECK(kn::isJpeg(std::string("\xFF\xD8\xFF\xE0\x00\x10", 6)));
+    CHECK(!kn::isJpeg("{\"error\":\"not found\"}"));
+    CHECK(!kn::isJpeg(""));
+}

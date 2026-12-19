@@ -1,6 +1,7 @@
 // Screen-independent pieces of the interface: paging of a list and texts of a loan row.
 #pragma once
 #include <string>
+#include <vector>
 
 #include "books.h"
 #include "katalog.h"
@@ -48,6 +49,9 @@ std::string catalogErrorText(const std::string& err);
 // After a failed borrow: was the loan request sent and then cut off (cancel, network), so that the loan
 // may exist anyway?
 bool borrowOutcomeUnknown(bool posted, const std::string& err);
+
+// "a, b, c" (empty items skipped).
+std::string joinList(const std::vector<std::string>& items);
 
 // "požičané 1 z 10", "požičané: 1" without a known limit, "" when nothing is known.
 std::string quotaText(const LoanQuota& q);

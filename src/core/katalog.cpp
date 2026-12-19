@@ -503,4 +503,11 @@ int parseActiveEloans(const std::string& html) {
     return rows < total ? -1 : active;  // with more loans than listed here an active one may be missing
 }
 
+std::string coverUrl(long long palmId) {
+    if (palmId <= 0) return std::string();
+    return "https://core.palmknihy.cz/api/books/" + std::to_string(palmId) + "/cover/400";
+}
+
+bool isJpeg(const std::string& data) { return data.size() > 3 && data.compare(0, 3, "\xFF\xD8\xFF") == 0; }
+
 }  // namespace kn

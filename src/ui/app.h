@@ -2,6 +2,7 @@
 // Network work runs in a background thread while a busy screen with a Cancel button is shown.
 #pragma once
 #include <atomic>
+#include <chrono>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -16,6 +17,8 @@
 #include "update.h"
 #include "view.h"
 
+struct ibitmap_s;  // InkView bitmap
+
 namespace kn {
 
 class KatalogClient;
@@ -28,6 +31,7 @@ public:
     void pollTask();    // timer: updates the progress window, finishes the background task
     void cancelTask();  // the Cancel button of the progress window
     void pollUpdateCheck();  // timer: result of the automatic update check
+    void pollCover();        // timer: the cover of the book detail
 
     // State shared with the background task.
     struct Task {
@@ -44,7 +48,7 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results };
+    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Detail };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
@@ -62,6 +66,8 @@ private:
     void buildRows();
     void buildFolderRows();
     void draw();
+    void drawDetail();  // Screen::Detail below the header
+    void drawCover();   // the cover box only
     void updateProgress();
     void tap(int x, int y, bool hold = false);
     void back();
@@ -102,7 +108,10 @@ private:
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
     void runSearch(const std::string& query, int page);
-    void confirmBorrow(const Work& w);
+    void openDetail(const Work& w);
+    void closeDetail();  // back to the same page of the results
+    void loadCover();    // in the background; a missing cover only leaves the placeholder
+    void confirmBorrow();  // the Borrow button of the detail
     void borrow(long long workId);
     void maybeCheckUpdate(bool connect);
     void checkUpdateNow();
@@ -126,6 +135,20 @@ private:
     BookStore store_;
     std::unique_ptr<KatalogClient> katalog_;
     SearchResult results_;    // Screen::Results
+    Work work_;               // Screen::Detail
+    int resultsPage_ = 0;     // list page of the results to return to
+    int startPage_ = 0;       // list page for the next draw of a new screen
+    // Download of one cover. The thread holds it too, so it may outlive the application object.
+    struct CoverJob {
+        std::atomic<bool> cancel{false}, done{false};
+        std::string data, err;  // written by the thread before done
+    };
+    std::shared_ptr<CoverJob> coverJob_;
+    ibitmap_s* cover_ = nullptr;
+    long long coverId_ = 0;  // palmId of cover_ or of the running job, 0 = none
+    int coverX_ = 0, coverY_ = 0, coverW_ = 0, coverH_ = 0;
+    int buttonY_ = 0, buttonH_ = 0;  // the Borrow button
+    std::chrono::steady_clock::time_point detailShown_;
     LoanQuota quota_;         // e-loans left in the library catalogue, from the last loan download
     std::string folderDir_;  // folder browser: current folder, "" = storage list
     bool started_ = false;
