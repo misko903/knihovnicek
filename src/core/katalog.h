@@ -25,7 +25,7 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out);
 struct KnownCatalog {
     const char* name;
     const char* url;  // as CatalogUrl::text()
-    bool webOnly;     // behind a CAPTCHA or in an unknown system: borrow on its web page, the app only downloads
+    bool webOnly;     // behind a CAPTCHA: books are borrowed on its web page, the app only downloads them
     const char* region;  // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first
 };
 const std::vector<KnownCatalog>& knownCatalogs();

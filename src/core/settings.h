@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "arl.h"
 #include "dawinci.h"
 
 namespace kn {
@@ -31,6 +32,7 @@ struct Settings {
     // Another catalogue: the card number belongs to the former library and must not be sent to this one.
     void setCatalog(const std::string& url, bool dawinci = false);
     bool dawinci() const { return isDawinci(catalog()); }
+    bool arl() const { return isArl(catalog()); }  // the app searches there, but cannot log in or borrow
     CatalogUrl catalog() const;  // catUrl with what is known about it
     bool hasCatLogin() const { return !catLogin().empty() && !catPassword.empty(); }
     // Puts the query first (once, whatever its case) and drops the oldest ones.

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <utility>
 
+#include "arl.h"
 #include "dawinci.h"
 
 namespace kn {
@@ -88,6 +89,10 @@ bool KatalogClient::csrf(std::string& token, std::string& err) {
 }
 
 bool KatalogClient::login(std::string& err) {
+    if (isArl(url_)) {  // not known how: the password must not go to a page made up for Tritius
+        err = "cat_borrow";
+        return false;
+    }
     if (isDawinci(url_)) return loginDawinci(err);
     std::string token;
     if (!csrf(token, err)) return false;
@@ -135,6 +140,7 @@ bool KatalogClient::detect(CatalogSystem& system, std::string& err) {
 
 bool KatalogClient::search(const std::string& query, int page, SearchResult& out, std::string& err,
                            int step) {
+    if (isArl(url_)) return searchArl(query, page, out, err, step);
     if (isDawinci(url_)) return searchDawinci(query, page, out, err);
     const int start = page;
     for (int skipped = 0;; ++skipped, page += step) {
@@ -149,6 +155,37 @@ bool KatalogClient::search(const std::string& query, int page, SearchResult& out
         out.last = std::max(start, page);
         bool more = step < 0 ? page > 1 : page < out.pages;
         if (!out.works.empty() || !more || skipped >= MAX_SKIPPED_PAGES) return true;
+    }
+}
+
+bool KatalogClient::searchArl(const std::string& query, int page, SearchResult& out, std::string& err, int step) {
+    const int start = page;
+    std::string url = arlSearchUrl(url_, query), set;
+    int shown = 1;  // the search itself always answers with the first page
+    for (int skipped = 0;;) {
+        HttpResponse r;
+        if (!get(url, r, err)) return false;
+        if (r.code != 200) {
+            err = httpError(r.code);
+            return false;
+        }
+        SearchPage found = parseArlSearch(r.body);
+        if (found.total < 0) {
+            err = "Katalog: unexpected answer";
+            return false;
+        }
+        if (set.empty()) set = parseArlSet(r.body);
+        out = filterBorrowable(found, query, shown);
+        if (shown == page || set.empty() || page > out.pages) {
+            out.first = std::min(start, shown);
+            out.last = std::max(start, shown);
+            bool more = step < 0 ? page > 1 : page < out.pages;
+            if (!out.works.empty() || !more || set.empty() || skipped >= MAX_SKIPPED_PAGES) return true;
+            page += step;
+            ++skipped;
+        }
+        shown = page;
+        url = arlPageUrl(url_, set, page);
     }
 }
 

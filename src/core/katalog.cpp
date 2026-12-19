@@ -115,16 +115,16 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 // Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice and Volyně.
 // true: behind a CAPTCHA ("/challenge", 2026-12-19), but the library's website or the map of Palmknihy
 // (https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) says that it lends e-books.
-// Also true: Ružinov and Malacky, whose system (ARL) the app does not know.
+// Ružinov and Malacky have the system ARL, where the app only searches (arl.h).
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
         // Bratislavský kraj
         {"Mestská knižnica v Bratislave", "https://opac.mestskakniznica.sk", false, "Bratislavský kraj"},
         {"Knižnica Petržalka, Bratislava", "https://petrzalka.tritius.sk", false, "Bratislavský kraj"},
-        {"Knižnica Ružinov, Bratislava", "https://www.library.sk/arl-ruz", true, "Bratislavský kraj"},
+        {"Knižnica Ružinov, Bratislava", "https://www.library.sk/arl-ruz", false, "Bratislavský kraj"},
         {"Staromestská knižnica, Bratislava", "https://starlib.tritius.sk", false, "Bratislavský kraj"},
         {"Knižnica Bratislava-Nové Mesto", "https://opac.kbnm.sk", false, "Bratislavský kraj"},
-        {"Knižnica MCK, Malacky", "https://arl4.library.sk/arl-mal", true, "Bratislavský kraj"},
+        {"Knižnica MCK, Malacky", "https://arl4.library.sk/arl-mal", false, "Bratislavský kraj"},
         {"Malokarpatská knižnica, Pezinok", "https://pezinok.tritius.sk", false, "Bratislavský kraj"},
         // Trnavský kraj
         {"Knižnica Juraja Fándlyho, Trnava", "https://ttkjf.dawinci.sk", false, "Trnavský kraj"},
