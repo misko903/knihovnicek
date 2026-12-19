@@ -144,6 +144,7 @@ private:
     // helpers
     void installLauncher();
     bool finishUpdate();  // true when it shows a message (startActions follow it)
+    void installIcons();
     void registerDesktop();
     bool restartApp();
     void saveBooks();

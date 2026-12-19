@@ -771,6 +771,7 @@ int App::onEvent(int type, int par1, int par2) {
             if (!started_) {
                 started_ = true;
                 installLauncher();
+                installIcons();
                 registerDesktop();
                 if (finishUpdate()) openPath_.clear();  // its message goes first
                 else if (!openPath_.empty()) SetHardTimer("kn_open", openTimer, OPEN_PAUSE_MS);
@@ -943,16 +944,32 @@ void App::fetchLoans(std::function<void()> then) {
             Http http;
             http.setCancel(&t.cancel);
             PalmClient palm(http, email, password, session, appLog);
-            if (!palm.login(err) || !palm.rents(*rents, err)) return false;
-            if (k && !t.cancel.load()) {
-                k->setCancel(&t.cancel);
+            // the library catalogue is asked at the same time; it has its own connection
+            std::atomic<bool> stop{false}, done{false};
+            std::thread library;
+            if (k) library = std::thread([k, knownLimit, quota, &stop, &done] {
+                auto start = std::chrono::steady_clock::now();
                 std::string qerr;
+                k->setCancel(&stop);
                 if (!k->loanQuota(knownLimit, *quota, qerr)) {
                     appLog("quota failed: %s", qerr.c_str());
                     *quota = LoanQuota();
                 }
+                k->setCancel(nullptr);
+                appLog("catalog quota: %.1f s",
+                       std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+                done = true;
+            });
+            bool ok = palm.login(err) && palm.rents(*rents, err);
+            if (k) {
+                // without the loans the quota is of no use
+                while (!done.load()) {
+                    if (!ok || t.cancel.load()) stop = true;
+                    usleep(50 * 1000);
+                }
+                library.join();
             }
-            return true;
+            return ok;
         },
         [this, rents, then, quota](bool ok, const std::string& err) {
             if (!ok) {
@@ -1561,6 +1578,17 @@ bool App::finishUpdate() {
         });
     });
     return true;
+}
+
+// Brings the menu icons up to date after a self-update, which downloads only the program. The
+// desktop shows them after a restart of the reader.
+void App::installIcons() {
+    for (const IconFile& icon : desktopIcons()) {
+        std::string current;
+        if (readFile(icon.path, current) && current == icon.data) continue;
+        bool ok = makeDirs("/mnt/ext1/applications/knihovnicek") && writeFileAtomic(icon.path, icon.data);
+        appLog("icon: %s %s", icon.path.c_str(), ok ? "written" : "writing failed");
+    }
 }
 
 // Adds the application with its icon to the desktop's view.json (see desktop.h). Keeps a backup
