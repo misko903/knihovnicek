@@ -267,7 +267,7 @@ void App::buildRows() {
                 rows_.push_back({std::string(T("download_all")) + " (" + std::to_string(ids.size()) + ")", "",
                                  [this, ids] { download(ids); }, Icon::Download});
             }
-            for (Book* b : store_.visible()) {
+            for (Book* b : store_.visible(now())) {
                 long long id = b->palmId;
                 std::string sub = bookStatus(store_, *b, now());
                 if (!b->authors.empty()) sub += " · " + b->authors;  // the date first: long author lists get cut
