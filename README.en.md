@@ -100,8 +100,9 @@ If you have it on another e-reader, let us know in [Issues](../../issues) whethe
 
 ### Verified libraries
 
-Verified addresses (November 2026). ✅ = also tested with the application on an e-reader; for the others we only
-checked that the catalogue lists e-books to borrow:
+Verified addresses (November and December 2026). ✅ = also tested with the application on an e-reader; for the others we only
+checked that the catalogue lists e-books to borrow. ⬇️ = the library lends Palmknihy e-books (according to its website), but a CAPTCHA
+protects the catalogue: Knihovníček can **only download** the loans, borrow on the website ([how to](#libraries-with-a-captcha)):
 
 | &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Knižnica / Knihovna / Library | Adresa / Address | Tested |
 | :---: | --- | --- | :---: |
@@ -115,17 +116,23 @@ checked that the catalogue lists e-books to borrow:
 | <a href="https://commons.wikimedia.org/wiki/File:ChomutovCoA.PNG"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/ChomutovCoA.PNG/40px-ChomutovCoA.PNG" height="24" alt="Chomutov"></a> | Chomutovská knihovna | `https://chomutovskaknihovna.tritius.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg/40px-Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg" height="24" alt="Děčín"></a> | Městská knihovna Děčín | `https://decin.tritius.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Dobru%C5%A1ka_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Dobru%C5%A1ka_CoA_CZ.svg/40px-Dobru%C5%A1ka_CoA_CZ.svg.png" height="24" alt="Dobruška"></a> | Městská knihovna Dobruška | `https://dobruska.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png/40px-Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png" height="24" alt="Havlíčkův Brod"></a> | Krajská knihovna Vysočiny, Havlíčkův Brod | `https://tritius.kkvysociny.cz` | ⬇️ download only |
 | <a href="https://commons.wikimedia.org/wiki/File:Karlovy_Vary_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Karlovy_Vary_COA.svg/40px-Karlovy_Vary_COA.svg.png" height="24" alt="Karlovy Vary"></a> | Krajská knihovna Karlovy Vary | `https://katalog.knihovnakv.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Kol%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Kol%C3%ADn.svg/40px-Kol%C3%ADn.svg.png" height="24" alt="Kolín"></a> | Městská knihovna Kolín | `https://kolin.tritius.cz` | ⬇️ download only |
 | <a href="https://commons.wikimedia.org/wiki/File:Most_CoA.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Most_CoA.gif/40px-Most_CoA.gif" height="24" alt="Most"></a> | Městská knihovna Most | `https://most.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:N%C3%A1chod_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/N%C3%A1chod_CoA_CZ.svg/40px-N%C3%A1chod_CoA_CZ.svg.png" height="24" alt="Náchod"></a> | Knihovna Náchod | `https://nachod.tritius.cz` | ⬇️ download only |
 | <a href="https://commons.wikimedia.org/wiki/File:Nov%C3%BD_Bor_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Nov%C3%BD_Bor_CoA_CZ.svg/40px-Nov%C3%BD_Bor_CoA_CZ.svg.png" height="24" alt="Nový Bor"></a> | Knihovna Vladislava Jindry, Nový Bor | `https://novybor.tritius.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg/40px-Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg.png" height="24" alt="Olomouc"></a> | Knihovna města Olomouce | `https://tritius.kmol.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Ostrava_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Ostrava_CoA_CZ.svg/40px-Ostrava_CoA_CZ.svg.png" height="24" alt="Ostrava"></a> | Knihovna města Ostravy | `https://tritius.kmo.cz` | ⬇️ download only |
 | <a href="https://commons.wikimedia.org/wiki/File:Pardubice_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Pardubice_CoA_CZ.svg/40px-Pardubice_CoA_CZ.svg.png" height="24" alt="Pardubice"></a> | Krajská knihovna v Pardubicích | `https://kkpce.tritius.cz` |  |
+| <a href="https://commons.wikimedia.org/wiki/File:Pelhrimov.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Pelhrimov.gif/40px-Pelhrimov.gif" height="24" alt="Pelhřimov"></a> | Městská knihovna Pelhřimov | `https://tritius.knih-pe.cz` | ⬇️ download only |
+| <a href="https://commons.wikimedia.org/wiki/File:Telc_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Telc_CoA.png/40px-Telc_CoA.png" height="24" alt="Telč"></a> | Městská knihovna Telč | `https://mktelc.tritius.cz` | ⬇️ download only |
 | <a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_T%C5%99inec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Coat_of_arms_of_T%C5%99inec.svg/40px-Coat_of_arms_of_T%C5%99inec.svg.png" height="24" alt="Třinec"></a> | Knihovna Třinec | `https://tritius.knihovnatrinec.cz` | ✅ |
 | <a href="https://commons.wikimedia.org/wiki/File:UH_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/UH_znak.png/40px-UH_znak.png" height="24" alt="Uherské Hradiště"></a> | Knihovna BBB, Uherské Hradiště | `https://knihovnabbb.tritius.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg/40px-CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg.png" height="24" alt="Ústí nad Labem"></a> | Knihovna Ústeckého kraje, Ústí nad Labem | `https://tritius.knihovnauk.cz` |  |
 | <a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/40px-CoA_Vimperk.png" height="24" alt="Vimperk"></a> | Městská knihovna Vimperk | `https://vimperk.tritius.cz` |  |
 
-These libraries are offered right in the menu. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
+The libraries without ⬇️ are offered right in the menu. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
 or `…/library/<code>`); if one works for you, let us know and we will add it here.
 
 <details>
@@ -208,6 +215,23 @@ You can also borrow an e-book right on your library's website – Knihovníček 
 downloads the loan to your e-reader. Your library's website explains how to
 register and borrow e-books (including linking your library account with Palmknihy).
 
+### Libraries with a CAPTCHA
+
+Some Tritius catalogues check that you are not a robot before they search (a "Human Verification" page
+with a lamp and a slider). The e-reader cannot show it, so Knihovníček cannot search or borrow there.
+It still downloads the loans:
+
+1. Open your library's catalogue on a phone or computer and solve the check.
+2. Log in and tap **Požičať E-knihu / Půjčit E-knihu** at the e-book. Your e-mail at the library must be
+   the same as in Palmknihy.
+3. In Knihovníček, tap **Download new loans**. The loan appears in Palmknihy after about a minute.
+
+In Settings you only need the Palmknihy e-mail and password; there is no need to choose a library.
+
+This applies to the libraries marked ⬇️ in the [table](#verified-libraries) (as of December 2026). The catalogues of
+Nepomuk, Černovice u Tábora, Městská knihovna Karlovy Vary and Britské centrum Pardubice have a CAPTCHA too; we could
+not find out whether they lend Palmknihy e-books.
+
 ## Limitations
 
 For now the application:
@@ -216,7 +240,7 @@ For now the application:
 - works with e-books only (audiobooks are skipped),
 - searches Tritius catalogues only (not, e.g., the Bratislava City Library),
 - cannot use Tritius catalogues protected by a "Human Verification" check (CAPTCHA),
-  e.g. Knihovna města Ostravy and Krajská knihovna Vysočiny.
+  see [Libraries with a CAPTCHA](#libraries-with-a-captcha).
 
 An active loan whose file you delete is hidden until it expires, so it is not
 downloaded by itself. To get it back, use **My loans** → **Download deleted again**.

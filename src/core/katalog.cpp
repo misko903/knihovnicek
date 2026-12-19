@@ -105,7 +105,8 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 
 // Verified 2026-11-30 (Dobruška, Nový Bor and Vimperk 2026-12-19): an anonymous search finds e-books that
 // can be borrowed (README lists the same).
-// Not offered: tritius.kmo.cz (Ostrava) and tritius.kkvysociny.cz sit behind a CAPTCHA ("/challenge").
+// Not offered: catalogues behind a CAPTCHA ("/challenge"), e.g. tritius.kmo.cz (Ostrava); README marks them
+// as download only.
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
         {"Verejná knižnica M. Rešetku, Trenčín", "https://katalog.tsk.sk/library/vkmr"},
@@ -173,6 +174,12 @@ bool isBotCheck(const std::string& location) {
 
 std::string stripQuery(const std::string& url) { return url.substr(0, url.find_first_of("?;")); }
 
+bool isCaptcha(const std::string& location) {
+    const std::string page = "/challenge";
+    std::string path = stripQuery(location);
+    return path.size() >= page.size() && path.compare(path.size() - page.size(), page.size(), page) == 0;
+}
+
 std::string absoluteUrl(const CatalogUrl& u, const std::string& location) {
     if (location.compare(0, 1, "/") == 0 && location.compare(0, 2, "//") != 0) return u.host + location;
     return location;
@@ -190,6 +197,7 @@ std::string parseBotToken(const std::string& json) {
 CatResult classifyLogin(long code, const std::string& location) {
     if (!isRedirect(code)) return CatResult::Unexpected;
     if (isBotCheck(location)) return CatResult::BotCheck;
+    if (isCaptcha(location)) return CatResult::Captcha;
     std::string loc = toLower(location);
     if (contains(loc, "login") || contains(loc, "error")) return CatResult::BadLogin;
     return CatResult::Ok;
@@ -199,6 +207,7 @@ CatResult classifyBorrow(long code, const std::string& location) {
     if (!isRedirect(code)) return CatResult::Unexpected;
     if (contains(location, "eborrow-success")) return CatResult::Ok;
     if (isBotCheck(location)) return CatResult::BotCheck;
+    if (isCaptcha(location)) return CatResult::Captcha;
     if (contains(toLower(location), "login")) return CatResult::NeedLogin;
     return CatResult::Unexpected;
 }
