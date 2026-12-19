@@ -48,7 +48,7 @@ TEST(i18n_catalog_keys) {
                                 "next_page", "prev_page", "borrow", "borrowing", "borrowed_mark", "loan_waiting", "loan_ready",
                                 "for_later", "later_add", "later_remove", "later_full", "later_error", "later_logout",
                                 "books_one", "books_few", "books_many", "desc_offline",
-                                "borrow_not_yet", "borrow_unknown", "cat_url", "cat_custom", "cat_custom_info", "cat_address",
+                                "borrow_not_yet", "borrow_unknown", "cat_url", "cat_slovak", "cat_czech", "cat_custom", "cat_custom_info", "cat_address",
                                 "cat_pass", "no_cat_url", "bad_cat_url", "no_cat_login", "bad_cat_login",
                                 "err_bot_check", "err_captcha", "cat_web_only", "cat_no_borrow", "err_catalog", "err_no_catalog", "err_borrow"};
     for (const char* lang : {"en", "cs", "sk"}) {

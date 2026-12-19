@@ -31,6 +31,8 @@ const std::vector<KnownCatalog>& knownCatalogs();
 std::string catalogName(const std::string& url);
 // A known catalogue that the app must not search or log in to (KnownCatalog::webOnly).
 bool catalogWebOnly(const std::string& url);
+// Slovak library (.sk), otherwise a Czech one: Settings offer them in two lists.
+bool catalogSlovak(const std::string& url);
 // For the main screen: the name, or the address without https:// when it is not a known one; "" when unset.
 std::string catalogLabel(const std::string& url);
 // Catalogue "area" holding only e-books where it is known (701 for VKMR Trenčín), otherwise -1 (all).

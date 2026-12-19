@@ -1649,27 +1649,43 @@ KatalogClient& App::katalog() {
 }
 
 namespace {
-const int CUSTOM_CATALOG = 99;  // menu index of "Custom address…"
+const int SLOVAK_CATALOGS = 1, CZECH_CATALOGS = 2, CUSTOM_CATALOG = 3;  // menu indexes
 }  // namespace
 
+// The country first: all libraries are too many for one menu.
 void App::chooseCatalog() {
-    const auto& list = knownCatalogs();
-    std::vector<std::pair<int, std::string>> items;
-    for (size_t i = 0; i < list.size(); ++i) {
-        bool current = settings_.catUrl == list[i].url;
-        items.push_back({static_cast<int>(i) + 1, std::string(current ? "• " : "") + list[i].name});
-    }
-    items.push_back({CUSTOM_CATALOG, T("cat_custom")});
-    popupMenu(T("cat_url"), items, lastTapX_, lastTapY_, [this](int index) {
+    bool known = !catalogName(settings_.catUrl).empty(), slovak = catalogSlovak(settings_.catUrl);
+    auto mark = [](bool current, const char* text) { return std::string(current ? "• " : "") + text; };
+    popupMenu(T("cat_url"),
+              {{SLOVAK_CATALOGS, mark(known && slovak, T("cat_slovak"))},
+               {CZECH_CATALOGS, mark(known && !slovak, T("cat_czech"))},
+               {CUSTOM_CATALOG, mark(!known && !settings_.catUrl.empty(), T("cat_custom"))}},
+              lastTapX_, lastTapY_, [this](int index) {
         draw();
-        const auto& known = knownCatalogs();
         if (index == CUSTOM_CATALOG) {
             // where to find addresses first, then the keyboard
             dialog(ICON_INFORMATION, T("cat_custom_info"), T("continue"), T("cancel"), nullptr, [this](int button) {
                 draw();
                 if (button == 1) editCatalogUrl();
             });
-        } else if (index >= 1 && index <= static_cast<int>(known.size())) {
+        } else if (index == SLOVAK_CATALOGS || index == CZECH_CATALOGS) {
+            chooseKnownCatalog(index == SLOVAK_CATALOGS);
+        }
+    });
+}
+
+void App::chooseKnownCatalog(bool slovak) {
+    const auto& list = knownCatalogs();
+    std::vector<std::pair<int, std::string>> items;
+    for (size_t i = 0; i < list.size(); ++i) {
+        if (catalogSlovak(list[i].url) != slovak) continue;
+        bool current = settings_.catUrl == list[i].url;
+        items.push_back({static_cast<int>(i) + 1, std::string(current ? "• " : "") + list[i].name});
+    }
+    popupMenu(T(slovak ? "cat_slovak" : "cat_czech"), items, lastTapX_, lastTapY_, [this](int index) {
+        draw();
+        const auto& known = knownCatalogs();
+        if (index >= 1 && index <= static_cast<int>(known.size())) {
             settings_.catUrl = known[index - 1].url;
             quota_ = LoanQuota();  // loans of the other library
             pending_.clear();

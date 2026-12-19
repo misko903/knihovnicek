@@ -13,7 +13,7 @@ const char* const FOUND = "<script>window.location.assign(\"?fn=resultform&rankf
 
 // Saved pages of the catalogue, cut to a few records (tests run from the repository root).
 std::string page(const char* name) {
-    std::ifstream in(std::string("tests/fixtures/katalog-mkb-") + name, std::ios::binary);
+    std::ifstream in(std::string("tests/fixtures/katalog-") + name, std::ios::binary);
     std::ostringstream os;
     os << in.rdbuf();
     CHECK(!os.str().empty());
@@ -56,10 +56,54 @@ TEST(dawinci_address) {
     CHECK(!kn::isDawinci(std::string()));
     CHECK_EQ(kn::catalogName(MKB), std::string("Mestská knižnica v Bratislave"));
     CHECK(!kn::catalogWebOnly(MKB));
+    CHECK(kn::isDawinci(std::string("https://kpoh.dawinci.sk")));
+    CHECK(kn::isDawinci(std::string("https://opac.kbnm.sk")));
+    CHECK(!kn::isDawinci(std::string("https://dawinci.sk")));
+    CHECK(!kn::isDawinci(std::string("https://dawinci.sk.example.com")));
+    int count = 0;
+    for (const auto& c : kn::knownCatalogs()) count += kn::isDawinci(std::string(c.url));
+    CHECK_EQ(count, 23);
+}
+
+// The other two layouts of a record.
+TEST(dawinci_record_layouts) {
+    const struct { const char* file; long long id; const char* author; const char* publisher; } layouts[] = {
+        {"dawinci-presov.html", 982020, "Erich Maria Remarque", "Ikar CZ, 2023"},
+        {"dawinci-trnava.html", 636563, "Maria Remarque Erich", "2023, Ikar CZ, čeština"}};
+    for (const auto& l : layouts) {
+        kn::SearchPage p = kn::parseDwSearch(page(l.file));
+        CHECK_EQ(p.total, 3);
+        CHECK_EQ(p.works.size(), size_t(2));  // the saved page is cut
+        if (p.works.size() != 2) continue;
+        CHECK_EQ(p.works[0].title, std::string("ASCONA. E. M. Remarque v emigraci"));
+        const kn::Work& w = p.works[1];
+        CHECK_EQ(w.workId, l.id);
+        CHECK_EQ(w.title, std::string("Cesta zpátky"));
+        CHECK_EQ(w.publishInfo, std::string(l.publisher));
+        CHECK_EQ(w.authors.size(), size_t(1));
+        if (!w.authors.empty()) CHECK_EQ(w.authors[0], std::string(l.author));
+        CHECK(w.ebook && !w.audiobook);
+    }
+}
+
+TEST(client_dawinci_one_field) {
+    auto& n = kt::resetNet();
+    queueFound(n, page("dawinci-presov.html"));
+    kn::CatalogUrl u;
+    CHECK(kn::parseCatalogUrl("https://kpoh.dawinci.sk", u));
+    kn::KatalogClient k(u, "me@x.sk", "secret", nullptr);
+    kn::SearchResult r;
+    std::string err;
+    CHECK(k.search("a&b", 1, r, err));
+    CHECK_EQ(r.works.size(), size_t(2));
+    CHECK_EQ(n.calls.size(), size_t(3));  // one search is enough
+    if (n.calls.empty()) return;
+    CHECK_EQ(n.calls[0].url, std::string("https://kpoh.dawinci.sk/?fn=searchform"));
+    CHECK(n.calls[0].body.find("googleedit=a%26b+E-knihy&googlecombo=allwords") != std::string::npos);
 }
 
 TEST(dawinci_search_page) {
-    kn::SearchPage p = kn::parseDwSearch(page("search.html"));
+    kn::SearchPage p = kn::parseDwSearch(page("mkb-search.html"));
     CHECK_EQ(p.total, 11);
     CHECK_EQ(p.works.size(), size_t(3));
     if (p.works.size() != 3) return;
@@ -78,20 +122,20 @@ TEST(dawinci_search_page) {
 
 TEST(dawinci_other_pages) {
     CHECK(kn::classifyDwSearch(FOUND) == kn::DwAnswer::Found);
-    CHECK(kn::classifyDwSearch(page("empty.html")) == kn::DwAnswer::Nothing);
+    CHECK(kn::classifyDwSearch(page("mkb-empty.html")) == kn::DwAnswer::Nothing);
     CHECK(kn::classifyDwSearch("window.location.replace(\"?fn=error\");") == kn::DwAnswer::Unexpected);
-    CHECK_EQ(kn::parseDwSearch(page("empty.html")).total, -1);
-    CHECK_EQ(kn::parseDwPalmId(page("detail.html")), 366348LL);
+    CHECK_EQ(kn::parseDwSearch(page("mkb-empty.html")).total, -1);
+    CHECK_EQ(kn::parseDwPalmId(page("mkb-detail.html")), 366348LL);
     CHECK_EQ(kn::parseDwPalmId("<html></html>"), 0LL);
 }
 
 TEST(dawinci_merge) {
-    kn::SearchResult r = kn::mergeDwPages(books(2, {1, 2}), books(2, {2, 3}), "q", 1);
+    kn::SearchResult r = kn::mergeDwPages({books(2, {1, 2}), books(2, {2, 3})}, "q", 1);
     CHECK_EQ(r.works.size(), size_t(3));
     CHECK_EQ(r.total, 3);
     CHECK_EQ(r.pages, 1);
     // the second page: the shorter list has none, whatever the catalogue answered
-    r = kn::mergeDwPages(books(2, {1, 2}), books(149, {5}), "q", 2);
+    r = kn::mergeDwPages({books(2, {1, 2}), books(149, {5})}, "q", 2);
     CHECK_EQ(r.works.size(), size_t(1));
     CHECK_EQ(r.pages, 2);
     CHECK_EQ(r.total, 151);
@@ -99,8 +143,8 @@ TEST(dawinci_merge) {
 
 TEST(client_dawinci_search) {
     auto& n = kt::resetNet();
-    queueFound(n, page("search.html"));
-    n.page(page("empty.html"));  // no such title
+    queueFound(n, page("mkb-search.html"));
+    n.page(page("mkb-empty.html"));  // no such title
     kn::KatalogClient k(mkb(), "me@x.sk", "secret", nullptr);
     kn::SearchResult r;
     std::string err;
@@ -123,8 +167,8 @@ TEST(client_dawinci_second_page) {
     n.page(FOUND);
     n.page("");
     n.page("");
-    n.page(page("search.html"));
-    n.page(page("empty.html"));
+    n.page(page("mkb-search.html"));
+    n.page(page("mkb-empty.html"));
     kn::KatalogClient k(mkb(), "", "", nullptr);
     kn::SearchResult r;
     std::string err;
@@ -135,8 +179,8 @@ TEST(client_dawinci_second_page) {
 
 TEST(client_dawinci_nothing_and_errors) {
     auto& n = kt::resetNet();
-    n.page(page("empty.html"));
-    n.page(page("empty.html"));
+    n.page(page("mkb-empty.html"));
+    n.page(page("mkb-empty.html"));
     kn::KatalogClient k(mkb(), "", "", nullptr);
     kn::SearchResult r;
     std::string err;
