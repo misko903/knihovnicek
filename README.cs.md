@@ -78,6 +78,9 @@ můžete si e-knihu najít a vypůjčit přímo ve čtečce:
 3. Ťukněte na knihu – ukáže se obálka a popis – a potom na **Půjčit**. Aplikace počká, až
    se výpůjčka objeví v Palmknihy (asi minutu), stáhne ji a nabídne k otevření.
    Knihy, které už máte vypůjčené, jsou ve výsledcích označené.
+4. Knihu, kterou si chcete půjčit jindy, si v detailu uložte přes **Uložit na později**. Najdete ji
+   na hlavní obrazovce v seznamu **Na později**; po vypůjčení z něj sama zmizí. Seznam je jen
+   ve čtečce (nejvýše 100 knih) a smaže ho **Zapomenout přihlášení**.
 
 Zobrazují se jen e-knihy, které lze vypůjčit (audioknihy a tištěné knihy ne).
 

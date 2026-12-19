@@ -108,6 +108,10 @@ bool borrowOutcomeUnknown(bool posted, const std::string& err) {
     return posted && (err == "cancelled" || startsWith(err, "curl "));
 }
 
+std::string bookCount(int n) {
+    return Tf(n == 1 ? "books_one" : n >= 2 && n <= 4 ? "books_few" : "books_many", n);
+}
+
 std::string quotaText(const LoanQuota& q) {
     if (!q.known()) return std::string();
     if (q.limit < 0) return Tf("quota_active", q.active);

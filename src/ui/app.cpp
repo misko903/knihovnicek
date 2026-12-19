@@ -226,6 +226,7 @@ App::App() : store_(diskFs()) {
     std::string text;
     if (readFile(SETTINGS_PATH, text)) settings_.parse(text);
     if (readFile(BOOKS_PATH, text) && !store_.load(text)) appLog("books file broken, starting empty");
+    if (readFile(LATER_PATH, text) && !later_.load(text)) appLog("list for later broken, starting empty");
 }
 
 App::~App() = default;
@@ -248,6 +249,8 @@ void App::buildRows() {
             if (soon > 0) loansNote += (loansNote.empty() ? "" : " · ") + Tf("expiring_n", soon);
             rows_.push_back({T("my_loans"), loansNote,
                              [this] { openLoans(); }, Icon::Books});
+            int saved = static_cast<int>(later_.of(settings_.catUrl).size());
+            if (saved) rows_.push_back({T("for_later"), bookCount(saved), [this] { show(Screen::Later); }, Icon::BookEmpty});
             rows_.push_back({T("download_new"), "", [this] { downloadNew(); }, Icon::Download});
             rows_.push_back({T("clean_expired"), "", [this] { cleanExpired(); }, Icon::Trash});
             rows_.push_back({T("settings"), "", [this] { show(Screen::Settings); }, Icon::Gear});
@@ -354,18 +357,25 @@ void App::buildRows() {
             int page = results_.page;
             if (page > 1)
                 rows_.push_back({T("prev_page"), "", [this, query, page] { runSearch(query, page - 1); }});
-            for (const Work& w : results_.works) {
-                std::string sub = joinAuthors(w.authors);
-                bool borrowed = isBorrowed(w);
-                if (borrowed) sub = T("borrowed_mark") + (sub.empty() ? "" : " · " + sub);
-                rows_.push_back({w.title.empty() ? std::string("?") : w.title, sub, [this, w] { openDetail(w); },
-                                 borrowed ? Icon::BookFull : Icon::BookEmpty});
-            }
+            for (const Work& w : results_.works) rows_.push_back(workRow(w));
             if (results_.works.empty()) rows_.push_back({T("no_ebooks_page"), "", nullptr});
             if (page < results_.pages)
                 rows_.push_back({T("next_page"), "", [this, query, page] { runSearch(query, page + 1); }});
             break;
         }
+        case Screen::Later:
+            for (const Work& w : later_.of(settings_.catUrl)) {
+                Row row = workRow(w);
+                row.hold = [this, w] {
+                    popupMenu(w.title, {{1, T("later_remove")}}, lastTapX_, lastTapY_, [this, w](int index) {
+                        if (index == 1) toggleLater(w);
+                        if (later_.of(settings_.catUrl).empty()) show(Screen::Main);
+                        else draw();
+                    });
+                };
+                rows_.push_back(row);
+            }
+            break;
         case Screen::Detail:
             break;  // no rows, see drawDetail()
     }
@@ -429,6 +439,9 @@ void App::draw() {
     }
 
     buildRows();
+    // the main menu always fits on one page
+    if (screen_ == Screen::Main && !rows_.empty())
+        rowH_ = std::min(rowH_, (height_ - headerH_) / static_cast<int>(rows_.size()));
     int page = pager_ ? pager_->page() : startPage_;
     startPage_ = 0;
     int count = static_cast<int>(rows_.size());
@@ -442,6 +455,7 @@ void App::draw() {
                         : screen_ == Screen::Folder   ? (folderDir_.empty() ? T("folder") : folderDir_)
                         : screen_ == Screen::Search   ? T("search")
                         : screen_ == Screen::Results  ? resultsTitle()
+                        : screen_ == Screen::Later    ? T("for_later")
                         : screen_ == Screen::Detail   ? T("book_info")
                                                       : T("title");
     SetFont(titleFont, BLACK);
@@ -532,6 +546,14 @@ void App::drawDetail() {
         SetFont(subFont, BLACK);
         DrawTextRect(margin_, quotaY, width_ - 2 * margin_, quotaH, left.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
     }
+    drawDetailButtons();
+}
+
+bool App::hasLaterButton() {
+    return later_.has(settings_.catUrl, work_.workId) || detailAction() == BookAction::Borrow;
+}
+
+void App::drawDetailButtons() {
     const char* label = "borrow";
     switch (detailAction()) {
         case BookAction::Borrow: break;
@@ -540,7 +562,20 @@ void App::drawDetail() {
         case BookAction::Wait: label = "download"; break;
         case BookAction::Loans: label = "my_loans"; break;
     }
-    drawButton(T(label));
+    if (!hasLaterButton()) {
+        drawButton(T(label));
+        return;
+    }
+    const char* save = T(later_.has(settings_.catUrl, work_.workId) ? "later_remove" : "later_add");
+    int gap = margin_ / 2, w = (width_ - 2 * margin_ - gap) / 2, right = margin_ + w + gap;
+    FillArea(margin_, buttonY_, width_ - 2 * margin_, buttonH_, WHITE);
+    for (int i = 0; i < 3; ++i) DrawRect(margin_ + i, buttonY_ + i, w - 2 * i, buttonH_ - 2 * i, BLACK);
+    SetFont(rowFont, BLACK);
+    if (StringWidth(save) > w - margin_) SetFont(subFont, BLACK);
+    DrawTextRect(margin_, buttonY_, w, buttonH_, save, ALIGN_CENTER | VALIGN_MIDDLE);
+    FillArea(right, buttonY_, w, buttonH_, BLACK);
+    SetFont(rowFont, WHITE);
+    DrawTextRect(right, buttonY_, w, buttonH_, T(label), ALIGN_CENTER | VALIGN_MIDDLE);
 }
 
 void App::drawButton(const char* text) {
@@ -559,7 +594,9 @@ void App::drawDescription() {
     FillArea(margin_, descY_, w, descH_, WHITE);
     if (desc_.empty()) {
         SetFont(subFont, DGRAY);
-        DrawTextRect(margin_, descY_, w, descH_, T(descReady_ ? "desc_none" : "desc_loading"), ALIGN_LEFT | VALIGN_TOP);
+        const char* why = "desc_loading";
+        if (descReady_) why = (QueryNetwork() & NET_CONNECTED) == 0 ? "desc_offline" : "desc_none";
+        DrawTextRect(margin_, descY_, w, descH_, T(why), ALIGN_LEFT | VALIGN_TOP);
         return;
     }
     SetFont(subFont, BLACK);
@@ -651,8 +688,23 @@ void App::tap(int x, int y, bool hold) {
         if (!onButton(x, y)) return;
         // the second tap of a double tap on a result must not borrow (an e-loan cannot be returned)
         if (std::chrono::steady_clock::now() - detailShown_ < std::chrono::milliseconds(1500)) return;
-        InvertAreaBW(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
-        PartialUpdate(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
+        int bx = margin_, bw = width_ - 2 * margin_;
+        if (hasLaterButton()) {
+            if (x < width_ / 2) {
+                toggleLater(work_);
+                if (hasLaterButton()) {
+                    drawDetailButtons();
+                    PartialUpdate(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
+                } else {
+                    draw();  // a borrowed book taken off the list: one wide button
+                }
+                return;
+            }
+            bx = width_ / 2 + margin_ / 4;  // see drawDetailButtons()
+            bw = width_ - margin_ - bx;
+        }
+        InvertAreaBW(bx, buttonY_, bw, buttonH_);
+        PartialUpdate(bx, buttonY_, bw, buttonH_);
         detailButton();
         return;
     }
@@ -1192,12 +1244,16 @@ void App::deleteBook(long long palmId) {
 // Forgetting the login needs a confirmation; "Cancel" is the first (preselected) button so a
 // stray tap or OK press keeps the login.
 void App::confirmLogout() {
-    dialog(ICON_QUESTION, Tf("confirm_logout", settings_.email.c_str()), T("cancel"), T("forget"), nullptr,
+    std::string text = Tf("confirm_logout", settings_.email.c_str());
+    if (!later_.empty()) text += std::string("\n") + T("later_logout");
+    dialog(ICON_QUESTION, text, T("cancel"), T("forget"), nullptr,
            [this](int button) {
                if (button == 2) {
                    settings_.email.clear();
                    settings_.password.clear();
                    settings_.searchHistory.clear();
+                   later_.clear();
+                   removeFile(LATER_PATH);
                    quota_ = LoanQuota();
                    pending_.clear();
                    loansKnown_ = false;
@@ -1624,6 +1680,7 @@ void App::runSearch(const std::string& query, int page) {
 
 void App::openDetail(const Work& w) {
     work_ = w;
+    detailFrom_ = screen_ == Screen::Later ? Screen::Later : Screen::Results;
     resultsPage_ = pager_ ? pager_->page() : 0;
     appLog("detail: work %lld, book %lld", w.workId, w.palmId);
     descPage_ = 0;
@@ -1633,8 +1690,37 @@ void App::openDetail(const Work& w) {
 }
 
 void App::closeDetail() {
+    if (detailFrom_ == Screen::Later && later_.of(settings_.catUrl).empty()) {
+        show(Screen::Main);
+        return;
+    }
     startPage_ = resultsPage_;
-    show(Screen::Results);
+    show(detailFrom_);
+}
+
+App::Row App::workRow(const Work& w) {
+    std::string sub = joinAuthors(w.authors);
+    bool borrowed = isBorrowed(w);
+    if (borrowed) sub = T("borrowed_mark") + (sub.empty() ? "" : " · " + sub);
+    return Row{w.title.empty() ? std::string("?") : w.title, sub, [this, w] { openDetail(w); },
+               borrowed ? Icon::BookFull : Icon::BookEmpty, nullptr};
+}
+
+void App::toggleLater(const Work& w) {
+    bool removed = later_.remove(settings_.catUrl, w.workId);
+    if (!removed && !later_.add(settings_.catUrl, w)) {
+        later([] { info(ICON_INFORMATION, Tf("later_full", static_cast<int>(LATER_SIZE))); });
+        return;
+    }
+    appLog("for later: %s %lld", removed ? "-" : "+", w.workId);
+    if (!saveLater()) later([] { info(ICON_WARNING, T("later_error")); });
+}
+
+bool App::saveLater() {
+    makeDirs(CONFIG_DIR);
+    bool ok = writeFileAtomic(LATER_PATH, later_.save());
+    if (!ok) appLog("cannot save %s", LATER_PATH);
+    return ok;
 }
 
 void App::loadBook() {
@@ -1771,6 +1857,7 @@ void App::borrow(const Work& w) {
             if (ok) {
                 if (quota_.known()) ++quota_.active;
                 quota_.works.push_back(workId);
+                if (later_.remove(settings_.catUrl, workId)) saveLater();
                 PendingLoan p;
                 p.workId = workId;
                 p.title = title;

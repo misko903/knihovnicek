@@ -13,6 +13,7 @@
 #include "books.h"
 #include "icons.h"
 #include "katalog.h"
+#include "later.h"
 #include "settings.h"
 #include "update.h"
 #include "view.h"
@@ -49,7 +50,7 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Detail };
+    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Later, Detail };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
@@ -70,6 +71,9 @@ private:
     void drawMessage(const char* text, const char* button = nullptr);  // the only thing on the screen
     void drawButton(const char* text);  // the wide button at the bottom
     bool onButton(int x, int y) const;
+    // Screen::Detail: the button row, split when the book can be put on (or off) the list for later
+    void drawDetailButtons();
+    bool hasLaterButton();
     void drawDetail();  // Screen::Detail below the header
     void drawCover();   // the cover box only
     void drawDescription();
@@ -118,7 +122,10 @@ private:
     void searchDialog(const std::string& text);
     void runSearch(const std::string& query, int page);
     void openDetail(const Work& w);
-    void closeDetail();  // back to the same page of the results
+    void closeDetail();  // back to the same page of the list it was opened from
+    Row workRow(const Work& w);  // a book of the library in a list
+    void toggleLater(const Work& w);  // on the list for later / off it; the caller draws, a message comes after
+    bool saveLater();
     void loadBook();     // description and cover in the background; without them the rest still works
     // The button of the detail: Borrow, or what can be done with a book that is borrowed already.
     enum class BookAction { Borrow, Open, Download, Wait, Loans };
@@ -150,7 +157,9 @@ private:
     std::unique_ptr<KatalogClient> katalog_;
     SearchResult results_;    // Screen::Results
     Work work_;               // Screen::Detail
-    int resultsPage_ = 0;     // list page of the results to return to
+    LaterList later_;
+    Screen detailFrom_ = Screen::Results;  // list to return to from the detail: Results or Later
+    int resultsPage_ = 0;     // and its page
     int startPage_ = 0;       // list page for the next draw of a new screen
     // Download of the description and the cover of one book. The thread holds it too, so it may
     // outlive the application object.

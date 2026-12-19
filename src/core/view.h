@@ -57,6 +57,9 @@ std::vector<std::string> splitPages(const std::string& text, const std::function
 // "a, b, c" (empty items skipped).
 std::string joinList(const std::vector<std::string>& items);
 
+// "1 kniha", "3 knihy", "5 kníh".
+std::string bookCount(int n);
+
 // "požičané 1 z 10", "požičané: 1" without a known limit, "" when nothing is known.
 std::string quotaText(const LoanQuota& q);
 // Line for the borrow question ("Môžete si požičať ešte 9 z 10."); "" without a known limit.

@@ -78,6 +78,9 @@ find and borrow an e-book right on the e-reader:
 3. Tap a book to see its cover and description, then tap **Borrow**. The application waits
    until the loan appears in Palmknihy (about a minute), downloads it and offers to open it.
    Books you have already borrowed are marked in the results.
+4. To borrow a book another time, tap **Save for later** in its detail. You will find it in the list
+   **For later** on the main screen; once borrowed, it leaves the list. The list is kept only in the
+   reader (100 books at most) and **Forget login** deletes it.
 
 Only e-books that can be borrowed are shown (no audiobooks or printed books).
 

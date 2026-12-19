@@ -211,3 +211,14 @@ TEST(split_pages) {
     // a word longer than a page still gets its own page
     CHECK_EQ(kn::splitPages("a neskutocnedlhe b", fits).size(), static_cast<size_t>(3));
 }
+
+TEST(book_count) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::bookCount(1), std::string("1 kniha"));
+    CHECK_EQ(kn::bookCount(4), std::string("4 knihy"));
+    CHECK_EQ(kn::bookCount(5), std::string("5 kníh"));
+    CHECK_EQ(kn::bookCount(22), std::string("22 kníh"));
+    kn::setLang("en");
+    CHECK_EQ(kn::bookCount(2), std::string("2 books"));
+    kn::setLang("sk");
+}
