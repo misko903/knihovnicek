@@ -26,16 +26,6 @@ What it does:
 Loading, searching and downloading can be cancelled at any time. The interface is in
 Slovak, Czech and English, following the language of the e-reader.
 
-## Tested e-readers
-
-| E-reader | Model | Firmware |
-| --- | --- | --- |
-| PocketBook Verse Pro | PB634 | 6.10 |
-| PocketBook Touch HD 3 | PB632 | 6.11 |
-
-Knihovníček should also work on other PocketBooks with firmware 6.x, but nobody has confirmed it yet.
-If you have it on another e-reader, let us know in [Issues](../../issues) whether it works.
-
 ## Installation
 
 1. Download `knihovnicek-pocketbook.zip` from [Releases](../../releases).
@@ -93,6 +83,18 @@ Only e-books that can be borrowed are shown (no audiobooks or printed books).
 At **My loans**, in the search results and before borrowing, the application shows how many
 e-books you have borrowed out of the library's limit (e.g. “borrowed 1 of 10”). It reads the limit and your loans from the catalogue when
 it downloads loans, so it needs the library password.
+
+### Tested e-readers
+
+| E-reader | Model | Firmware |
+| --- | --- | --- |
+| PocketBook Verse Pro | PB634 | 6.10 |
+| PocketBook Touch HD 3 | PB632 | 6.11 |
+
+Knihovníček should also work on other PocketBooks with firmware 6.x, but nobody has confirmed it yet.
+If you have it on another e-reader, let us know in [Issues](../../issues) whether it works.
+
+### Verified libraries
 
 Verified addresses (November 2026). ✅ = also tested with the application on an e-reader; for the others we only
 checked that the catalogue lists e-books to borrow:

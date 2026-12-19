@@ -26,16 +26,6 @@ Co umí:
 Načítání, hledání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
 češtině a angličtině podle jazyka čtečky.
 
-## Otestované čtečky
-
-| Čtečka | Model | Firmware |
-| --- | --- | --- |
-| PocketBook Verse Pro | PB634 | 6.10 |
-| PocketBook Touch HD 3 | PB632 | 6.11 |
-
-Na jiných PocketBookách s firmwarem 6.x by měl Knihovníček fungovat také, jen to zatím nikdo
-nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../issues), zda funguje.
-
 ## Instalace
 
 1. Stáhněte `knihovnicek-pocketbook.zip` z [Releases](../../releases).
@@ -93,6 +83,18 @@ Zobrazují se jen e-knihy, které lze vypůjčit (audioknihy a tištěné knihy 
 U **Moje výpůjčky**, ve výsledcích hledání a před půjčením aplikace ukáže, kolik e-knih máte
 vypůjčeno z limitu knihovny (např. „vypůjčeno 1 z 10“). Limit i počet výpůjček zjišťuje z katalogu při stahování
 výpůjček, proto potřebuje heslo do knihovny.
+
+### Otestované čtečky
+
+| Čtečka | Model | Firmware |
+| --- | --- | --- |
+| PocketBook Verse Pro | PB634 | 6.10 |
+| PocketBook Touch HD 3 | PB632 | 6.11 |
+
+Na jiných PocketBookách s firmwarem 6.x by měl Knihovníček fungovat také, jen to zatím nikdo
+nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../issues), zda funguje.
+
+### Ověřené knihovny
 
 Ověřené adresy (listopad 2026). ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
 že se v katalogu dají najít e-knihy k vypůjčení:

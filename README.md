@@ -26,16 +26,6 @@ Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://gi
 Načítavanie, hľadanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie je v slovenčine,
 češtine a angličtine podľa jazyka čítačky.
 
-## Otestované čítačky
-
-| Čítačka | Model | Firmvér |
-| --- | --- | --- |
-| PocketBook Verse Pro | PB634 | 6.10 |
-| PocketBook Touch HD 3 | PB632 | 6.11 |
-
-Na iných PocketBookoch s firmvérom 6.x by mal Knihovníček fungovať tiež, len to zatiaľ nikto
-nepotvrdil. Ak ho máte na inej čítačke, napíšte nám do [Issues](../../issues), či funguje.
-
 ## Inštalácia
 
 1. Stiahnite `knihovnicek-pocketbook.zip` z [Releases](../../releases).
@@ -93,6 +83,18 @@ Zobrazujú sa len e-knihy, ktoré sa dajú požičať (audioknihy a tlačené kn
 Pri **Moje výpožičky**, vo výsledkoch hľadania a pred požičaním aplikácia ukáže, koľko e-kníh máte
 požičaných z limitu knižnice (napr. „požičané 1 z 10“). Limit aj počet výpožičiek zisťuje z katalógu pri sťahovaní
 výpožičiek, preto potrebuje heslo do knižnice.
+
+### Otestované čítačky
+
+| Čítačka | Model | Firmvér |
+| --- | --- | --- |
+| PocketBook Verse Pro | PB634 | 6.10 |
+| PocketBook Touch HD 3 | PB632 | 6.11 |
+
+Na iných PocketBookoch s firmvérom 6.x by mal Knihovníček fungovať tiež, len to zatiaľ nikto
+nepotvrdil. Ak ho máte na inej čítačke, napíšte nám do [Issues](../../issues), či funguje.
+
+### Overené knižnice
 
 Overené adresy (november 2026). ✅ = otestované aj s aplikáciou v čítačke; pri ostatných je overené len to,
 že sa v katalógu dajú nájsť e-knihy na požičanie:
