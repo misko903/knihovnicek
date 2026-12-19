@@ -219,7 +219,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(14));
+    CHECK_EQ(list.size(), size_t(17));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -232,6 +232,9 @@ TEST(known_catalogs) {
     CHECK_EQ(kn::catalogName("https://kkpce.tritius.cz"), std::string("Krajská knihovna v Pardubicích"));
     CHECK_EQ(kn::catalogName("https://petrzalka.tritius.sk"), std::string("Knižnica Petržalka, Bratislava"));
     CHECK_EQ(kn::catalogName("https://snv.tritius.sk"), std::string("Spišská knižnica, Spišská Nová Ves"));
+    CHECK_EQ(kn::catalogName("https://dobruska.tritius.cz"), std::string("Městská knihovna Dobruška"));
+    CHECK_EQ(kn::catalogName("https://novybor.tritius.cz"), std::string("Knihovna Vladislava Jindry, Nový Bor"));
+    CHECK_EQ(kn::catalogName("https://vimperk.tritius.cz"), std::string("Městská knihovna Vimperk"));
     CHECK_EQ(kn::catalogName("https://vkjb.tritius.sk"), std::string(""));  // no e-books to borrow
     CHECK_EQ(kn::catalogName("https://tritius.kmo.cz"), std::string(""));  // behind a CAPTCHA, not offered
     CHECK_EQ(kn::catalogName("https://katalog.tsk.sk/library/gmab"), std::string(""));

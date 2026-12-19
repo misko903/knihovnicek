@@ -103,7 +103,8 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
     return true;
 }
 
-// Verified 2026-11-30: an anonymous search finds e-books that can be borrowed (README lists the same).
+// Verified 2026-11-30 (Dobruška, Nový Bor and Vimperk 2026-12-19): an anonymous search finds e-books that
+// can be borrowed (README lists the same).
 // Not offered: tritius.kmo.cz (Ostrava) and tritius.kkvysociny.cz sit behind a CAPTCHA ("/challenge").
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
@@ -114,13 +115,16 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Spišská knižnica, Spišská Nová Ves", "https://snv.tritius.sk"},
         {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz"},
         {"Městská knihovna Děčín", "https://decin.tritius.cz"},
+        {"Městská knihovna Dobruška", "https://dobruska.tritius.cz"},
         {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz"},
         {"Městská knihovna Most", "https://most.tritius.cz"},
+        {"Knihovna Vladislava Jindry, Nový Bor", "https://novybor.tritius.cz"},
         {"Knihovna města Olomouce", "https://tritius.kmol.cz"},
         {"Krajská knihovna v Pardubicích", "https://kkpce.tritius.cz"},
         {"Knihovna Třinec", "https://tritius.knihovnatrinec.cz"},
         {"Knihovna BBB, Uherské Hradiště", "https://knihovnabbb.tritius.cz"},
         {"Knihovna Ústeckého kraje, Ústí nad Labem", "https://tritius.knihovnauk.cz"},
+        {"Městská knihovna Vimperk", "https://vimperk.tritius.cz"},
     };
     return list;
 }
