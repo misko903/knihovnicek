@@ -225,7 +225,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(30));
+    CHECK_EQ(list.size(), size_t(52));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -247,6 +247,15 @@ TEST(known_catalogs) {
     CHECK_EQ(kn::catalogName("https://vkjb.tritius.sk"), std::string(""));  // no e-books to borrow
     CHECK_EQ(kn::catalogName("https://tritius.kmo.cz"), std::string("Knihovna města Ostravy"));
     CHECK_EQ(kn::catalogName("https://katalog.tsk.sk/library/gmab"), std::string(""));
+}
+
+TEST(known_catalogs_by_country) {
+    int slovak = 0;
+    for (const auto& c : kn::knownCatalogs()) slovak += kn::catalogSlovak(c.url);
+    CHECK_EQ(slovak, 34);
+    CHECK(kn::catalogSlovak("https://zsk.tritius.sk/library/cadca"));
+    CHECK(!kn::catalogSlovak("https://most.tritius.cz"));
+    CHECK(!kn::catalogSlovak(""));
 }
 
 TEST(catalogs_behind_captcha_are_web_only) {

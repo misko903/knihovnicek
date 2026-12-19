@@ -116,12 +116,35 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Mestská knižnica v Bratislave", "https://opac.mestskakniznica.sk", false},  // DaWinci, see dawinci.h
         {"Knižnica Petržalka, Bratislava", "https://petrzalka.tritius.sk", false},
         {"Staromestská knižnica, Bratislava", "https://starlib.tritius.sk", false},
+        {"Knižnica Bratislava-Nové Mesto", "https://opac.kbnm.sk", false},
         {"Spišská knižnica, Spišská Nová Ves", "https://snv.tritius.sk", false},
         {"Malokarpatská knižnica, Pezinok", "https://pezinok.tritius.sk", false},
         {"Mestská knižnica Ružomberok", "https://ruzomberok.tritius.sk", true},
         {"Krajská knižnica v Žiline", "https://zsk.tritius.sk", false},
         {"Kysucká knižnica v Čadci", "https://zsk.tritius.sk/library/cadca", false},
         {"Oravská knižnica, Dolný Kubín", "https://zsk.tritius.sk/library/dolnykubin", false},
+        // DaWinci catalogues, see dawinci.h
+        {"Verejná knižnica M. Kováča, Banská Bystrica", "https://vkmk.dawinci.sk", false},
+        {"Okresná knižnica D. Gutgesela, Bardejov", "https://bjkdg.dawinci.sk", false},
+        {"Vihorlatská knižnica, Humenné", "https://hevk.dawinci.sk", false},
+        {"Knižnica Jána Kollára, Kremnica", "https://katalog.kjkk.sk", false},
+        {"Zemplínska knižnica, Michalovce", "https://michalovce.dawinci.sk", false},
+        {"Krajská knižnica K. Kmeťka, Nitra", "https://kkk.dawinci.sk", false},
+        {"Knižnica Ľ. V. Riznera, Nové Mesto n. Váhom", "https://nmnv.dawinci.sk", false},
+        {"Knižnica A. Bernoláka, Nové Zámky", "https://nzkab.dawinci.sk", false},
+        {"Podtatranská knižnica, Poprad", "https://pppk.dawinci.sk", false},
+        {"Krajská knižnica P. O. Hviezdoslava, Prešov", "https://kpoh.dawinci.sk", false},
+        {"Knižnica M. Hrebendu, Rimavská Sobota", "https://opac.kmh.sk", false},
+        {"Gemerská knižnica P. Dobšinského, Rožňava", "https://roznava.dawinci.sk", false},
+        {"Záhorská knižnica, Senica", "https://sezk.dawinci.sk", false},
+        {"Ľubovnianska knižnica, Stará Ľubovňa", "https://sllk.dawinci.sk", false},
+        {"Podduklianska knižnica, Svidník", "https://skpk.dawinci.sk", false},
+        {"Tribečská knižnica, Topoľčany", "https://topolcany.dawinci.sk", false},
+        {"Zemplínska knižnica, Trebišov", "https://trebisov.dawinci.sk", false},
+        {"Knižnica Juraja Fándlyho, Trnava", "https://ttkjf.dawinci.sk", false},
+        {"Knižnica A. H. Škultétyho, Veľký Krtíš", "https://katalog.hnk-vk.sk", false},
+        {"Hornozemplínska knižnica, Vranov n. Topľou", "https://vthk.dawinci.sk", false},
+        {"Krajská knižnica Ľ. Štúra, Zvolen", "https://catalog.kskls.sk", false},
         {"Chomutovská knihovna", "https://chomutovskaknihovna.tritius.cz", false},
         {"Městská knihovna Děčín", "https://decin.tritius.cz", false},
         {"Městská knihovna Dobruška", "https://dobruska.tritius.cz", false},
@@ -154,6 +177,11 @@ bool catalogWebOnly(const std::string& url) {
     for (const auto& c : knownCatalogs())
         if (url == c.url) return c.webOnly;
     return false;
+}
+
+bool catalogSlovak(const std::string& url) {
+    CatalogUrl u;
+    return parseCatalogUrl(url, u) && u.host.compare(u.host.size() - 3, 3, ".sk") == 0;
 }
 
 std::string catalogLabel(const std::string& url) {

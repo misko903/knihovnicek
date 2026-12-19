@@ -141,12 +141,11 @@ bool KatalogClient::search(const std::string& query, int page, SearchResult& out
 }
 
 bool KatalogClient::searchDawinci(const std::string& query, int page, SearchResult& out, std::string& err) {
-    SearchPage found[2];
-    const DwField fields[2] = {DwField::Author, DwField::Title};
-    for (int i = 0; i < 2; ++i) {
+    std::vector<SearchPage> found;
+    for (const std::string& form : dwSearchBodies(url_, query)) {
         HttpResponse r;
         // the answers to the page size and the page only redraw the web page: the list is read with a GET
-        std::vector<std::pair<std::string, std::string>> posts = {{dwFormUrl(url_), dwSearchBody(fields[i], query)},
+        std::vector<std::pair<std::string, std::string>> posts = {{dwFormUrl(url_), form},
                                                                   {dwListUrl(url_), dwPageSizeBody()}};
         if (page > 1) posts.push_back({dwListUrl(url_), dwPageBody(page)});
         DwAnswer answer = DwAnswer::Found;
@@ -165,14 +164,14 @@ bool KatalogClient::searchDawinci(const std::string& query, int page, SearchResu
                 err = httpError(r.code);
                 return false;
             }
-            found[i] = parseDwSearch(r.body);
+            found.push_back(parseDwSearch(r.body));
         }
-        if (answer == DwAnswer::Unexpected || found[i].total < 0) {
+        if (answer == DwAnswer::Unexpected || found.back().total < 0) {
             err = "Katalog: unexpected answer";
             return false;
         }
     }
-    out = mergeDwPages(found[0], found[1], query, page);
+    out = mergeDwPages(found, query, page);
     return true;
 }
 
