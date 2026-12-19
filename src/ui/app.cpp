@@ -942,16 +942,32 @@ void App::fetchLoans(std::function<void()> then) {
             Http http;
             http.setCancel(&t.cancel);
             PalmClient palm(http, email, password, session, appLog);
-            if (!palm.login(err) || !palm.rents(*rents, err)) return false;
-            if (k && !t.cancel.load()) {
-                k->setCancel(&t.cancel);
+            // the library catalogue is asked at the same time; it has its own connection
+            std::atomic<bool> stop{false}, done{false};
+            std::thread library;
+            if (k) library = std::thread([k, knownLimit, quota, &stop, &done] {
+                auto start = std::chrono::steady_clock::now();
                 std::string qerr;
+                k->setCancel(&stop);
                 if (!k->loanQuota(knownLimit, *quota, qerr)) {
                     appLog("quota failed: %s", qerr.c_str());
                     *quota = LoanQuota();
                 }
+                k->setCancel(nullptr);
+                appLog("catalog quota: %.1f s",
+                       std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
+                done = true;
+            });
+            bool ok = palm.login(err) && palm.rents(*rents, err);
+            if (k) {
+                // without the loans the quota is of no use
+                while (!done.load()) {
+                    if (!ok || t.cancel.load()) stop = true;
+                    usleep(50 * 1000);
+                }
+                library.join();
             }
-            return true;
+            return ok;
         },
         [this, rents, then, quota](bool ok, const std::string& err) {
             if (!ok) {
