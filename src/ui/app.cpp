@@ -42,6 +42,8 @@ ifont* rowFont = nullptr;
 ifont* boldFont = nullptr;
 ifont* subFont = nullptr;
 
+const char* orUnknown(const char* s) { return s && *s ? s : "?"; }
+
 void laterTrampoline() {
     auto fn = std::move(laterFn);
     laterFn = nullptr;
@@ -297,7 +299,9 @@ void App::buildRows() {
             Row name{std::string(T("title")) + " " + KN_VERSION, T("about_text"), nullptr, Icon::Info, nullptr};
             name.bold = true;
             rows_.push_back(name);
-            rows_.push_back({"GitHub", "https://github.com/misko903/knihovnicek", nullptr, Icon::Books});
+            rows_.push_back({Tf("about_device", orUnknown(GetDeviceModel())),
+                             Tf("about_firmware", orUnknown(GetSoftwareVersion())), nullptr, Icon::Memory});
+            rows_.push_back({T("about_feedback"), "github.com/misko903/knihovnicek/issues", nullptr, Icon::Books});
             rows_.push_back({T("check_updates"), "", [this] { checkUpdateNow(); }, Icon::Update});
             break;
         }
@@ -504,7 +508,8 @@ int App::onEvent(int type, int par1, int par2) {
         case EVT_INIT:
             setLang(currentLang() ? currentLang() : "");
             SetPanelType(PANEL_ENABLED);
-            appLog("start %s, lang %s", KN_VERSION, currentLang() ? currentLang() : "?");
+            appLog("start %s, lang %s, reader %s, firmware %s", KN_VERSION, orUnknown(currentLang()),
+                   orUnknown(GetDeviceModel()), orUnknown(GetSoftwareVersion()));
             break;
         case EVT_SHOW:
             draw();

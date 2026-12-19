@@ -73,3 +73,13 @@ TEST(i18n_email_names_both_uses) {
     kn::setLang("en");
     CHECK_EQ(std::string(kn::T("email")), std::string("E-mail (Palmknihy and city library)"));
 }
+
+TEST(i18n_about_reader) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::Tf("about_device", "PB632"), std::string("Čítačka: PB632"));
+    CHECK_EQ(kn::Tf("about_firmware", "U632.6.11.2001"), std::string("Firmvér U632.6.11.2001"));
+    kn::setLang("cs");
+    CHECK_EQ(kn::Tf("about_device", "PB632"), std::string("Čtečka: PB632"));
+    kn::setLang("en");
+    CHECK_EQ(kn::Tf("about_device", "PB632"), std::string("Reader: PB632"));
+}
