@@ -168,6 +168,7 @@ Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve
 <tr><th></th><th align="left">Knihovna</th><th align="left">Systém</th><th align="left">Adresa</th><th>Otestováno</th></tr>
 <tr><td colspan="5" align="left"><h3>Jihočeský kraj</h3></td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg/40px-CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg.png" height="24" alt="Český Krumlov"></a></td><td>Městská knihovna v Českém Krumlově</td><td>Tritius</td><td><code>https://ckrumlov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Vsemyslice_znak.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Vsemyslice_znak.gif/40px-Vsemyslice_znak.gif" height="24" alt="Všemyslice"></a></td><td>Obecní knihovna Neznašov</td><td>ARL</td><td><code>https://neznasov.knihovnybudejovicka.cz/arl-reg</code></td><td align="center">⬇️ jen stahování</td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/40px-CoA_Vimperk.png" height="24" alt="Vimperk"></a></td><td>Městská knihovna Vimperk</td><td>Tritius</td><td><code>https://vimperk.tritius.cz</code></td><td align="center"></td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Volyn%C4%9B_CoA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Volyn%C4%9B_CoA.svg/40px-Volyn%C4%9B_CoA.svg.png" height="24" alt="Volyně"></a></td><td>Městská knihovna Volyně</td><td>Tritius</td><td><code>https://volyne.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr><td colspan="5" align="left"><h3>Jihomoravský kraj</h3></td></tr>
@@ -329,6 +330,7 @@ Heslo do knihovny aplikace v tomto případě nepotřebuje.
 
 Některé katalogy Tritius chtějí při hledání ověřit, že nejste robot (stránka „Human Verification“
 s lampou a posuvníkem). Čtečka ji neumí zobrazit, proto v nich Knihovníček nehledá ani nepůjčuje.
+Podobnou kontrolu má katalog ARL knihovny Neznašov („Making sure you're not a bot!“), v prohlížeči proběhne sama.
 Výpůjčky z nich ale stáhne:
 
 1. V mobilu nebo počítači otevřete katalog své knihovny a ověření vyřešte.

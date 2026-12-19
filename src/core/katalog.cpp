@@ -115,7 +115,8 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 // Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice and Volyně.
 // true: behind a CAPTCHA ("/challenge", 2026-12-19), but the library's website or the map of Palmknihy
 // (https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) says that it lends e-books.
-// Ružinov and Malacky have the system ARL, where the app only searches (arl.h).
+// Ružinov and Malacky have the system ARL, where the app only searches (arl.h); Neznašov has it too, but
+// behind a robot check.
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
         // Bratislavský kraj
@@ -167,6 +168,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Gemerská knižnica P. Dobšinského, Rožňava", "https://roznava.dawinci.sk", false, "Košický kraj"},
         // Jihočeský kraj
         {"Městská knihovna v Českém Krumlově", "https://ckrumlov.tritius.cz", false, "Jihočeský kraj"},
+        {"Obecní knihovna Neznašov", "https://neznasov.knihovnybudejovicka.cz/arl-reg", true, "Jihočeský kraj"},
         {"Městská knihovna Vimperk", "https://vimperk.tritius.cz", false, "Jihočeský kraj"},
         {"Městská knihovna Volyně", "https://volyne.tritius.cz", false, "Jihočeský kraj"},
         // Jihomoravský kraj

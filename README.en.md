@@ -167,6 +167,7 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <tr><th></th><th align="left">Library</th><th align="left">System</th><th align="left">Address</th><th>Tested</th></tr>
 <tr><td colspan="5" align="left"><h3>Jihočeský kraj</h3></td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg/40px-CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg.png" height="24" alt="Český Krumlov"></a></td><td>Městská knihovna v Českém Krumlově</td><td>Tritius</td><td><code>https://ckrumlov.tritius.cz</code></td><td align="center">❔ not tried</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Vsemyslice_znak.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Vsemyslice_znak.gif/40px-Vsemyslice_znak.gif" height="24" alt="Všemyslice"></a></td><td>Obecní knihovna Neznašov</td><td>ARL</td><td><code>https://neznasov.knihovnybudejovicka.cz/arl-reg</code></td><td align="center">⬇️ download only</td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/40px-CoA_Vimperk.png" height="24" alt="Vimperk"></a></td><td>Městská knihovna Vimperk</td><td>Tritius</td><td><code>https://vimperk.tritius.cz</code></td><td align="center"></td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Volyn%C4%9B_CoA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Volyn%C4%9B_CoA.svg/40px-Volyn%C4%9B_CoA.svg.png" height="24" alt="Volyně"></a></td><td>Městská knihovna Volyně</td><td>Tritius</td><td><code>https://volyne.tritius.cz</code></td><td align="center">❔ not tried</td></tr>
 <tr><td colspan="5" align="left"><h3>Jihomoravský kraj</h3></td></tr>
@@ -327,6 +328,7 @@ The application does not need the library password here.
 
 Some Tritius catalogues check that you are not a robot before they search (a "Human Verification" page
 with a lamp and a slider). The e-reader cannot show it, so Knihovníček cannot search or borrow there.
+The ARL catalogue of the Neznašov library has a similar check ("Making sure you're not a bot!"), which a browser passes by itself.
 It still downloads the loans:
 
 1. Open your library's catalogue on a phone or computer and solve the check.
