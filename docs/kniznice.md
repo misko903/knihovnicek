@@ -13,7 +13,7 @@ Knižnice, ktoré ponúkajú Nastavenia, sú v `assets/kniznice.json`. Kópia je
 | `town` | nepovinné mesto, keď ho názov nemá v základnom tvare („v Žiline“); slúži na hľadanie |
 | `webOnly` | nepovinné `true`: na webe knižnice treba požičať, aplikácia len sťahuje |
 
-V kraji sú najprv mestské a väčšie knižnice, potom obecné, obe skupiny podľa abecedy miest: menu ukazuje 12 knižníc
+V kraji sú najprv mestské a väčšie knižnice, potom obecné, obe skupiny podľa abecedy miest: menu ukazuje 10 knižníc
 naraz, ďalšie cez **Ďalšie knižnice…**.
 
 Knižnicu s iným systémom aplikácia vynechá, pokiaľ nie je `webOnly`. Ak je v zozname chyba (napríklad

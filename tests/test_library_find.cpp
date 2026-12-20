@@ -59,12 +59,12 @@ TEST(find_every_town) {
     }
 }
 
-// One menu shows 12 found libraries; with more of them the app asks for a more exact name.
+// One menu shows 10 found libraries; with more of them the app asks for a more exact name.
 TEST(find_every_library_by_its_name) {
     for (const kn::KnownCatalog& c : kn::knownCatalogs()) {
         const std::vector<const kn::KnownCatalog*> list = kn::findLibraries(c.name);
-        if (list.empty() || list.size() > 12) std::cerr << c.name << ": " << list.size() << "\n";
-        CHECK(!list.empty() && list.size() <= 12);
+        if (list.empty() || list.size() > 10) std::cerr << c.name << ": " << list.size() << "\n";
+        CHECK(!list.empty() && list.size() <= 10);
     }
     CHECK_EQ(kn::findLibraries("Praha").size(), size_t(8));
 }

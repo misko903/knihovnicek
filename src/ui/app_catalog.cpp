@@ -35,7 +35,7 @@ KatalogClient& App::katalog() {
 
 namespace {
 enum CatalogMenu { FIND_CATALOG = 1, SLOVAK_CATALOGS, CZECH_CATALOGS, PORTAL_CATALOG, CUSTOM_CATALOG };
-const size_t MENU_LIBRARIES = 12;  // what one menu shows well
+const size_t MENU_LIBRARIES = 10;  // the menu of a PB634 shows 11 items, more of them scroll
 
 std::string menuMark(bool current, const std::string& text) { return (current ? "• " : "") + text; }
 }  // namespace
