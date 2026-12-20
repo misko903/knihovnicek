@@ -21,8 +21,10 @@ struct Book {
     // The library record it was borrowed as (Palmknihy numbers loans differently): 0 = not known.
     long long workId = 0;
     std::string catalog;  // address of that library catalogue
-    // What Palmknihy offers the book as: "EPUB, PDF"; "" = not asked yet, NO_FORMATS = its page does not say.
+    // What the loan says it is in, else what the page of the book offers: "EPUB, PDF"; "" = not asked yet,
+    // NO_FORMATS = neither says.
     std::string formats;
+    long long size = 0;  // bytes of the file to download, 0 = not known
 };
 
 // Titles equal but for ASCII case, spaces and punctuation; an empty title equals nothing.
@@ -71,7 +73,7 @@ public:
     long long fileSize(const Book& b) const;  // 0 without a file
     // Loans whose formats need no question: answered already, or the downloaded file tells.
     std::vector<long long> formatsKnown() const;
-    void setFormats(long long palmId, const std::string& formats);  // nothing new never replaces what is known
+    void setFormats(long long palmId, const std::string& formats);  // for a loan that has none yet
     Book* find(long long palmId);
     // Remembers which library record the loan belongs to.
     void link(long long palmId, long long workId, const std::string& catalog);

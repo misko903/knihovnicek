@@ -41,7 +41,8 @@ int busyPercent(long long now, long long total, int elapsedSeconds);
 std::string sizeText(long long bytes);
 // "kniha.epub" -> "EPUB"
 std::string fileFormat(const std::string& filename);
-// Format and size of the downloaded file ("EPUB 1,2 MB"), else what it is offered in ("EPUB, PDF"), "" = not known.
+// Format and size of the downloaded file, else of the loan ("EPUB 1,2 MB"), else what the book is offered in
+// ("EPUB, PDF"), "" = not known.
 std::string bookFormat(const BookStore& store, const Book& b);
 // "2× EPUB, 1× PDF"
 std::string formatCounts(const std::vector<std::string>& filenames);

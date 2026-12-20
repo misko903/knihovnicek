@@ -241,7 +241,7 @@ void App::awaitLoan(long long workId) {
                     b.palmId = r.palmId;
                     b.variantPalmId = r.variantPalmId;
                     b.title = r.title;
-                    t.setText(Tf("downloading", 1, 1, withFormats(b.title, w->loan.formats).c_str()));
+                    t.setText(Tf("downloading", 1, 1, withFormats(b.title, r.formats.empty() ? w->loan.formats : r.formats).c_str()));
                     http.setProgress(&t.now, &t.total);
                     w->file.palmId = id;
                     w->file.err.clear();

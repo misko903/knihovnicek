@@ -280,3 +280,11 @@ TEST(connection_errors) {
     CHECK_EQ(kn::errorText("curl 18: x"), std::string(kn::T("err_no_server")));
     CHECK_EQ(kn::errorText("curl 35: x"), std::string(kn::T("err_tls")));
 }
+
+TEST(book_format_with_the_size_of_the_loan) {
+    kn::setLang("sk");
+    kn::Book b;
+    b.formats = "PDF";
+    b.size = 20294828;
+    CHECK_EQ(kn::bookFormat(kn::BookStore(noFiles()), b), std::string("PDF 19,4 MB"));
+}

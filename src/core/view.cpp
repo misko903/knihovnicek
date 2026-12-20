@@ -73,8 +73,9 @@ std::string fileFormat(const std::string& filename) {
 }
 
 std::string bookFormat(const BookStore& store, const Book& b) {
-    if (!store.fileExists(b)) return b.formats == NO_FORMATS ? "" : b.formats;
-    std::string format = fileFormat(b.filename), size = sizeText(store.fileSize(b));
+    const bool file = store.fileExists(b);
+    std::string format = file ? fileFormat(b.filename) : b.formats == NO_FORMATS ? "" : b.formats;
+    std::string size = sizeText(file ? store.fileSize(b) : b.size);
     return format + (format.empty() || size.empty() ? "" : " ") + size;
 }
 

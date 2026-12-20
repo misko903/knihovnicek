@@ -131,3 +131,25 @@ TEST(authors_same_surname_different_people) {
              std::string("Karel \xC4\x8C" "apek, Josef \xC4\x8C" "apek"));
     CHECK_EQ(kn::joinAuthors({" Jana  Nov\xC3\xA1 ", "", "Jana Nov\xC3\xA1"}), std::string("Jana Nov\xC3\xA1"));
 }
+
+TEST(rents_format_and_size) {
+    std::vector<kn::Rent> r;
+    std::string err;
+    CHECK(kn::parseRents(R"({"results":[
+        {"palm_id":1,"files":[{"id":67863,"mime":"application/pdf","size":20294828}]},
+        {"palm_id":2,"files":[{"mime":"application/pdf","size":5},{"mime":"application/epub+zip","size":6}]},
+        {"palm_id":3,"files":[]}, {"palm_id":4,"files":null}, {"palm_id":5},
+        {"palm_id":6,"files":[{"mime":"text/plain","size":7}]},
+        {"palm_id":7,"files":[{"mime":"application/epub+zip","size":-1}]}]})", r, err));
+    CHECK_EQ(r.size(), size_t(7));
+    CHECK_EQ(r[0].formats, std::string("PDF"));
+    CHECK_EQ(r[0].size, 20294828LL);
+    CHECK_EQ(r[1].formats, std::string("EPUB, PDF"));
+    CHECK_EQ(r[1].size, 0LL);  // which one comes is not known
+    for (int i = 2; i < 6; ++i) {
+        CHECK_EQ(r[i].formats, std::string(""));
+        CHECK_EQ(r[i].size, 0LL);
+    }
+    CHECK_EQ(r[6].formats, std::string("EPUB"));
+    CHECK_EQ(r[6].size, 0LL);
+}
