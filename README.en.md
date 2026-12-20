@@ -72,7 +72,8 @@ send it when reporting a problem) is in `system/knihovnicek.log`.
 If your library uses the **Tritius** catalogue and lends Palmknihy e-books, you can
 find and borrow an e-book right on the e-reader:
 
-1. In **Settings**, tap **City library – catalogue** and pick your library (another one can be typed
+1. In **Settings**, tap **City library – catalogue** and pick your library: use
+   **Find by town or name…** (the beginning is enough, accents may be left out: "zil") or go by regions (another one can be typed
    via **Custom address…**, `https://` may be left out). Then enter the **Library password**. The catalogue login uses the same e-mail as Palmknihy.
 2. On the main screen, tap **Search the library** and enter a title or an author.
    Next time it lists your recent searches: tap one to repeat it, hold it to edit it.
@@ -400,7 +401,7 @@ The application does not need the library password here.
 
 The portal [Knihovny.cz](https://www.knihovny.cz) searches all participating Czech libraries at once. The application shows only the Palmknihy e-books that some of them lend. It helps when the catalogue of your Czech library does not work in the application:
 
-1. In Settings, choose **Czech libraries… → Celá ČR → Knihovny.cz** and find the book. The **Borrow** button shows the address of its page.
+1. In Settings, choose **City library – catalogue → Knihovny.cz (all Czech libraries)** and find the book. The **Borrow** button shows the address of its page.
 2. Open it on a phone or computer, choose your library and borrow the book in its catalogue. You have to be its reader and it has to offer the book.
 3. In Knihovníček, tap **Download new loans**.
 

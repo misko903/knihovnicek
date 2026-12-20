@@ -168,7 +168,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Zemplínska knižnica, Trebišov", "https://trebisov.dawinci.sk", false, "Košický kraj"},
         {"Gemerská knižnica P. Dobšinského, Rožňava", "https://roznava.dawinci.sk", false, "Košický kraj"},
         // the portal of all Czech libraries (portal.h): the app only searches
-        {"Knihovny.cz", "https://www.knihovny.cz", false, "Celá ČR"},
+        {"Knihovny.cz", "https://www.knihovny.cz", false, ""},
         // Jihočeský kraj
         {"Jihočeská vědecká knihovna v Českých Budějovicích", "https://katalog.cbvk.cz/arl-cbvk", true, "Jihočeský kraj"},
         {"Městská knihovna v Českém Krumlově", "https://ckrumlov.tritius.cz", false, "Jihočeský kraj"},
@@ -251,7 +251,8 @@ bool catalogCzech(const std::string& url) {
 std::vector<std::string> catalogRegions(bool czech) {
     std::vector<std::string> regions;
     for (const auto& c : knownCatalogs())
-        if (catalogCzech(c.url) == czech && (regions.empty() || regions.back() != c.region)) regions.push_back(c.region);
+        if (*c.region && catalogCzech(c.url) == czech && (regions.empty() || regions.back() != c.region))
+            regions.push_back(c.region);
     return regions;
 }
 

@@ -72,7 +72,8 @@ potížích ho pošlete) je v `system/knihovnicek.log`.
 Pokud vaše knihovna používá katalog **Tritius** a půjčuje e-knihy z Palmknihy,
 můžete si e-knihu najít a vypůjčit přímo ve čtečce:
 
-1. V **Nastavení** ťukněte na **Městská knihovna – katalog** a vyberte svou knihovnu (jinou zadáte přes
+1. V **Nastavení** ťukněte na **Městská knihovna – katalog** a vyberte svou knihovnu: přes
+   **Najít podle města nebo názvu…** (stačí začátek, i bez diakritiky: „brn“) nebo podle krajů (jinou zadáte přes
    **Vlastní adresa…**, stačí i bez `https://`). Pak zadejte **Heslo do knihovny**.
    Do katalogu se přihlašuje stejným e-mailem jako do Palmknihy.
 2. Na hlavní obrazovce ťukněte na **Hledat v knihovně** a zadejte název nebo autora.
@@ -402,7 +403,7 @@ Heslo do knihovny aplikace v tomto případě nepotřebuje.
 
 Portál [Knihovny.cz](https://www.knihovny.cz) hledá najednou ve všech zapojených českých knihovnách. Aplikace z něj ukazuje jen e-knihy z Palmknihy, které některá z nich půjčuje. Hodí se, když katalog vaší knihovny v aplikaci nefunguje:
 
-1. V nastavení vyberte **České knihovny… → Celá ČR → Knihovny.cz** a knihu vyhledejte. Tlačítko **Půjčit** ukáže adresu její stránky.
+1. V nastavení vyberte **Městská knihovna – katalog → Knihovny.cz (celá ČR)** a knihu vyhledejte. Tlačítko **Půjčit** ukáže adresu její stránky.
 2. Otevřete ji v mobilu nebo počítači, vyberte svou knihovnu a knihu si v jejím katalogu půjčte. Musíte být jejím čtenářem a ona musí knihu nabízet.
 3. V Knihovníčku ťukněte na **Stáhnout nové výpůjčky**.
 

@@ -26,7 +26,8 @@ struct KnownCatalog {
     const char* name;
     const char* url;  // as CatalogUrl::text()
     bool webOnly;     // behind a CAPTCHA or the like: books are borrowed on its web page, the app only downloads them
-    const char* region;  // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first
+    const char* region;  // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first;
+                         // "" for the portal of all Czech libraries
 };
 const std::vector<KnownCatalog>& knownCatalogs();
 // Name of a known catalogue, "" for any other address.

@@ -20,9 +20,11 @@
 #include "icons.h"
 #include "i18n.h"
 #include "katalog_client.h"
+#include "library_find.h"
 #include "palm_client.h"
 #include "view.h"
 #include "paths.h"
+#include "portal.h"
 #include "sha256.h"
 #include "signature.h"
 #include "update.h"
@@ -1654,62 +1656,84 @@ KatalogClient& App::katalog() {
 }
 
 namespace {
-const int CZECH_CATALOGS = 98, CUSTOM_CATALOG = 99;  // menu indexes after the Slovak regions (1, 2, ...)
+enum CatalogMenu { FIND_CATALOG = 1, SLOVAK_CATALOGS, CZECH_CATALOGS, PORTAL_CATALOG, CUSTOM_CATALOG };
+const size_t MAX_FOUND_LIBRARIES = 12;  // what one menu shows well
 
 std::string menuMark(bool current, const std::string& text) { return (current ? "• " : "") + text; }
 }  // namespace
 
-// Slovak regions, Czech regions (one more menu) or a custom address: all libraries are too many for one menu.
+// The libraries are too many for one menu: find one by its town, or go through the regions.
 void App::chooseCatalog() {
-    const std::vector<std::string> regions = catalogRegions(false);
-    bool known = !catalogName(settings_.catUrl).empty();
-    std::string region = catalogRegion(settings_.catUrl);
-    std::vector<std::pair<int, std::string>> items;
-    for (size_t i = 0; i < regions.size(); ++i)
-        items.push_back({static_cast<int>(i) + 1, menuMark(region == regions[i], regions[i])});
-    items.push_back({CZECH_CATALOGS, menuMark(known && catalogCzech(settings_.catUrl), T("cat_czech"))});
-    items.push_back({CUSTOM_CATALOG, menuMark(!known && !settings_.catUrl.empty(), T("cat_custom"))});
+    const std::string& url = settings_.catUrl;
+    bool known = !catalogName(url).empty(), portal = url == PORTAL_URL, czech = catalogCzech(url);
+    std::vector<std::pair<int, std::string>> items = {
+        {FIND_CATALOG, T("cat_find")},
+        {SLOVAK_CATALOGS, menuMark(known && !czech, T("cat_slovak"))},
+        {CZECH_CATALOGS, menuMark(known && czech && !portal, T("cat_czech"))},
+        {PORTAL_CATALOG, menuMark(portal, T("cat_portal"))},
+        {CUSTOM_CATALOG, menuMark(!known && !url.empty(), T("cat_custom"))}};
     popupMenu(T("cat_url"), items, lastTapX_, lastTapY_, [this](int index) {
         draw();
-        const std::vector<std::string> list = catalogRegions(false);
-        if (index == CUSTOM_CATALOG) {
+        if (index == FIND_CATALOG) {
+            findLibrary("");
+        } else if (index == SLOVAK_CATALOGS || index == CZECH_CATALOGS) {
+            chooseRegion(index == CZECH_CATALOGS);
+        } else if (index == PORTAL_CATALOG) {
+            saveCatalog(PORTAL_URL, false);
+        } else if (index == CUSTOM_CATALOG) {
             // where to find addresses first, then the keyboard
             dialog(ICON_INFORMATION, T("cat_custom_info"), T("continue"), T("cancel"), nullptr, [this](int button) {
                 draw();
                 if (button == 1) editCatalogUrl();
             });
-        } else if (index == CZECH_CATALOGS) {
-            chooseCzechRegion();
-        } else if (index >= 1 && index <= static_cast<int>(list.size())) {
-            chooseKnownCatalog(list[index - 1]);
         }
     });
 }
 
-void App::chooseCzechRegion() {
-    const std::vector<std::string> regions = catalogRegions(true);
+void App::findLibrary(const std::string& text) {
+    keyboard(T("cat_find_title"), text, false, [this](bool ok, const std::string& query) {
+        draw();
+        if (!ok || query.empty()) return;
+        const std::vector<const KnownCatalog*> found = findLibraries(query);
+        appLog("libraries found: %d", static_cast<int>(found.size()));
+        if (!found.empty() && found.size() <= MAX_FOUND_LIBRARIES) {
+            chooseKnownCatalog(query, found);
+            return;
+        }
+        dialog(ICON_INFORMATION, T(found.empty() ? "cat_find_none" : "cat_find_many"), T("continue"), T("cancel"), nullptr,
+               [this, query](int button) {
+                   draw();
+                   if (button == 1) findLibrary(query);
+               });
+    });
+}
+
+void App::chooseRegion(bool czech) {
+    const std::vector<std::string> regions = catalogRegions(czech);
     std::string region = catalogRegion(settings_.catUrl);
     std::vector<std::pair<int, std::string>> items;
     for (size_t i = 0; i < regions.size(); ++i)
         items.push_back({static_cast<int>(i) + 1, menuMark(region == regions[i], regions[i])});
-    popupMenu(T("cat_czech"), items, lastTapX_, lastTapY_, [this, regions](int index) {
+    popupMenu(T(czech ? "cat_czech" : "cat_slovak"), items, lastTapX_, lastTapY_, [this, regions](int index) {
         draw();
-        if (index >= 1 && index <= static_cast<int>(regions.size())) chooseKnownCatalog(regions[index - 1]);
+        if (index >= 1 && index <= static_cast<int>(regions.size())) chooseRegionCatalog(regions[index - 1]);
     });
 }
 
-void App::chooseKnownCatalog(const std::string& region) {
-    const auto& list = knownCatalogs();
+void App::chooseRegionCatalog(const std::string& region) {
+    std::vector<const KnownCatalog*> own;
+    for (const KnownCatalog& c : knownCatalogs())
+        if (region == c.region) own.push_back(&c);
+    chooseKnownCatalog(region, own);
+}
+
+void App::chooseKnownCatalog(const std::string& header, const std::vector<const KnownCatalog*>& found) {
     std::vector<std::pair<int, std::string>> items;
-    for (size_t i = 0; i < list.size(); ++i)
-        if (region == list[i].region)
-            items.push_back({static_cast<int>(i) + 1, menuMark(settings_.catUrl == list[i].url, list[i].name)});
-    popupMenu(region, items, lastTapX_, lastTapY_, [this](int index) {
+    for (size_t i = 0; i < found.size(); ++i)
+        items.push_back({static_cast<int>(i) + 1, menuMark(settings_.catUrl == found[i]->url, found[i]->name)});
+    popupMenu(header, items, lastTapX_, lastTapY_, [this, found](int index) {
         draw();
-        const auto& known = knownCatalogs();
-        if (index >= 1 && index <= static_cast<int>(known.size())) {
-            saveCatalog(known[index - 1].url, false);
-        }
+        if (index >= 1 && index <= static_cast<int>(found.size())) saveCatalog(found[index - 1]->url, false);
     });
 }
 

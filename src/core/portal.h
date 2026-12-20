@@ -10,6 +10,7 @@
 
 namespace kn {
 
+extern const char* const PORTAL_URL;  // its address in knownCatalogs()
 bool isPortal(const CatalogUrl& u);
 
 // E-books of Palmknihy that some library lends, KATALOG_PAGE_SIZE on a page.

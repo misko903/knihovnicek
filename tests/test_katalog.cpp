@@ -256,10 +256,11 @@ TEST(known_catalogs) {
 
 TEST(known_catalogs_by_region) {
     const auto regions = kn::catalogRegions(false), czech = kn::catalogRegions(true);
-    CHECK_EQ(czech.size(), size_t(14));
+    CHECK_EQ(czech.size(), size_t(13));
     CHECK_EQ(regions.size(), size_t(8));  // each once: its libraries are together in the list
     int slovak = 0;
     for (const auto& c : kn::knownCatalogs()) {
+        if (std::string(c.name) == "Knihovny.cz") continue;  // of no region
         bool sk = std::string(c.url).find(".sk") != std::string::npos && std::string(c.url) != "https://www.library.sk/arl-vy";
         CHECK_EQ(kn::catalogCzech(c.url), !sk);
         CHECK(!std::string(c.region).empty());

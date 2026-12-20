@@ -33,7 +33,9 @@ std::string firstOf(const cJSON* record, const char* key) {
 
 }  // namespace
 
-bool isPortal(const CatalogUrl& u) { return u.host == "https://www.knihovny.cz"; }
+const char* const PORTAL_URL = "https://www.knihovny.cz";
+
+bool isPortal(const CatalogUrl& u) { return u.host == PORTAL_URL; }
 
 std::string portalSearchUrl(const CatalogUrl& u, const std::string& query, int page) {
     std::string url = u.host + "/api/v1/search?type=AllFields&lookfor=" + urlEncode(searchWords(query)) +
