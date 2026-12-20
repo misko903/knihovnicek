@@ -47,6 +47,8 @@ const int OPEN_TRIES = 20;         // with the pauses about a minute
 const int OPEN_PAUSE_MS = 3000;
 const char* const FEEDBACK_URL = "https://github.com/misko903/knihovnicek/issues";
 const int FORMATS_TIME_S = 20;  // asking for the formats of new loans; the rest is asked next time
+const int RETRY_PAUSE_S = 3;      // before a lost download is tried again
+const int MAX_RECONNECTS = 2;     // then Wi-Fi is connected again, this many times in a row
 const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
 
 App* theApp = nullptr;
@@ -1180,67 +1182,111 @@ void App::download(const std::vector<long long>& ids) {
         info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
         return;
     }
-    std::vector<Book> books;  // copies: the thread never touches store_
+    auto batch = std::make_shared<Batch>();
+    batch->dir = settings_.dir;
     for (long long id : ids)
-        if (Book* b = store_.find(id)) books.push_back(*b);
-    if (books.empty() || !online()) return;
-    auto results = std::make_shared<std::vector<Result>>();
-    std::string email = settings_.email, password = settings_.password, dir = settings_.dir;
+        if (Book* b = store_.find(id)) batch->books.push_back(*b);
+    if (batch->books.empty() || !online()) return;
+    runBatch(batch);
+}
+
+void App::runBatch(std::shared_ptr<Batch> batch) {
+    batch->lost.clear();
+    std::string email = settings_.email, password = settings_.password;
     auto session = palmSession_;
     run(T("loading"),
-        [books, results, email, password, session, dir](Task& t, std::string& err) {
+        [batch, email, password, session](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
             PalmClient palm(http, email, password, session, appLog);
-            if (!palm.login(err)) return false;
+            if (!palm.login(err)) {
+                if (!isConnectionError(err)) return false;
+                batch->lost = err;
+                return true;
+            }
             http.setProgress(&t.now, &t.total);
-            for (size_t i = 0; i < books.size() && !t.cancel.load(); ++i) {
+            const std::vector<Book>& books = batch->books;
+            for (size_t i = batch->results.size(); i < books.size() && !t.cancel.load(); ++i) {
+                const std::string title = withFormats(books[i].title, books[i].formats);
                 t.now = 0;
                 t.total = 0;
-                t.setText(Tf("downloading", static_cast<int>(i + 1), static_cast<int>(books.size()),
-                             withFormats(books[i].title, books[i].formats).c_str()));
+                t.setText(Tf("downloading", static_cast<int>(i + 1), static_cast<int>(books.size()), title.c_str()));
+                auto pause = [&t, &title] {
+                    t.now = 0;
+                    t.total = 0;
+                    t.setText(Tf("download_retry", title.c_str()));
+                    for (int k = 0; k < RETRY_PAUSE_S * 5 && !t.cancel.load(); ++k) usleep(200 * 1000);
+                    return !t.cancel.load();
+                };
                 Result r{books[i].palmId, "", ""};
-                if (!palm.download(books[i], dir, r.filename, r.err)) r.filename.clear();
-                results->push_back(r);
+                if (!palm.downloadAgain(books[i], batch->dir, pause, r.filename, r.err)) {
+                    r.filename.clear();
+                    if (t.cancel.load()) break;
+                    if (isConnectionError(r.err)) {  // the next books would fail as well
+                        batch->lost = r.err;
+                        break;
+                    }
+                }
+                batch->results.push_back(r);
             }
             return true;
         },
-        [this, results, books, dir](bool ok, const std::string& err) {
-            int done = 0, failedN = 0;
-            std::vector<std::string> files;
-            std::string one;  // format and size of the last one
-            std::string failed;
-            for (const Result& r : *results) {
-                std::string title;
-                for (const Book& b : books)
-                    if (b.palmId == r.palmId) title = b.title;
-                if (!r.filename.empty()) {
-                    store_.markDownloaded(r.palmId, r.filename, dir);
-                    BookReady(joinPath(dir, r.filename).c_str());
-                    appLog("downloaded %lld -> %s", r.palmId, r.filename.c_str());
-                    ++done;
-                    files.push_back(r.filename);
-                    if (Book* b = store_.find(r.palmId)) one = bookFormat(store_, *b);
-                } else if (r.err != "cancelled") {
+        [this, batch](bool ok, const std::string& err) {
+            const bool progress = batch->stored < batch->results.size();
+            for (; batch->stored < batch->results.size(); ++batch->stored) {
+                const Result& r = batch->results[batch->stored];
+                if (r.filename.empty()) {
                     appLog("download %lld failed: %s", r.palmId, r.err.c_str());
-                    ++failedN;
-                    failed += title + ": " + errorText(r.err) + "\n";
+                    continue;
+                }
+                store_.markDownloaded(r.palmId, r.filename, batch->dir);
+                BookReady(joinPath(batch->dir, r.filename).c_str());
+                appLog("downloaded %lld -> %s", r.palmId, r.filename.c_str());
+            }
+            saveBooks();
+            if (progress) batch->reconnects = 0;
+            if (ok && !batch->lost.empty() && batch->reconnects < MAX_RECONNECTS) {
+                ++batch->reconnects;
+                // only the main thread may switch Wi-Fi on
+                drawMessage(T("reconnecting"));
+                int rc = NetConnect(nullptr);
+                appLog("connection lost (%s), NetConnect rc=%d", batch->lost.c_str(), rc);
+                if (rc == NET_OK) {
+                    runBatch(batch);
+                    return;
                 }
             }
-            const std::string doneText =
-                withFormats(Tf("downloaded_n", done), done == 1 ? one : formatCounts(files));
-            saveBooks();
-            screen_ = Screen::Loans;
-            draw();
-            if (!ok) {
-                if (err != "cancelled") error(err);
-                else if (done > 0) info(ICON_INFORMATION, doneText);
-                return;
-            }
-            std::string text = doneText;
-            if (failedN) text += "\n" + Tf("failed_n", failedN, failed.c_str());
-            info(failedN ? ICON_WARNING : ICON_INFORMATION, text);
+            finishBatch(*batch, ok, err);
         });
+}
+
+void App::finishBatch(const Batch& batch, bool ok, const std::string& err) {
+    int done = 0, failedN = 0;
+    std::vector<std::string> files;
+    std::string one;  // format and size of the last one
+    std::string failed;
+    for (size_t i = 0; i < batch.books.size(); ++i) {
+        const bool tried = i < batch.results.size();
+        if (tried && !batch.results[i].filename.empty()) {
+            ++done;
+            files.push_back(batch.results[i].filename);
+            if (Book* b = store_.find(batch.books[i].palmId)) one = bookFormat(store_, *b);
+        } else if (tried || !batch.lost.empty()) {  // else cancelled before its turn
+            ++failedN;
+            failed += batch.books[i].title + ": " + errorText(tried ? batch.results[i].err : batch.lost) + "\n";
+        }
+    }
+    const std::string doneText = withFormats(Tf("downloaded_n", done), done == 1 ? one : formatCounts(files));
+    screen_ = Screen::Loans;
+    draw();
+    if (!ok) {
+        if (err != "cancelled") error(err);
+        else if (done > 0) info(ICON_INFORMATION, doneText);
+        return;
+    }
+    std::string text = doneText;
+    if (failedN) text += "\n" + Tf("failed_n", failedN, failed.c_str());
+    info(failedN ? ICON_WARNING : ICON_INFORMATION, text);
 }
 
 void App::bookTap(long long palmId) {
@@ -2395,7 +2441,7 @@ void App::awaitLoan(long long workId) {
                     http.setProgress(nullptr, nullptr);
                     t.now = 0;
                     t.total = 0;
-                    if (w->file.err != "pending") return true;  // reported by finish
+                    if (w->file.err != "pending" && !isConnectionError(w->file.err)) return true;  // reported by finish
                     t.setText(T("loan_waiting"));
                     break;
                 }

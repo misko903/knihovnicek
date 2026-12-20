@@ -174,3 +174,5 @@
 {"decimal_point", ".", ",", ","},
 {"format_line", "Format: %s", "Formát: %s", "Formát: %s"},
 {"loan_link_beta", "Beta: the link should open this very book. If it is not shown after logging in, find it in the catalogue.", "Beta: odkaz má otevřít přímo tuto knihu. Pokud se po přihlášení neukáže, vyhledejte ji v katalogu.", "Beta: odkaz má otvoriť priamo túto knihu. Ak sa po prihlásení neukáže, vyhľadajte ju v katalógu."},
+{"download_retry", "Connection lost, trying again:\n%s", "Spojení vypadlo, zkouším znovu:\n%s", "Spojenie vypadlo, skúšam znova:\n%s"},
+{"reconnecting", "Connection lost, connecting again…", "Spojení vypadlo, připojuji se znovu…", "Spojenie vypadlo, pripájam sa znova…"},

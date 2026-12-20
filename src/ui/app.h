@@ -111,6 +111,16 @@ private:
     void awaitLoan(long long workId);
     void linkPending(const std::vector<Rent>& rents);  // after the answer was merged into store_
     void download(const std::vector<long long>& ids);
+    // One download of several books, over more background tasks when the connection gets lost.
+    struct Batch {
+        std::vector<Book> books;      // copies: the thread never touches store_
+        std::vector<Result> results;  // finished books, in the order of books
+        size_t stored = 0;            // results already put in store_
+        int reconnects = 0;           // in a row without a finished book
+        std::string dir, lost;        // lost: the connection error that stopped the task, "" = none
+    };
+    void runBatch(std::shared_ptr<Batch> batch);
+    void finishBatch(const Batch& batch, bool ok, const std::string& err);
     void bookTap(long long palmId);   // the main action: open, download, or the info of an expired one
     void bookMenu(long long palmId);  // long press: every action for the book
     void bookInfo(long long palmId);

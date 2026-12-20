@@ -269,3 +269,14 @@ TEST(size_text) {
     CHECK_EQ(kn::sizeText(12897485), std::string("12.3 MB"));
     kn::setLang("sk");
 }
+
+TEST(connection_errors) {
+    kn::setLang("sk");
+    for (const char* e : {"curl 6: x", "curl 7: x", "curl 18: x", "curl 28: x", "curl 35: x", "curl 52: x", "curl 55: x", "curl 56: x"})
+        CHECK(kn::isConnectionError(e));
+    // trying again would not help: full storage, certificates, the server's answers, the reader's wish
+    for (const char* e : {"curl 23: x", "curl 60: x", "cannot write /x", "pending", "cancelled", "bad_login", "HTTP 404", ""})
+        CHECK(!kn::isConnectionError(e));
+    CHECK_EQ(kn::errorText("curl 18: x"), std::string(kn::T("err_no_server")));
+    CHECK_EQ(kn::errorText("curl 35: x"), std::string(kn::T("err_tls")));
+}

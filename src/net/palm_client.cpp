@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "katalog.h"
+#include "view.h"
 
 namespace kn {
 
@@ -98,6 +99,14 @@ bool PalmClient::download(const Book& b, const std::string& dir, std::string& fi
     filename = fi.baseName + ext;
     if (log_) log_("palm file %lld: %.1f s, of it info %.1f s", b.palmId, secondsSince(start), info);
     return true;
+}
+
+bool PalmClient::downloadAgain(const Book& b, const std::string& dir, const std::function<bool()>& pause,
+                               std::string& filename, std::string& err) {
+    if (download(b, dir, filename, err)) return true;
+    if (!isConnectionError(err)) return false;
+    if (log_) log_("palm file %lld: %s, again", b.palmId, err.c_str());
+    return pause() && download(b, dir, filename, err);
 }
 
 bool fetchFormats(Http& http, const Rent& rent, std::string& formats, std::string& err) {

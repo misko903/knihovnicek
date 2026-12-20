@@ -134,7 +134,7 @@ std::string errorText(const std::string& err) {
     if (err == "invalid download") return T("err_update_file");
     if (err == "bad libraries") return T("err_libraries");
     if (curl == 28) return T("timeout");
-    if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_server");
+    if (curl != 35 && isConnectionError(err)) return T("err_no_server");
     if (curl == 35 || curl == 51 || curl == 53 || curl == 58 || curl == 60 || curl == 77 || curl == 83)
         return T("err_tls");
     if (curl == 23 || startsWith(err, "cannot write") || startsWith(err, "write failed") ||
@@ -143,6 +143,18 @@ std::string errorText(const std::string& err) {
     if (startsWith(err, "Palmknihy: ") || (startsWith(err, "HTTP 5") && err.size() >= 8))
         return T("err_server");
     return Tf("error", err.c_str());
+}
+
+bool isConnectionError(const std::string& err) {
+    switch (curlCode(err)) {
+        case 5: case 6: case 7:              // name or server not found
+        case 16: case 18: case 92:           // cut off in the middle
+        case 28:                             // timeout, also a stalled download
+        case 35: case 52: case 55: case 56:  // lost while connecting, waiting, sending, receiving
+            return true;
+        default:
+            return false;
+    }
 }
 
 std::string catalogErrorText(const std::string& err) {
