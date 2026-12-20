@@ -1,14 +1,14 @@
 #!/bin/sh
-# Checks that the library catalogues offered in Settings (knownCatalogs() in src/core/katalog.cpp)
+# Checks that the library catalogues offered in Settings (assets/kniznice.json)
 # still answer with a Tritius (or DaWinci, ARL, VuFind) page, the portal Knihovny.cz with results. One plain request per catalogue, repeated only after a failure.
 # The anti-bot page counts as an answer: the address works, and this check does not go around it.
 # Usage: sh tools/check_catalogs.sh [file with the list]
-list=${1:-src/core/katalog.cpp}
+list=${1:-assets/kniznice.json}
 pause=${PAUSE:-15}
 page=$(mktemp) || exit 1
 trap 'rm -f "$page"' EXIT
 
-urls=$(sed -n '/& knownCatalogs() {/,/^}/p' "$list" | grep -o 'https://[^"]*')
+urls=$(grep -o '"url": *"https://[^"]*' "$list" | grep -o 'https://.*')
 if [ -z "$urls" ]; then
     echo "no catalogues found in $list"
     exit 1

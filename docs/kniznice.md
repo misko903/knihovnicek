@@ -1,0 +1,31 @@
+# Zoznam knižníc
+
+Knižnice, ktoré ponúkajú Nastavenia, sú v `assets/kniznice.json`. Kópia je zabudovaná v aplikácii
+(`src/core/libraries_data.inc`), novšiu si čítačka raz denne stiahne z vetvy `main`.
+
+## Položka
+
+| Pole | Význam |
+| --- | --- |
+| `name` | názov, ako sa ukáže v menu |
+| `url` | adresa katalógu: `https`, malé písmená, bez lomky na konci |
+| `system` | `tritius`, `dawinci`, `arl` alebo `portal`; musí sedieť s adresou |
+| `town` | nepovinné mesto, keď ho názov nemá v základnom tvare („v Žiline“); slúži na hľadanie |
+| `webOnly` | nepovinné `true`: na webe knižnice treba požičať, aplikácia len sťahuje |
+
+Knižnicu s iným systémom aplikácia vynechá, pokiaľ nie je `webOnly`. Ak je v zozname chyba (napríklad
+opakovaná adresa), aplikácia odmietne celý zoznam, lebo určuje, kam sa pošle heslo čitateľa.
+
+## Čo je overené
+
+- **2026-11-30** (Dobruška, Nový Bor a Vimperk 2026-12-19): hľadanie bez prihlásenia nájde e-knihy,
+  ktoré sa dajú požičať.
+- **Hľadanie nevyskúšané:** Staromestská, Pezinok, Žilina, Čadca a Dolný Kubín. Ich katalógy ponúkajú
+  zdroj „Palmknihy“, ale 2026-11-30 sa v posledných troch nenašla žiadna e-kniha. To isté platí pre české
+  knižnice pridané 2026-12-19 z mapy Palmknihy: Bílina, Český Krumlov, Český Těšín, Horní Bříza, Jilemnice,
+  Jílové, Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice a Volyně.
+- **`webOnly`:** katalóg je za CAPTCHA (`/challenge`, 2026-12-19), ale web knižnice alebo
+  [mapa Palmknihy](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) uvádza, že e-knihy
+  požičiava. Ďalej Neznašov a České Budějovice (kontrola robotov), Vyškov (čo sa dá požičať, ukáže až po
+  prihlásení) a Milevsko (VuFind nad Kohou, ktorý aplikácia nepozná, tiež s kontrolou robotov).
+- **ARL:** aplikácia v ňom len hľadá.

@@ -1679,7 +1679,7 @@ void App::chooseCatalog() {
         } else if (index == SLOVAK_CATALOGS || index == CZECH_CATALOGS) {
             chooseRegion(index == CZECH_CATALOGS);
         } else if (index == PORTAL_CATALOG) {
-            saveCatalog(PORTAL_URL, false);
+            saveKnownCatalog(PORTAL_URL);
         } else if (index == CUSTOM_CATALOG) {
             // where to find addresses first, then the keyboard
             dialog(ICON_INFORMATION, T("cat_custom_info"), T("continue"), T("cancel"), nullptr, [this](int button) {
@@ -1729,13 +1729,18 @@ void App::chooseRegionCatalog(const std::string& region) {
 
 void App::chooseKnownCatalog(const std::string& header, const std::vector<const KnownCatalog*>& found) {
     std::vector<std::pair<int, std::string>> items;
-    for (size_t i = 0; i < found.size(); ++i)
-        items.push_back({static_cast<int>(i) + 1, menuMark(settings_.catUrl == found[i]->url, found[i]->name)});
-    popupMenu(header, items, lastTapX_, lastTapY_, [this, found](int index) {
+    std::vector<std::string> urls;  // not the pointers: a new list may replace the catalogues meanwhile
+    for (const KnownCatalog* c : found) {
+        urls.push_back(c->url);
+        items.push_back({static_cast<int>(urls.size()), menuMark(settings_.catUrl == c->url, c->name)});
+    }
+    popupMenu(header, items, lastTapX_, lastTapY_, [this, urls](int index) {
         draw();
-        if (index >= 1 && index <= static_cast<int>(found.size())) saveCatalog(found[index - 1]->url, false);
+        if (index >= 1 && index <= static_cast<int>(urls.size())) saveKnownCatalog(urls[index - 1]);
     });
 }
+
+void App::saveKnownCatalog(const std::string& url) { saveCatalog(url, catalogDawinci(url)); }
 
 void App::editCatalogUrl() {
     keyboard(T("cat_address"), settings_.catUrl, false, [this](bool ok, const std::string& text) {
@@ -1747,7 +1752,7 @@ void App::editCatalogUrl() {
             info(ICON_WARNING, T("bad_cat_url"));
             return;
         }
-        if (!catalogName(u.text()).empty() || isDawinci(u)) saveCatalog(u.text(), false);
+        if (!catalogName(u.text()).empty() || isDawinci(u)) saveKnownCatalog(u.text());
         else detectCatalog(u);
     });
 }

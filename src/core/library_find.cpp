@@ -19,26 +19,6 @@ const Letter LETTERS[] = {
     {"Ě", 'e'}, {"Í", 'i'}, {"Ĺ", 'l'}, {"Ľ", 'l'}, {"Ň", 'n'}, {"Ó", 'o'}, {"Ô", 'o'}, {"Ö", 'o'}, {"Ŕ", 'r'},
     {"Ř", 'r'}, {"Š", 's'}, {"Ť", 't'}, {"Ú", 'u'}, {"Ů", 'u'}, {"Ü", 'u'}, {"Ý", 'y'}, {"Ž", 'z'}};
 
-// The town where the name of the library has it inflected, shortened or not at all.
-struct Town {
-    const char* url;
-    const char* town;
-};
-const Town TOWNS[] = {{"https://opac.mestskakniznica.sk", "Bratislava"},
-                      {"https://nmnv.dawinci.sk", "Nové Mesto nad Váhom"},
-                      {"https://zsk.tritius.sk", "Žilina"},
-                      {"https://zsk.tritius.sk/library/cadca", "Čadca"},
-                      {"https://vthk.dawinci.sk", "Vranov nad Topľou"},
-                      {"https://katalog.cbvk.cz/arl-cbvk", "České Budějovice"},
-                      {"https://ckrumlov.tritius.cz", "Český Krumlov"},
-                      {"https://katalog.kjm.cz/arl-kjm", "Brno"},
-                      {"https://ipac.kvkli.cz/arl-li", "Liberec"},
-                      {"https://kpbo.tritius.cz", "Opava"},
-                      {"https://tritius.kmo.cz", "Ostrava"},
-                      {"https://kkpce.tritius.cz", "Pardubice"},
-                      {"https://ipac.svkkl.cz/arl-kl", "Kladno"},
-                      {"https://chomutovskaknihovna.tritius.cz", "Chomutov"}};
-
 std::vector<std::string> splitWords(const std::string& folded) {
     std::istringstream in(folded);
     std::vector<std::string> list;
@@ -84,10 +64,7 @@ std::vector<const KnownCatalog*> findLibraries(const std::string& query) {
     const std::vector<std::string> wanted = splitWords(foldText(query));
     if (wanted.empty()) return found;
     for (const KnownCatalog& c : knownCatalogs()) {
-        std::string text = c.name;
-        for (const Town& t : TOWNS)
-            if (std::strcmp(t.url, c.url) == 0) text += std::string(" ") + t.town;
-        if (matches(wanted, splitWords(foldText(text)))) found.push_back(&c);
+        if (matches(wanted, splitWords(foldText(c.name + " " + c.town)))) found.push_back(&c);
     }
     return found;
 }

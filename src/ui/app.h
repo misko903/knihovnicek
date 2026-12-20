@@ -125,6 +125,7 @@ private:
     void chooseKnownCatalog(const std::string& header, const std::vector<const KnownCatalog*>& found);
     void editCatalogUrl();
     void detectCatalog(const CatalogUrl& u);  // a typed address: Tritius or DaWinci?
+    void saveKnownCatalog(const std::string& url);  // its system is known from the list or from the address
     void saveCatalog(const std::string& url, bool dawinci);
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
