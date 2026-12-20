@@ -1,5 +1,6 @@
 #include "libraries.h"
 
+#include <cctype>
 #include <memory>
 #include <set>
 #include <utility>
@@ -8,6 +9,7 @@
 #include "cJSON.h"
 #include "dawinci.h"
 #include "portal.h"
+#include "signature.h"
 
 namespace kn {
 
@@ -16,6 +18,8 @@ namespace {
 const char* const BUILT_IN[] = {
 #include "libraries_data.inc"
 };
+
+const std::string SIGNED_NAME = "kniznice.json ";  // and the serial: the signed comment
 
 const cJSON* member(const cJSON* object, const char* key) { return cJSON_GetObjectItemCaseSensitive(object, key); }
 
@@ -83,6 +87,31 @@ std::string builtInLibrariesJson() {
     std::string json;
     for (const char* line : BUILT_IN) json += std::string(line) + "\n";
     return json;
+}
+
+long long signedSerial(const std::string& minisig) {
+    const std::string start = "\ntrusted comment: " + SIGNED_NAME;
+    size_t pos = minisig.find(start);
+    if (pos == std::string::npos) return -1;
+    long long serial = 0;
+    size_t first = pos + start.size(), p = first;
+    for (; p < minisig.size() && std::isdigit(static_cast<unsigned char>(minisig[p])); ++p) {
+        if (p - first >= 12) return -1;
+        serial = serial * 10 + (minisig[p] - '0');
+    }
+    if (p == first || p == minisig.size() || (minisig[p] != '\n' && minisig[p] != '\r')) return -1;
+    return serial;
+}
+
+bool openLibraries(const std::string& json, const std::string& minisig, const std::vector<std::string>& keys,
+                   long long newerThan, LibraryList& out) {
+    const long long serial = signedSerial(minisig);
+    LibraryList list;
+    if (serial <= newerThan || !verifyMinisign(json, minisig, keys, SIGNED_NAME + std::to_string(serial)) ||
+        !parseLibraries(json, list) || list.serial != serial)
+        return false;
+    out = std::move(list);
+    return true;
 }
 
 }  // namespace kn

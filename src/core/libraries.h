@@ -18,4 +18,10 @@ struct LibraryList {
 bool parseLibraries(const std::string& json, LibraryList& out);
 std::string builtInLibrariesJson();
 
+// The serial from the signed comment "kniznice.json <serial>" of a minisign signature; -1 when there is none.
+long long signedSerial(const std::string& minisig);
+// A list signed with one of the keys (updateKeys()) and newer than the serial newerThan; otherwise false.
+bool openLibraries(const std::string& json, const std::string& minisig, const std::vector<std::string>& keys,
+                   long long newerThan, LibraryList& out);
+
 }  // namespace kn
