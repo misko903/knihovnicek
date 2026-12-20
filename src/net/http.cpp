@@ -61,6 +61,8 @@ size_t writeHeader(char* ptr, size_t size, size_t n, void* user) {
     return size * n;
 }
 
+const long STALLED_S = 30;
+
 struct Headers {
     curl_slist* list = nullptr;
     ~Headers() { curl_slist_free_all(list); }
@@ -227,6 +229,9 @@ bool Http::fetchPart(const std::string& url, const std::string& part, long timeo
     r = HttpResponse();
     common(c, timeoutSec, follow_, share_);
     curl_easy_setopt(c, CURLOPT_URL, url.c_str());
+    // without Wi-Fi no error comes by itself: half a minute without data ends the transfer (curl 28)
+    curl_easy_setopt(c, CURLOPT_LOW_SPEED_LIMIT, 1L);
+    curl_easy_setopt(c, CURLOPT_LOW_SPEED_TIME, STALLED_S);
     curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, writeFile);
     curl_easy_setopt(c, CURLOPT_WRITEDATA, f);
     curl_easy_setopt(c, CURLOPT_HEADERFUNCTION, writeHeader);

@@ -68,7 +68,10 @@ TEST(book_status_downloaded) {
     b.filename = "a.epub";
     b.dir = "/d";
     b.endTime = "2026-12-08T08:11:34Z";
-    CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("stiahnuté · do 08.12.2026"));
+    CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("stiahnuté · do 08.12.2026 · EPUB"));
+    kn::Fs sized = allFiles();
+    sized.size = [](const std::string&) { return 1258291LL; };
+    CHECK_EQ(kn::bookStatus(kn::BookStore(sized), b, NOW), std::string("stiahnuté · do 08.12.2026 · EPUB 1,2 MB"));
 }
 
 TEST(book_status_expired_no_date) {
@@ -79,6 +82,16 @@ TEST(book_status_expired_no_date) {
     CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("not downloaded · expired"));
     b.endTime = "";
     CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("not downloaded"));
+}
+
+TEST(loans_updated_text) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::loansUpdatedText(0), std::string(""));  // not known: no date from 1970
+    std::string text = kn::loansUpdatedText(NOW);
+    // the day and the hour depend on the time zone
+    CHECK(text.find("naposledy ") == 0);
+    CHECK(text.find(".12.2026 ") != std::string::npos || text.find(".11.2026 ") != std::string::npos);
+    CHECK_EQ(text.size(), std::string("naposledy 01.12.2026 10:00").size());
 }
 
 TEST(elapsed_text) {
@@ -228,4 +241,42 @@ TEST(error_text_libraries) {  // not the text about an update of the application
     kn::setLang("sk");
     CHECK_EQ(kn::errorText("bad libraries"), std::string(kn::T("err_libraries")));
     CHECK(kn::errorText("bad libraries") != "err_libraries");
+}
+
+TEST(book_format_before_and_after_download) {
+    kn::setLang("sk");
+    kn::Book b;
+    b.formats = "EPUB, PDF";
+    CHECK_EQ(kn::bookFormat(kn::BookStore(noFiles()), b), std::string("EPUB, PDF"));
+    b.filename = "a.b.pdf";
+    b.dir = "/d";
+    CHECK_EQ(kn::bookFormat(kn::BookStore(allFiles()), b), std::string("PDF"));  // the file tells
+    b.formats = kn::NO_FORMATS;
+    CHECK_EQ(kn::bookFormat(kn::BookStore(noFiles()), b), std::string(""));
+    CHECK_EQ(kn::withFormats("A", b.formats), std::string("A"));
+    CHECK_EQ(kn::withFormats("A", "PDF"), std::string("A (PDF)"));
+    CHECK_EQ(kn::formatCounts({"a.pdf", "b.epub", "c.epub"}), std::string("2× EPUB, 1× PDF"));
+}
+
+TEST(size_text) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::sizeText(0), std::string(""));
+    CHECK_EQ(kn::sizeText(1), std::string("1 kB"));
+    CHECK_EQ(kn::sizeText(850 * 1024), std::string("850 kB"));
+    CHECK_EQ(kn::sizeText(1024 * 1024), std::string("1,0 MB"));
+    CHECK_EQ(kn::sizeText(12897485), std::string("12,3 MB"));
+    kn::setLang("en");
+    CHECK_EQ(kn::sizeText(12897485), std::string("12.3 MB"));
+    kn::setLang("sk");
+}
+
+TEST(connection_errors) {
+    kn::setLang("sk");
+    for (const char* e : {"curl 6: x", "curl 7: x", "curl 18: x", "curl 28: x", "curl 35: x", "curl 52: x", "curl 55: x", "curl 56: x"})
+        CHECK(kn::isConnectionError(e));
+    // trying again would not help: full storage, certificates, the server's answers, the reader's wish
+    for (const char* e : {"curl 23: x", "curl 60: x", "cannot write /x", "pending", "cancelled", "bad_login", "HTTP 404", ""})
+        CHECK(!kn::isConnectionError(e));
+    CHECK_EQ(kn::errorText("curl 18: x"), std::string(kn::T("err_no_server")));
+    CHECK_EQ(kn::errorText("curl 35: x"), std::string(kn::T("err_tls")));
 }

@@ -11,6 +11,8 @@
 
 namespace kn {
 
+const char* const NO_FORMATS = "?";
+
 namespace {
 
 const char* statusName(Status s) {
@@ -91,6 +93,7 @@ bool BookStore::load(const std::string& json) {
         b.status = statusFrom(str(item, "status"));
         b.workId = number(item, "work_id", 0);
         b.catalog = str(item, "catalog");
+        b.formats = str(item, "formats");
         books_[b.palmId] = b;
     }
     return true;
@@ -109,6 +112,7 @@ std::string BookStore::save() const {
         cJSON_AddStringToObject(o, "filename", b.filename.c_str());
         cJSON_AddStringToObject(o, "dir", b.dir.c_str());
         cJSON_AddStringToObject(o, "status", statusName(b.status));
+        if (!b.formats.empty()) cJSON_AddStringToObject(o, "formats", b.formats.c_str());
         if (b.workId) {
             cJSON_AddNumberToObject(o, "work_id", static_cast<double>(b.workId));
             cJSON_AddStringToObject(o, "catalog", b.catalog.c_str());
@@ -197,6 +201,21 @@ std::string BookStore::filePath(const Book& b) const {
 
 bool BookStore::fileExists(const Book& b) const {
     return !b.filename.empty() && fs_.exists && fs_.exists(filePath(b));
+}
+
+long long BookStore::fileSize(const Book& b) const { return fileExists(b) && fs_.size ? fs_.size(filePath(b)) : 0; }
+
+std::vector<long long> BookStore::formatsKnown() const {
+    std::vector<long long> ids;
+    for (const auto& kv : books_)
+        if (!kv.second.formats.empty() || fileExists(kv.second)) ids.push_back(kv.first);
+    return ids;
+}
+
+void BookStore::setFormats(long long palmId, const std::string& formats) {
+    Book* b = find(palmId);
+    if (!b || formats.empty() || (formats == NO_FORMATS && !b->formats.empty())) return;
+    b->formats = formats;
 }
 
 Book* BookStore::find(long long palmId) {

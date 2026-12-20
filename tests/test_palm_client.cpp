@@ -89,3 +89,75 @@ TEST(palm_download) {
     CHECK_EQ(n.calls.back().body, std::string("/d/kniha"));
     CHECK_EQ(name, std::string("kniha.epub"));
 }
+
+namespace {
+const char* const PAGE =
+    "<script type=\"application/ld+json\">{\"@type\": \"BreadcrumbList\"}</script>"
+    "<script type=\"application/ld+json\">{\"name\": \"Pat a Mat\", \"description\": \"D\"}</script>"
+    "<li data-cy=\"detail-formats\">\n<p>Form\xC3\xA1t</p>\n<ul class=\"x\">\n<li>pdf, epub, mobi</li>\n</ul></li>";
+}  // namespace
+
+TEST(palm_formats_from_the_book_page) {
+    kn::Rent r;
+    r.palmId = 408153;
+    r.title = "Pat a Mat";
+    kn::Http http;
+    std::string formats, err;
+    auto& n = kt::resetNet();
+    n.page(PAGE);
+    CHECK(kn::fetchFormats(http, r, formats, err));
+    CHECK_EQ(formats, std::string("EPUB, PDF"));
+    CHECK_EQ(n.calls.back().url, std::string("https://www.palmknihy.cz/kniha/408153"));
+    CHECK_EQ(n.calls.back().headers, std::string(""));  // never the login
+
+    r.title = "Another book";  // the number may mean something else there
+    n.page(PAGE);
+    CHECK(kn::fetchFormats(http, r, formats, err));
+    CHECK_EQ(formats, std::string(kn::NO_FORMATS));
+    n.status(404);
+    CHECK(kn::fetchFormats(http, r, formats, err));
+    CHECK_EQ(formats, std::string(kn::NO_FORMATS));
+    n.status(503);  // asked again next time
+    CHECK(!kn::fetchFormats(http, r, formats, err));
+    n.fail("curl 28: Timeout");
+    CHECK(!kn::fetchFormats(http, r, formats, err));
+}
+
+TEST(palm_download_again_after_a_lost_connection) {
+    const char* const info = "{\"status\": true, \"file\": \"https://x.cz/f?filename=k&url=https%3A%2F%2Fcdn.palmknihy.cz%2Fk\"}";
+    kn::Book b;
+    b.palmId = 7;
+    std::string name, err;
+    int pauses = 0;
+    bool go = true;
+    auto pause = [&] { ++pauses; return go; };
+    auto& n = kt::resetNet();
+    Palm p;
+    p.remember("t");
+    CHECK(p.client.login(err));
+
+    n.page(info);
+    n.fail("curl 56: Recv failure");
+    n.page(info);
+    n.page("");
+    CHECK(p.client.downloadAgain(b, "/d", pause, name, err));
+    CHECK_EQ(name, std::string("k.epub"));
+    CHECK_EQ(pauses, 1);
+
+    n.fail("curl 6: x");  // twice is enough
+    n.fail("curl 7: y");
+    CHECK(!p.client.downloadAgain(b, "/d", pause, name, err));
+    CHECK_EQ(err, std::string("curl 7: y"));
+    CHECK_EQ(pauses, 2);
+
+    n.page("{\"status\": false}");  // not a matter of the connection
+    CHECK(!p.client.downloadAgain(b, "/d", pause, name, err));
+    CHECK_EQ(err, std::string("pending"));
+    CHECK_EQ(pauses, 2);
+
+    go = false;  // cancelled in the pause
+    n.calls.clear();
+    n.fail("curl 6: x");
+    CHECK(!p.client.downloadAgain(b, "/d", pause, name, err));
+    CHECK_EQ(n.calls.size(), size_t(1));
+}

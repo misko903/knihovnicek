@@ -13,3 +13,5 @@ jobs:
         run: cmake -B build && cmake --build build -j
       - name: Test
         run: ./build/ktests
+      - name: Tables of libraries in the READMEs
+        run: python3 tools/check_readme.py

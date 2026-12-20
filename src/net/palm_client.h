@@ -1,5 +1,6 @@
 // Palmknihy API calls (port of knihovnicek.koplugin/nk_palmknihy.lua).
 #pragma once
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -24,6 +25,9 @@ public:
     bool rents(std::vector<Rent>& out, std::string& err);
     // Downloads the loan into dir; filename is the created file's name. err "pending" when not ready yet.
     bool download(const Book& b, const std::string& dir, std::string& filename, std::string& err);
+    // The same, tried once more when the connection is lost; pause comes in between, false from it = give up.
+    bool downloadAgain(const Book& b, const std::string& dir, const std::function<bool()>& pause,
+                       std::string& filename, std::string& err);
 
 private:
     bool newLogin(std::string& err);
@@ -35,5 +39,9 @@ private:
     Log log_;
     bool reused_ = false;  // token_ comes from the session
 };
+
+// Formats the loan is offered in, from the public page of the book (no login is sent). NO_FORMATS when there is
+// no such page, it is about another book, or does not say; false when the answer did not come.
+bool fetchFormats(Http& http, const Rent& r, std::string& formats, std::string& err);
 
 }  // namespace kn

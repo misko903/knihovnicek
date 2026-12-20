@@ -230,7 +230,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(83));
+    CHECK_EQ(list.size(), size_t(331));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -256,12 +256,12 @@ TEST(known_catalogs) {
 
 TEST(known_catalogs_by_region) {
     const auto regions = kn::catalogRegions(false), czech = kn::catalogRegions(true);
-    CHECK_EQ(czech.size(), size_t(13));
+    CHECK_EQ(czech.size(), size_t(14));
     CHECK_EQ(regions.size(), size_t(8));  // each once: its libraries are together in the list
     int slovak = 0;
     for (const auto& c : kn::knownCatalogs()) {
         if (std::string(c.name) == "Knihovny.cz") continue;  // of no region
-        bool sk = std::string(c.url).find(".sk") != std::string::npos && std::string(c.url) != "https://www.library.sk/arl-vy";
+        bool sk = std::string(c.url).find(".sk") != std::string::npos && std::string(c.url).find("https://www.library.sk/arl-vy") != 0;
         CHECK_EQ(kn::catalogCzech(c.url), !sk);
         CHECK(!std::string(c.region).empty());
         const auto& own = sk ? regions : czech;
@@ -402,4 +402,17 @@ TEST(fit_into_box) {
     kn::fitInto(357, 535, w, h);
     CHECK_EQ(w, 357);
     CHECK_EQ(h, 357);
+}
+
+TEST(formats_of_a_book_page) {
+    auto page = [](const char* list) {
+        return std::string("<p>epub</p><li data-cy=\"detail-formats\"><ul><li>") + list + "</li></ul></li><li>pdf</li>";
+    };
+    CHECK_EQ(kn::parseFormats(page("pdf, epub, mobi")), std::string("EPUB, PDF"));
+    CHECK_EQ(kn::parseFormats(page("pdf")), std::string("PDF"));
+    CHECK_EQ(kn::parseFormats(page("epub, mobi")), std::string("EPUB"));
+    CHECK_EQ(kn::parseFormats(page("mobi")), std::string("MOBI"));
+    CHECK_EQ(kn::parseFormats(page("mp3")), std::string(""));
+    CHECK_EQ(kn::parseFormats("<li data-cy=\"detail-formats\"><ul></ul></li><li>pdf</li>"), std::string(""));
+    CHECK_EQ(kn::parseFormats("<html>pdf</html>"), std::string(""));
 }

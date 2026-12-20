@@ -16,6 +16,7 @@
 #include "later.h"
 #include "libraries_client.h"
 #include "palm_session.h"
+#include "qr.h"
 #include "settings.h"
 #include "update.h"
 #include "view.h"
@@ -52,7 +53,7 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Later, Detail };
+    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Later, Detail, Address, Libraries };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
@@ -81,6 +82,9 @@ private:
     void drawCover();   // the cover box only
     void drawDescription();
     void turnDescription(int step);
+    // Screen::Address: the text (with the address in it) and the QR code of the address for a phone.
+    void showAddress(const std::string& text, const std::string& url);
+    void drawAddress();
     void updateProgress();
     void tap(int x, int y, bool hold = false);
     void back();
@@ -100,12 +104,23 @@ private:
     void startActions();
     void welcome();
     void syncNew();
-    void openLoans();
+    void openLoans();  // the stored list at once; refreshed when online, once per session
+    void refreshLoans();  // asks Palmknihy; a failure leaves the stored list on the screen
     void downloadNew();
     // Waits until the book just borrowed in the catalogue appears in Palmknihy, and downloads it.
     void awaitLoan(long long workId);
     void linkPending(const std::vector<Rent>& rents);  // after the answer was merged into store_
     void download(const std::vector<long long>& ids);
+    // One download of several books, over more background tasks when the connection gets lost.
+    struct Batch {
+        std::vector<Book> books;      // copies: the thread never touches store_
+        std::vector<Result> results;  // finished books, in the order of books
+        size_t stored = 0;            // results already put in store_
+        int reconnects = 0;           // in a row without a finished book
+        std::string dir, lost;        // lost: the connection error that stopped the task, "" = none
+    };
+    void runBatch(std::shared_ptr<Batch> batch);
+    void finishBatch(const Batch& batch, bool ok, const std::string& err);
     void bookTap(long long palmId);   // the main action: open, download, or the info of an expired one
     void bookMenu(long long palmId);  // long press: every action for the book
     void bookInfo(long long palmId);
@@ -119,15 +134,19 @@ private:
     void newFolder();
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
+    void showLibraries();   // Screen::Libraries, or the menu below when there is nothing to switch
     void chooseCatalog();   // menu: find, Slovak or Czech regions, the portal, a custom address
     void findLibrary(const std::string& text);
     void chooseRegion(bool czech);
     void chooseRegionCatalog(const std::string& region);
     void chooseKnownCatalog(const std::string& header, const std::vector<const KnownCatalog*>& found);
+    void chooseCatalogPage(const std::string& header, const std::vector<std::pair<std::string, std::string>>& list,
+                           size_t first);  // url, name
     void editCatalogUrl();
     void detectCatalog(const CatalogUrl& u);  // a typed address: Tritius or DaWinci?
     void saveKnownCatalog(const std::string& url);  // its system is known from the list or from the address
     void saveCatalog(const std::string& url, bool dawinci);
+    void leaveCatalog();  // forgets what was read from the catalogue used so far
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
     void runSearch(const std::string& query, int page, int step = 1);  // step: see KatalogClient::search
@@ -182,18 +201,24 @@ private:
     LaterList later_;
     Screen detailFrom_ = Screen::Results;  // list to return to from the detail: Results or Later
     int resultsPage_ = 0;     // and its page
+    std::string addressText_;  // Screen::Address
+    QrCode addressQr_;
+    Screen addressFrom_ = Screen::Main;  // the screen to return to from the address, and its page
+    int addressPage_ = 0;
+    Screen librariesFrom_ = Screen::Main;  // the same for the libraries
     int startPage_ = 0;       // list page for the next draw of a new screen
     // Download of the description and the cover of one book. The thread holds it too, so it may
     // outlive the application object.
     struct BookJob {
         std::atomic<bool> cancel{false}, descDone{false}, done{false};
-        std::string desc, descErr;   // written by the thread before descDone
+        std::string desc, descErr, formats;  // written by the thread before descDone
         std::string cover, coverErr;  // written by the thread before done
     };
     std::shared_ptr<BookJob> bookJob_;
     long long bookId_ = 0;  // palmId (or -workId) of the data below or of the running job; 0 = load again
     ibitmap_s* cover_ = nullptr;
-    std::string desc_;
+    std::string desc_;     // starts with the formats
+    std::string formats_;  // of the same book, "" = not known
     bool descReady_ = false;              // false: still loading
     std::vector<std::string> descPages_;  // desc_ cut for the screen, empty = not cut yet
     int descPage_ = 0, descY_ = 0, descH_ = 0;

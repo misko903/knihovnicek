@@ -13,6 +13,9 @@ Knižnice, ktoré ponúkajú Nastavenia, sú v `assets/kniznice.json`. Kópia je
 | `town` | nepovinné mesto, keď ho názov nemá v základnom tvare („v Žiline“); slúži na hľadanie |
 | `webOnly` | nepovinné `true`: na webe knižnice treba požičať, aplikácia len sťahuje |
 
+V kraji sú najprv mestské a väčšie knižnice, potom obecné, obe skupiny podľa abecedy miest: menu ukazuje 10 knižníc
+naraz, ďalšie cez **Ďalšie knižnice…**.
+
 Knižnicu s iným systémom aplikácia vynechá, pokiaľ nie je `webOnly`. Ak je v zozname chyba (napríklad
 opakovaná adresa), aplikácia odmietne celý zoznam, lebo určuje, kam sa pošle heslo čitateľa.
 
@@ -30,7 +33,8 @@ Vydanie aplikácie netreba.
 3. Zapíšte do gitu zoznam, podpis aj `src/core/libraries_data.inc` a dostaňte ich do vetvy `main`.
 
 Čítačky zmenu dostanú pri najbližšej dennej kontrole. Po podpise súbor už nemeňte, inak podpis nesedí
-a čítačky ostanú pri doterajšom zozname. Tabuľky knižníc v README sa upravujú ručne.
+a čítačky ostanú pri doterajšom zozname. Tabuľky knižníc v README sa upravujú ručne vo všetkých troch
+jazykoch; či sedia so zoznamom, skontroluje `python tools/check_readme.py` (beží aj v CI).
 
 ## Čo je overené
 
@@ -40,6 +44,11 @@ a čítačky ostanú pri doterajšom zozname. Tabuľky knižníc v README sa upr
   zdroj „Palmknihy“, ale 2026-11-30 sa v posledných troch nenašla žiadna e-kniha. To isté platí pre české
   knižnice pridané 2026-12-19 z mapy Palmknihy: Bílina, Český Krumlov, Český Těšín, Horní Bříza, Jilemnice,
   Jílové, Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice a Volyně.
+- **Pridané 2026-12-20:** 244 českých katalógov Tritius z mapy Palmknihy (v README majú ❔). Adresy sú z adresára
+  [Knihovny.cz](https://www.knihovny.cz); názov katalógu sedí s knižnicou a ponúka zdroj „Palmknihy“. E-knihy na
+  požičanie sa bez prihlásenia našli len v 14, v ostatných hľadanie nikto neskúšal (majú ľahkú kontrolu robotov).
+  Navyše Malé Březno (Tritius) a ARL: Oldřichov v Hájích, Svijany a Slavkov u Brna, kde hľadanie bez prihlásenia e-knihy
+  našlo. Adresy na požičanie v ARL sa zhodujú s odkazmi katalógov, požičanie nikto neskúšal.
 - **`webOnly`:** katalóg je za CAPTCHA (`/challenge`, 2026-12-19), ale web knižnice alebo
   [mapa Palmknihy](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) uvádza, že e-knihy
   požičiava. Ďalej Neznašov a České Budějovice (kontrola robotov), Vyškov (čo sa dá požičať, ukáže až po

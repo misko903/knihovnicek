@@ -16,20 +16,22 @@ const std::string ARL = "/arl-";
 struct Library {
     const char* code;  // of the address: /arl-<code>
     const char* lang;
-    const char* base;  // of the records: <code>_<base>_cat
+    const char* base;  // of the records
     const char* format;
 };
-const Library LIBRARIES[] = {{"ruz", "sk", "un", "TF_UN_CAT_FULL_RUZ"},
-                             {"mal", "sk", "un", ""},
-                             {"kjm", "cs", "us", "TF_KUF_KJM"},
-                             {"li", "cs", "us", "TF_KUF_LI"},
-                             {"kl", "cs", "us", "TF_US_U_KL"}};
+const Library LIBRARIES[] = {{"ruz", "sk", "ruz_un_cat", "TF_UN_CAT_FULL_RUZ"},
+                             {"mal", "sk", "mal_un_cat", ""},
+                             {"kjm", "cs", "kjm_us_cat", "TF_KUF_KJM"},
+                             {"li", "cs", "li_us_cat", "TF_KUF_LI"},
+                             {"kl", "cs", "kl_us_cat", "TF_US_U_KL"},
+                             {"lir", "cs", "lir_us_cat", "TF_KUF_LIR"},  // villages near Liberec
+                             {"vy-p3", "cs", "vy_us_cat-slavkov", "TF_KUF_VY"}};
 
 Library library(const CatalogUrl& u) {
     const std::string code = u.path.substr(ARL.size());
     for (const Library& l : LIBRARIES)
         if (code == l.code) return l;
-    return {"", "sk", "un", ""};  // a custom address
+    return {"", "sk", "", ""};  // a custom address
 }
 
 std::string resultsUrl(const CatalogUrl& u) { return u.text() + "/" + library(u).lang + "/vysledky/?"; }
@@ -115,7 +117,8 @@ void parseRows(const std::string& table, Work& w) {
             w.title = t.substr(0, t.find(" / "));
         } else if (label == "Vyd.údaje" || label == "Nakladatel" || label == "Nakl.údaje") {
             if (w.publishInfo.empty()) w.publishInfo = cellText(cell);
-        } else if (label == "Autor" || label == "Spoluautori" || label == "Osobní jméno") {
+        } else if (label == "Autor" || label == "Spoluautori" || label == "Osobní jméno" ||
+                   label == "Záhlaví-jméno") {
             addAuthors(cell, w.authors);
         }
     }
@@ -149,7 +152,8 @@ bool isArl(const std::string& url) {
 
 std::string arlSearchUrl(const CatalogUrl& u, const std::string& query) {
     const Library l = library(u);
-    std::string url = resultsUrl(u) + "op=result&src=" + u.path.substr(ARL.size()) + "_" + l.base + "_cat&field=G&term=" +
+    const std::string base = *l.base ? l.base : u.path.substr(ARL.size()) + "_un_cat";
+    std::string url = resultsUrl(u) + "op=result&src=" + base + "&field=G&term=" +
                       urlEncode(searchWords(query)) + "&pagesize=" + std::to_string(KATALOG_PAGE_SIZE) +
                       "&limv_AVAIL=g";  // "Dostupnosť: e-výpožička"
     if (*l.format) url += std::string("&zf=") + l.format;
@@ -169,6 +173,14 @@ std::string parseArlSet(const std::string& html) {
 
 std::string arlPageUrl(const CatalogUrl& u, const std::string& set, int page) {
     return resultsUrl(u) + "pg=" + std::to_string(page) + "&iset=" + set;
+}
+
+std::string arlLoanUrl(const CatalogUrl& u, long long workId) {
+    const Library l = library(u);
+    if (!*l.code || workId <= 0) return u.text();
+    std::string number = std::to_string(workId);
+    if (number.size() < 7) number.insert(0, 7 - number.size(), '0');  // "ruz_un_cat*0033810"
+    return u.text() + "/" + l.lang + "/ebook/?idx=" + l.base + "*" + number;
 }
 
 SearchPage parseArlSearch(const std::string& html) {

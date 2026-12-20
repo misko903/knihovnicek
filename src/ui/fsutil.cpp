@@ -65,7 +65,12 @@ bool dirWritable(const std::string& dir) {
     return ok;
 }
 
-Fs diskFs() { return Fs{fileExistsOnDisk, removeFile}; }
+Fs diskFs() {
+    return Fs{fileExistsOnDisk, removeFile, [](const std::string& path) {
+                  struct stat st;
+                  return stat(path.c_str(), &st) == 0 ? static_cast<long long>(st.st_size) : 0LL;
+              }};
+}
 
 bool isDir(const std::string& path) {
     struct stat st;

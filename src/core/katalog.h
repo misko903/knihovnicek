@@ -107,6 +107,10 @@ std::string coverUrl(long long palmId);
 std::string bookPageUrl(long long palmId);
 // Description from that page (its JSON-LD data) as plain text; "" when it has none.
 std::string parseDescription(const std::string& html);
+// The title on that page; "" when not found.
+std::string parsePageTitle(const std::string& html);
+// "EPUB, PDF" from that page. MOBI only when there is nothing else: loans do not come in it. "" when not found.
+std::string parseFormats(const std::string& html);
 // Do the bytes start like a JPEG? (The server answers errors with JSON.)
 bool isJpeg(const std::string& data);
 // Size of the picture from the JPEG header; false when it is not there.

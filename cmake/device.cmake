@@ -20,7 +20,13 @@ endfunction()
 kn_app(probe ${CMAKE_SOURCE_DIR}/src/ui/probe_main.cpp)
 if(EXISTS ${CMAKE_SOURCE_DIR}/src/ui/main.cpp)
     kn_app(knihovnicek ${CMAKE_SOURCE_DIR}/src/ui/main.cpp)
-    target_sources(knihovnicek PRIVATE ${CMAKE_SOURCE_DIR}/src/ui/app.cpp ${CMAKE_SOURCE_DIR}/src/ui/icons.cpp
+    target_sources(knihovnicek PRIVATE ${CMAKE_SOURCE_DIR}/src/ui/app.cpp
+        ${CMAKE_SOURCE_DIR}/src/ui/app_screens.cpp
+        ${CMAKE_SOURCE_DIR}/src/ui/app_loans.cpp
+        ${CMAKE_SOURCE_DIR}/src/ui/app_update.cpp
+        ${CMAKE_SOURCE_DIR}/src/ui/app_catalog.cpp
+        ${CMAKE_SOURCE_DIR}/src/ui/app_borrow.cpp
+        ${CMAKE_SOURCE_DIR}/src/ui/icons.cpp
         ${CMAKE_SOURCE_DIR}/src/ui/cacert.cpp)
     set_source_files_properties(${CMAKE_SOURCE_DIR}/src/ui/cacert.cpp PROPERTIES
         COMPILE_DEFINITIONS "KN_CACERT_FILE=\"${CMAKE_SOURCE_DIR}/assets/cacert.pem\""

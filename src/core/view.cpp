@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
+#include <map>
 
 #include "i18n.h"
 #include "util.h"
@@ -53,6 +55,42 @@ int busyPercent(long long now, long long total, int elapsedSeconds) {
     return static_cast<int>(95.0 * (1.0 - std::exp(-elapsedSeconds / 40.0)));
 }
 
+std::string sizeText(long long bytes) {
+    if (bytes <= 0) return "";
+    const long long kb = (bytes + 1023) / 1024;
+    if (kb < 1024) return std::to_string(kb) + " kB";
+    const long long tenths = (bytes * 10 + 512 * 1024) / (1024 * 1024);
+    return std::to_string(tenths / 10) + T("decimal_point") + std::to_string(tenths % 10) + " MB";
+}
+
+std::string fileFormat(const std::string& filename) {
+    size_t dot = filename.rfind('.');
+    if (dot == std::string::npos) return "";
+    std::string ext = filename.substr(dot + 1);
+    for (char& c : ext)
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    return ext;
+}
+
+std::string bookFormat(const BookStore& store, const Book& b) {
+    if (!store.fileExists(b)) return b.formats == NO_FORMATS ? "" : b.formats;
+    std::string format = fileFormat(b.filename), size = sizeText(store.fileSize(b));
+    return format + (format.empty() || size.empty() ? "" : " ") + size;
+}
+
+std::string formatCounts(const std::vector<std::string>& filenames) {
+    std::map<std::string, int> counts;
+    for (const auto& f : filenames) ++counts[fileFormat(f)];
+    std::vector<std::string> parts;
+    for (const auto& c : counts)
+        if (!c.first.empty()) parts.push_back(std::to_string(c.second) + "× " + c.first);
+    return joinList(parts);
+}
+
+std::string withFormats(const std::string& title, const std::string& formats) {
+    return formats.empty() || formats == NO_FORMATS ? title : title + " (" + formats + ")";
+}
+
 std::string bookStatus(const BookStore& store, const Book& b, long long now) {
     std::string s = store.fileExists(b) ? T("downloaded") : T("not_downloaded");
     long long end = 0;
@@ -60,7 +98,18 @@ std::string bookStatus(const BookStore& store, const Book& b, long long now) {
         s += std::string(" · ") + T("expired");
     else if (parseTime(b.endTime, end))
         s += " · " + Tf("expires", formatDate(end).c_str());
+    const std::string format = bookFormat(store, b);
+    if (!format.empty()) s += " · " + format;
     return s;
+}
+
+std::string loansUpdatedText(long long updated) {
+    if (updated <= 0) return "";
+    std::time_t t = static_cast<std::time_t>(updated);
+    const std::tm* local = std::localtime(&t);  // not formatDate(): its UTC day may differ from the local one
+    char buf[32];
+    if (!local || !std::strftime(buf, sizeof buf, "%d.%m.%Y %H:%M", local)) return "";
+    return Tf("loans_updated", buf);
 }
 
 int expiringSoon(BookStore& store, long long now, int days) {
@@ -85,7 +134,7 @@ std::string errorText(const std::string& err) {
     if (err == "invalid download") return T("err_update_file");
     if (err == "bad libraries") return T("err_libraries");
     if (curl == 28) return T("timeout");
-    if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_server");
+    if (curl != 35 && isConnectionError(err)) return T("err_no_server");
     if (curl == 35 || curl == 51 || curl == 53 || curl == 58 || curl == 60 || curl == 77 || curl == 83)
         return T("err_tls");
     if (curl == 23 || startsWith(err, "cannot write") || startsWith(err, "write failed") ||
@@ -94,6 +143,18 @@ std::string errorText(const std::string& err) {
     if (startsWith(err, "Palmknihy: ") || (startsWith(err, "HTTP 5") && err.size() >= 8))
         return T("err_server");
     return Tf("error", err.c_str());
+}
+
+bool isConnectionError(const std::string& err) {
+    switch (curlCode(err)) {
+        case 5: case 6: case 7:              // name or server not found
+        case 16: case 18: case 92:           // cut off in the middle
+        case 28:                             // timeout, also a stalled download
+        case 35: case 52: case 55: case 56:  // lost while connecting, waiting, sending, receiving
+            return true;
+        default:
+            return false;
+    }
 }
 
 std::string catalogErrorText(const std::string& err) {

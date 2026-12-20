@@ -133,6 +133,32 @@ TEST(arl_search_czech) {
     CHECK(p.works[0].ebook && p.works[1].audiobook && !p.works[1].ebook);
 }
 
+TEST(arl_search_shared_catalogues) {
+    kn::SearchPage p = kn::parseArlSearch(page("katalog-arl-oldrichov.html"));
+    CHECK_EQ(p.total, 7452);
+    CHECK_EQ(p.works.size(), size_t(1));
+    if (p.works.size() != 1) return;
+    CHECK_EQ(p.works[0].title, std::string("1938 jiná historie"));
+    CHECK(p.works[0].ebook && p.works[0].authors.size() == 1 && p.works[0].authors[0] == "Junek, Václav");
+
+    p = kn::parseArlSearch(page("katalog-arl-slavkov.html"));
+    CHECK_EQ(p.total, 4097);
+    CHECK_EQ(p.works.size(), size_t(1));
+    if (p.works.size() != 1) return;
+    CHECK_EQ(p.works[0].workId, 333666LL);
+    CHECK_EQ(p.works[0].title, std::string("Pekelné krásky. 1, Kráska na věčnosti"));
+    CHECK(p.works[0].ebook && p.works[0].authors.size() == 1);
+    CHECK_EQ(p.works[0].authors.empty() ? std::string() : p.works[0].authors[0], std::string("Lynn, Jaysea"));
+    CHECK_EQ(p.works[0].publishInfo, std::string("Praha: Dobrovský s.r.o., 2026"));
+}
+
+TEST(arl_search_address_of_shared_catalogues) {
+    CHECK(kn::arlSearchUrl(at("https://svijany.kniholib.cz/arl-lir"), "praha")
+              .find("https://svijany.kniholib.cz/arl-lir/cs/vysledky/?op=result&src=lir_us_cat&") == 0);
+    CHECK(kn::arlSearchUrl(at("https://www.library.sk/arl-vy-p3"), "praha")
+              .find("https://www.library.sk/arl-vy-p3/cs/vysledky/?op=result&src=vy_us_cat-slavkov&") == 0);
+}
+
 TEST(arl_search_nothing_and_other_pages) {
     kn::SearchPage p = kn::parseArlSearch(page("katalog-arl-empty.html"));
     CHECK_EQ(p.total, 0);
@@ -186,4 +212,28 @@ TEST(client_arl_never_sends_the_password) {
     CHECK_EQ(err, std::string("cat_borrow"));
     CHECK(!k.loanQuota(-1, q, err));
     CHECK(n.calls.empty());
+}
+
+// The addresses made by the app are those the catalogues themselves link to.
+TEST(arl_loan_address_is_the_link_of_the_catalogue) {
+    const char* const pages[][2] = {{RUZ, "katalog-arl-ruzinov.html"},
+                                    {MAL, "katalog-arl-malacky.html"},
+                                    {"https://katalog.kjm.cz/arl-kjm", "katalog-arl-brno.html"},
+                                    {"https://ipac.kvkli.cz/arl-li", "katalog-arl-liberec.html"},
+                                    {"https://ipac.svkkl.cz/arl-kl", "katalog-arl-kladno.html"},
+                                    {"https://oldrichov.kniholib.cz/arl-lir", "katalog-arl-oldrichov.html"},
+                                    {"https://www.library.sk/arl-vy-p3", "katalog-arl-slavkov.html"}};
+    for (const auto& p : pages) {
+        const std::string html = page(p[1]);
+        int ebooks = 0;
+        for (const kn::Work& w : kn::parseArlSearch(html).works) {
+            if (!w.ebook) continue;
+            ++ebooks;
+            CHECK(html.find("href=\"" + kn::arlLoanUrl(at(p[0]), w.workId) + "&amp;") != std::string::npos);
+        }
+        CHECK(ebooks > 0);
+    }
+    CHECK_EQ(kn::arlLoanUrl(at(RUZ), 52248), std::string("https://www.library.sk/arl-ruz/sk/ebook/?idx=ruz_un_cat*0052248"));
+    CHECK_EQ(kn::arlLoanUrl(at("https://www.library.sk/arl-xyz"), 5), std::string("https://www.library.sk/arl-xyz"));
+    CHECK_EQ(kn::arlLoanUrl(at(RUZ), 0), std::string(RUZ));
 }
