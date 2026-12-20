@@ -90,7 +90,7 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
         if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '.' || c == '-')) return false;
     std::string rest = hostEnd == std::string::npos ? std::string() : s.substr(hostEnd);
     CatalogUrl u;
-    u.host = "https://" + host;
+    u.host = "https://" + (host == "knihovny.cz" ? "www." + host : host);
     const std::string lib = "/library/";
     if (rest.compare(0, lib.size(), lib) == 0) {
         size_t p = lib.size();
@@ -166,6 +166,8 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Zemplínska knižnica, Michalovce", "https://michalovce.dawinci.sk", false, "Košický kraj"},
         {"Zemplínska knižnica, Trebišov", "https://trebisov.dawinci.sk", false, "Košický kraj"},
         {"Gemerská knižnica P. Dobšinského, Rožňava", "https://roznava.dawinci.sk", false, "Košický kraj"},
+        // the portal of all Czech libraries (portal.h): the app only searches
+        {"Knihovny.cz", "https://www.knihovny.cz", false, "Celá ČR"},
         // Jihočeský kraj
         {"Jihočeská vědecká knihovna v Českých Budějovicích", "https://katalog.cbvk.cz/arl-cbvk", true, "Jihočeský kraj"},
         {"Městská knihovna v Českém Krumlově", "https://ckrumlov.tritius.cz", false, "Jihočeský kraj"},

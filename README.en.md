@@ -17,7 +17,7 @@ What it does:
 
 - **My loans** – your current Palmknihy loans (with their expiry date; loans ending within 3 days are shown on the main screen); tap a
   book to download or open it, hold your finger on it for a menu (including delete),
-- **Search the library** – finds e-books in your library's catalogue (Tritius, DaWinci or ARL)
+- **Search the library** – finds e-books in your library's catalogue (Tritius, DaWinci or ARL) or in the Czech portal Knihovny.cz
   and borrows one with a tap; you then download it like your other loans,
 - **Download new loans** – downloads every e-book you do not have yet,
 - **Delete expired books** – deletes the files of loans that have expired,
@@ -106,6 +106,7 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 [Palmknihy map](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu)), but the application cannot search its catalogue (protected by a CAPTCHA or another check; Vyškov does not show what can be borrowed until you log in): Knihovníček can **only download** the loans, borrow on the website ([how to](#libraries-with-a-captcha)).
 🔍 = DaWinci system: searching is verified, **nobody has tried borrowing in the application yet** (tell us in [Issues](../../issues)). See [Borrowing from DaWinci libraries](#borrowing-from-dawinci-libraries).
 🌐 = ARL system: the application **searches the catalogue, but cannot borrow yet**. Borrow on the library's website, then download the book on the e-reader ([how to](#borrowing-from-arl-libraries)).
+🌐 at **Knihovny.cz** = the common portal of Czech libraries: the application **only searches** it, you borrow from your own library ([how to](#searching-knihovnycz)).
 ❔ = the catalogue is connected to Palmknihy, but nobody has tried searching and borrowing in the application yet (tell us in [Issues](../../issues)):
 
 ### <a href="https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Flag_of_Slovakia.svg/40px-Flag_of_Slovakia.svg.png" height="18" alt="SK"></a> Slovak libraries
@@ -198,6 +199,8 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <!-- GitHub strips colours but shades every even row: the empty <tr></tr> keep the regions on even rows and the libraries on odd ones. The &nbsp; in the header keep the coats of arms from shrinking. -->
 <table>
 <tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Library</th><th align="left">System</th><th align="left">Address</th><th>Tested</th></tr>
+<tr><td colspan="5" align="left" height="40"><b>Celá ČR (whole Czech Republic)</b></td></tr>
+<tr><td></td><td>Knihovny.cz (portal of Czech libraries)</td><td>portal</td><td><code>https://www.knihovny.cz</code></td><td align="center">🌐 <a href="https://www.knihovny.cz">borrow on the web</a></td></tr>
 <tr><td colspan="5" align="left" height="40"><b>Jihočeský kraj</b></td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg/120px-Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg.png" height="20" alt="České Budějovice"></a></td><td>Jihočeská vědecká knihovna v Českých Budějovicích</td><td>ARL</td><td><code>https://katalog.cbvk.cz/arl-cbvk</code></td><td align="center">⬇️ download only</td></tr>
 <tr></tr>
@@ -391,6 +394,16 @@ You can search the libraries marked 🌐 (Ružinov, Malacky, Knihovna Jiřího M
 
 The application does not need the library password here.
 
+### Searching Knihovny.cz
+
+The portal [Knihovny.cz](https://www.knihovny.cz) searches all participating Czech libraries at once. The application shows only the Palmknihy e-books that some of them lend. It helps when the catalogue of your Czech library does not work in the application:
+
+1. In Settings, choose **Czech libraries… → Celá ČR → Knihovny.cz** and find the book. The **Borrow** button shows the address of its page.
+2. Open it on a phone or computer, choose your library and borrow the book in its catalogue. You have to be its reader and it has to offer the book.
+3. In Knihovníček, tap **Download new loans**.
+
+The Czech union catalogue (CASLIN) is not in the application: it lists the collections of libraries, not Palmknihy loans.
+
 ### Libraries with a CAPTCHA
 
 Some Tritius catalogues check that you are not a robot before they search (a "Human Verification" page
@@ -416,7 +429,7 @@ For now the application:
 
 - runs on PocketBooks with firmware 6.x (see [Tested e-readers](#tested-e-readers)),
 - works with e-books only (audiobooks are skipped),
-- searches Tritius, DaWinci and ARL catalogues only (it cannot borrow in ARL yet, and in DaWinci and ARL it cannot tell how many e-books you have borrowed),
+- searches Tritius, DaWinci and ARL catalogues and the portal Knihovny.cz only (it cannot borrow in ARL and Knihovny.cz, and there and in DaWinci it cannot tell how many e-books you have borrowed),
 - cannot use Tritius catalogues protected by a "Human Verification" check (CAPTCHA),
   see [Libraries with a CAPTCHA](#libraries-with-a-captcha).
 

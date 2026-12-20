@@ -17,7 +17,7 @@ Co umí:
 
 - **Moje výpůjčky** – seznam aktuálních výpůjček z Palmknihy (s datem
   vypršení; výpůjčky, které končí do 3 dnů, ukáže už na hlavní obrazovce); ťuknutím knihu stáhnete nebo otevřete, podržením prstu na knize se ukáže nabídka (i smazání),
-- **Hledat v knihovně** – najde e-knihy v katalogu vaší knihovny (systém Tritius, DaWinci nebo ARL)
+- **Hledat v knihovně** – najde e-knihy v katalogu vaší knihovny (systém Tritius, DaWinci nebo ARL) nebo na portálu Knihovny.cz
   a ťuknutím si knihu vypůjčíte; pak ji stáhnete jako ostatní výpůjčky,
 - **Stáhnout nové výpůjčky** – stáhne všechny e-knihy, které ještě nemáte,
 - **Smazat prošlé knihy** – smaže soubory výpůjček, kterým skončila lhůta,
@@ -107,6 +107,7 @@ Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve
 [mapy Palmknihy](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu)), ale v jejím katalogu aplikace neumí hledat (chrání ho CAPTCHA nebo jiná kontrola; Vyškov bez přihlášení neukáže, co se dá půjčit): v Knihovníčku funguje **jen stahování**, půjčit je třeba na webu ([návod](#knihovny-s-captcha)).
 🔍 = systém DaWinci: hledání je ověřené, **půjčení v aplikaci zatím nikdo nevyzkoušel** (dejte nám vědět v [Issues](../../issues)). Viz [Půjčení v knihovnách s DaWinci](#půjčení-v-knihovnách-s-dawinci).
 🌐 = systém ARL: aplikace v katalogu **hledá, ale půjčit zatím neumí**. Knihu si půjčte na webu knihovny, potom ji ve čtečce stáhnete ([postup](#půjčení-v-knihovnách-s-arl)).
+🌐 u **Knihovny.cz** = společný portál českých knihoven: aplikace v něm **jen hledá**, půjčuje vám vaše knihovna ([postup](#hledání-na-knihovnycz)).
 ❔ = katalog je napojený na Palmknihy, ale hledání a půjčení v aplikaci zatím nikdo nevyzkoušel (dejte nám vědět v [Issues](../../issues)):
 
 ### <a href="https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Flag_of_Slovakia.svg/40px-Flag_of_Slovakia.svg.png" height="18" alt="SK"></a> Slovenské knihovny
@@ -199,6 +200,8 @@ Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve
 <!-- GitHub strips colours but shades every even row: the empty <tr></tr> keep the regions on even rows and the libraries on odd ones. The &nbsp; in the header keep the coats of arms from shrinking. -->
 <table>
 <tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Knihovna</th><th align="left">Systém</th><th align="left">Adresa</th><th>Otestováno</th></tr>
+<tr><td colspan="5" align="left" height="40"><b>Celá ČR</b></td></tr>
+<tr><td></td><td>Knihovny.cz (portál českých knihoven)</td><td>portál</td><td><code>https://www.knihovny.cz</code></td><td align="center">🌐 <a href="https://www.knihovny.cz">půjčit na webu</a></td></tr>
 <tr><td colspan="5" align="left" height="40"><b>Jihočeský kraj</b></td></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg/120px-Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg.png" height="20" alt="České Budějovice"></a></td><td>Jihočeská vědecká knihovna v Českých Budějovicích</td><td>ARL</td><td><code>https://katalog.cbvk.cz/arl-cbvk</code></td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
@@ -393,6 +396,16 @@ V knihovnách se značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Br
 
 Heslo do knihovny aplikace v tomto případě nepotřebuje.
 
+### Hledání na Knihovny.cz
+
+Portál [Knihovny.cz](https://www.knihovny.cz) hledá najednou ve všech zapojených českých knihovnách. Aplikace z něj ukazuje jen e-knihy z Palmknihy, které některá z nich půjčuje. Hodí se, když katalog vaší knihovny v aplikaci nefunguje:
+
+1. V nastavení vyberte **České knihovny… → Celá ČR → Knihovny.cz** a knihu vyhledejte. Tlačítko **Půjčit** ukáže adresu její stránky.
+2. Otevřete ji v mobilu nebo počítači, vyberte svou knihovnu a knihu si v jejím katalogu půjčte. Musíte být jejím čtenářem a ona musí knihu nabízet.
+3. V Knihovníčku ťukněte na **Stáhnout nové výpůjčky**.
+
+Souborný katalog ČR (CASLIN) v aplikaci není: eviduje fondy knihoven, ne výpůjčky z Palmknih.
+
 ### Knihovny s CAPTCHA
 
 Některé katalogy Tritius chtějí při hledání ověřit, že nejste robot (stránka „Human Verification“
@@ -418,7 +431,7 @@ Aplikace zatím:
 
 - běží na PocketBookách s firmwarem 6.x (viz [Otestované čtečky](#otestované-čtečky)),
 - pracuje jen s e-knihami (audioknihy přeskakuje),
-- hledá jen v katalozích Tritius, DaWinci a ARL (v ARL zatím neumí půjčovat; v DaWinci a ARL neumí zjistit, kolik e-knih máte právě vypůjčených),
+- hledá jen v katalozích Tritius, DaWinci, ARL a na portálu Knihovny.cz (v ARL a na Knihovny.cz neumí půjčovat; tam ani v DaWinci neumí zjistit, kolik e-knih máte právě vypůjčených),
 - neumí pracovat s katalogy Tritius chráněnými ověřením „Human Verification“ (CAPTCHA) –
   viz [Knihovny s CAPTCHA](#knihovny-s-captcha).
 

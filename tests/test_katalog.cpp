@@ -230,7 +230,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(81));
+    CHECK_EQ(list.size(), size_t(82));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -256,7 +256,7 @@ TEST(known_catalogs) {
 
 TEST(known_catalogs_by_region) {
     const auto regions = kn::catalogRegions(false), czech = kn::catalogRegions(true);
-    CHECK_EQ(czech.size(), size_t(13));
+    CHECK_EQ(czech.size(), size_t(14));
     CHECK_EQ(regions.size(), size_t(8));  // each once: its libraries are together in the list
     int slovak = 0;
     for (const auto& c : kn::knownCatalogs()) {
