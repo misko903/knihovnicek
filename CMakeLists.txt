@@ -15,7 +15,8 @@ if(KN_DEVICE)
 else()
     file(GLOB KN_TEST_SOURCES ${CMAKE_SOURCE_DIR}/tests/*.cpp)
     # the clients run over tests/fake_http.cpp instead of src/net/http.cpp
-    add_executable(ktests ${KN_TEST_SOURCES} src/net/katalog_client.cpp src/net/palm_client.cpp)
+    add_executable(ktests ${KN_TEST_SOURCES} src/net/katalog_client.cpp src/net/palm_client.cpp
+        src/net/libraries_client.cpp)
     target_include_directories(ktests PRIVATE src/net)
     target_link_libraries(ktests PRIVATE kcore)
     enable_testing()

@@ -51,6 +51,11 @@ Súbory `.key` a heslá nikomu neposielajte a nedávajte ich do repozitára.
 
 Koncept nezverejňujte ručne na GitHube: čítačky by nepodpísanú verziu ponúkli a odmietli.
 
+## Zoznam knižníc
+
+Rovnakými kľúčmi sa podpisuje aj zoznam knižníc (`tools/sign_libraries.ps1`), lebo určuje, kam čítačka
+pošle heslo do knižnice. Postup je v [kniznice.md](kniznice.md).
+
 ## Keď sa kľúč stratí alebo prezradí
 
 - **Stratený hlavný kľúč:** podpíšte záložným (`-Key F:\knihovnicek-zaloha.key`) verziu, v ktorej je

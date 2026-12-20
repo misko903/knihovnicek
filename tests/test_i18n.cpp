@@ -48,7 +48,7 @@ TEST(i18n_catalog_keys) {
                                 "next_page", "prev_page", "borrow", "borrowing", "borrowed_mark", "loan_waiting", "loan_ready",
                                 "for_later", "later_add", "later_remove", "later_full", "later_error", "later_logout",
                                 "books_one", "books_few", "books_many", "desc_offline",
-                                "borrow_not_yet", "borrow_unknown", "cat_url", "cat_czech", "cat_custom", "cat_custom_info", "cat_address",
+                                "borrow_not_yet", "borrow_unknown", "cat_url", "cat_find", "cat_find_title", "cat_find_none", "cat_find_many", "cat_slovak", "cat_czech", "cat_portal", "cat_custom", "cat_custom_info", "cat_address",
                                 "cat_checking", "cat_unknown_system", "cat_not_checked", "cat_save_anyway",
                                 "cat_pass", "no_cat_url", "bad_cat_url", "no_cat_login", "bad_cat_login",
                                 "err_bot_check", "err_captcha", "cat_web_only", "borrow_on_web", "cat_card", "cat_card_pass", "no_card_login", "bad_card_login", "borrow_ask", "borrow_notice",

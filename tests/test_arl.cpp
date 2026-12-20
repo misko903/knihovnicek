@@ -1,4 +1,4 @@
-// ARL catalogues (Ružinov, Malacky); the pages are cut down from real answers (2026-12-19).
+// ARL catalogues; the pages are cut down from real answers (2026-12-19).
 #include <fstream>
 #include <sstream>
 
@@ -87,6 +87,50 @@ TEST(arl_search_malacky) {
     CHECK_EQ(p.works[2].title, std::string("Zaklínač III Krv elfov"));
     CHECK_EQ(p.works[2].publishInfo, std::string("Lindeni, 2020"));
     for (const auto& w : p.works) CHECK(w.ebook && !w.audiobook);
+}
+
+TEST(arl_search_czech) {
+    const char* const KJM = "https://katalog.kjm.cz/arl-kjm";
+    CHECK_EQ(kn::arlSearchUrl(at(KJM), "x"), std::string(KJM) + "/cs/vysledky/?op=result&src=kjm_us_cat&field=G&term=x"
+                                                                "&pagesize=100&limv_AVAIL=g&zf=TF_KUF_KJM");
+    CHECK_EQ(kn::arlPageUrl(at(KJM), "1", 2), std::string(KJM) + "/cs/vysledky/?pg=2&iset=1");
+
+    std::string html = page("katalog-arl-brno.html");
+    CHECK_EQ(kn::parseArlSet(html), std::string("1"));
+    kn::SearchPage p = kn::parseArlSearch(html);
+    CHECK_EQ(p.total, 8540);
+    CHECK_EQ(p.works.size(), size_t(2));
+    if (p.works.size() != 2) return;
+    CHECK_EQ(p.works[0].workId, 97527LL);
+    CHECK_EQ(p.works[0].title, std::string("... za kamna vlezem: aneb,hrst pranostik, povídání o tradicích a osvědčené "
+                                           "babiččiny recepty"));
+    CHECK(p.works[0].authors.size() == 1 && p.works[0].authors[0] == "Skopová, Kamila");
+    CHECK_EQ(p.works[0].publishInfo, std::string("Praha: Grada Publishing, 2024"));
+    CHECK(p.works[0].ebook && !p.works[0].audiobook);
+    CHECK(p.works[1].audiobook && !p.works[1].ebook);
+
+    p = kn::parseArlSearch(page("katalog-arl-liberec.html"));
+    CHECK_EQ(p.total, 7398);
+    CHECK_EQ(p.works.size(), size_t(1));
+    if (p.works.size() != 1) return;
+    CHECK_EQ(p.works[0].title, std::string("1938 jiná historie"));
+    CHECK(p.works[0].ebook && p.works[0].authors.size() == 1 && p.works[0].authors[0] == "Junek, Václav");
+    CHECK_EQ(p.works[0].publishInfo, std::string("Praha 8 - Karlín: Olympia, 2026"));
+
+    p = kn::parseArlSearch("Nalezeno záznamů: 1 <li data-idx=\"li_us_cat*1358943\"><table><tr><th scope=\"row\">Osobní jméno"
+                           "</th><td><mark>Sapkowski</mark>, Andrzej\n</td></tr></table>");
+    CHECK(p.works.size() == 1 && p.works[0].authors.size() == 1 && p.works[0].authors[0] == "Sapkowski, Andrzej");
+
+    html = page("katalog-arl-kladno.html");
+    CHECK_EQ(kn::parseArlSet(html), std::string("1"));
+    p = kn::parseArlSearch(html);
+    CHECK_EQ(p.total, 10585);
+    CHECK_EQ(p.works.size(), size_t(2));
+    if (p.works.size() != 2) return;
+    CHECK_EQ(p.works[0].title, std::string("Knihovna vypůjčených srdcí"));
+    CHECK(p.works[0].authors.size() == 1 && p.works[0].authors[0] == "Gilmore, Lucy");  // not the translator
+    CHECK_EQ(p.works[0].publishInfo, std::string("Praha: Dobrovský s.r.o., 2026"));
+    CHECK(p.works[0].ebook && p.works[1].audiobook && !p.works[1].ebook);
 }
 
 TEST(arl_search_nothing_and_other_pages) {

@@ -230,7 +230,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(76));
+    CHECK_EQ(list.size(), size_t(83));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -260,7 +260,8 @@ TEST(known_catalogs_by_region) {
     CHECK_EQ(regions.size(), size_t(8));  // each once: its libraries are together in the list
     int slovak = 0;
     for (const auto& c : kn::knownCatalogs()) {
-        bool sk = std::string(c.url).find(".sk") != std::string::npos;
+        if (std::string(c.name) == "Knihovny.cz") continue;  // of no region
+        bool sk = std::string(c.url).find(".sk") != std::string::npos && std::string(c.url) != "https://www.library.sk/arl-vy";
         CHECK_EQ(kn::catalogCzech(c.url), !sk);
         CHECK(!std::string(c.region).empty());
         const auto& own = sk ? regions : czech;
@@ -275,13 +276,15 @@ TEST(known_catalogs_by_region) {
     CHECK_EQ(kn::catalogRegion("https://nklc.dawinci.sk"), std::string("Banskobystrický kraj"));
     CHECK_EQ(kn::catalogRegion("https://levoca.dawinci.sk"), std::string("Prešovský kraj"));
     CHECK_EQ(kn::catalogRegion("https://most.tritius.cz"), std::string("Ústecký kraj"));
+    CHECK_EQ(kn::catalogRegion("https://www.library.sk/arl-vy"), std::string("Jihomoravský kraj"));
+    CHECK(!kn::catalogCzech("https://www.library.sk/arl-ruz"));
     CHECK_EQ(kn::catalogRegion(""), std::string(""));
 }
 
 TEST(catalogs_behind_captcha_are_web_only) {
     int webOnly = 0;
     for (const auto& c : kn::knownCatalogs()) webOnly += c.webOnly;
-    CHECK_EQ(webOnly, 10);
+    CHECK_EQ(webOnly, 13);
     CHECK(kn::catalogWebOnly("https://ruzomberok.tritius.sk"));
     CHECK(kn::catalogWebOnly("https://tritius.kmo.cz"));
     CHECK(kn::catalogWebOnly("https://kolin.tritius.cz"));
@@ -289,6 +292,9 @@ TEST(catalogs_behind_captcha_are_web_only) {
     CHECK(!kn::catalogWebOnly("https://www.library.sk/arl-ruz"));
     CHECK(!kn::catalogWebOnly("https://arl4.library.sk/arl-mal"));
     CHECK(kn::catalogWebOnly("https://neznasov.knihovnybudejovicka.cz/arl-reg"));
+    CHECK(kn::catalogWebOnly("https://katalog.cbvk.cz/arl-cbvk"));
+    CHECK(kn::catalogWebOnly("https://katalog.knihmil.cz"));
+    CHECK(!kn::catalogWebOnly("https://katalog.kjm.cz/arl-kjm"));
     CHECK(kn::catalogWebOnly("https://trebic.tritius.cz"));
     CHECK(!kn::catalogWebOnly("https://katalog.knihovnakv.cz"));
     CHECK(!kn::catalogWebOnly("https://katalog.tsk.sk/library/vkmr"));

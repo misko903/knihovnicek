@@ -21,20 +21,28 @@ struct CatalogUrl {
 // Accepts what people type or paste: missing or http:// scheme, spaces, a trailing /, the rest of a page
 // address after /library/<code>. false for anything that is not a catalogue address.
 bool parseCatalogUrl(const std::string& input, CatalogUrl& out);
-// Catalogues verified to lend Palmknihy e-books (offered in Settings; any other address can be typed).
+// A library offered in Settings (any other address can be typed). The list is assets/kniznice.json, see libraries.h.
 struct KnownCatalog {
-    const char* name;
-    const char* url;  // as CatalogUrl::text()
-    bool webOnly;     // behind a CAPTCHA: books are borrowed on its web page, the app only downloads them
-    const char* region;  // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first
+    std::string name;
+    std::string url;       // as CatalogUrl::text()
+    bool webOnly = false;  // behind a CAPTCHA or the like: books are borrowed on its web page, the app only downloads them
+    std::string region;    // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first;
+                           // "" for the portal of all Czech libraries
+    bool czech = false;
+    bool dawinci = false;  // the system DaWinci, also where the address does not say so
+    std::string town;      // where the name has it inflected, shortened or not at all; else ""
 };
+// The built-in list until setKnownCatalogs gives a newer one. Only for the main thread.
 const std::vector<KnownCatalog>& knownCatalogs();
+void setKnownCatalogs(std::vector<KnownCatalog> list);
 // Name of a known catalogue, "" for any other address.
 std::string catalogName(const std::string& url);
 // A known catalogue that the app must not search or log in to (KnownCatalog::webOnly).
 bool catalogWebOnly(const std::string& url);
-// An address in the .cz domain.
+// A known Czech catalogue, or another address in the .cz domain.
 bool catalogCzech(const std::string& url);
+// A known catalogue with the system DaWinci.
+bool catalogDawinci(const std::string& url);
 // Regions of the known Slovak or Czech catalogues, in the order of the list.
 std::vector<std::string> catalogRegions(bool czech);
 // Region of a known catalogue; "" for any other address.
@@ -44,6 +52,8 @@ std::string catalogLabel(const std::string& url);
 // Catalogue "area" holding only e-books where it is known (701 for VKMR Trenčín), otherwise -1 (all).
 int ebookArea(const CatalogUrl& u);
 std::string urlEncode(const std::string& s);  // unreserved characters kept, space -> %20
+// A query without quotes, brackets and the like: ARL would look for them as well, for the portal they are operators.
+std::string searchWords(const std::string& query);
 std::string formEncode(const std::vector<std::pair<std::string, std::string>>& fields);  // space -> +
 std::string searchUrl(const CatalogUrl& u, const std::string& query, int page);
 // _csrf token of a catalogue page (<input name="_csrf" value> or <meta name="_csrf" content>); "" when none.

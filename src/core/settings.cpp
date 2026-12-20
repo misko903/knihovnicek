@@ -53,6 +53,16 @@ void Settings::setCatalog(const std::string& url, bool dawinci) {
     if (url != catUrl) catCard.clear();
     catUrl = url;
     catDawinci = dawinci;
+    catWebOnly = catalogWebOnly(url);
+}
+
+bool Settings::syncCatalog() {
+    if (catalogName(catUrl).empty()) return false;
+    const bool nowDawinci = catalogDawinci(catUrl), nowWebOnly = catalogWebOnly(catUrl);
+    if (nowDawinci == catDawinci && nowWebOnly == catWebOnly) return false;
+    catDawinci = nowDawinci;
+    catWebOnly = nowWebOnly;
+    return true;
 }
 
 void Settings::rememberSearch(const std::string& query) {
@@ -84,6 +94,7 @@ bool Settings::parse(const std::string& text) {
         else if (key == "cat_pass") catPassword = value;
         else if (key == "cat_card") catCard = value;
         else if (key == "cat_dawinci") catDawinci = value == "1";
+        else if (key == "cat_web_only") catWebOnly = value == "1";
         else if (key == "cat_limit") catLimit = static_cast<int>(std::strtol(value.c_str(), nullptr, 10));
         else if (key == "cat_limit_url") catLimitUrl = value;
         else if (key == "search_history") {
@@ -93,6 +104,7 @@ bool Settings::parse(const std::string& text) {
                 if (!q.empty()) searchHistory.push_back(q);
         }
         else if (key == "update_skip") updateSkip = value;
+        else if (key == "libraries_checked") librariesChecked = std::strtoll(value.c_str(), nullptr, 10);
         else if (key == "update_checked") updateChecked = std::strtoll(value.c_str(), nullptr, 10);
     }
     return true;
@@ -103,9 +115,11 @@ std::string Settings::serialize() const {
     for (const auto& q : searchHistory) history += (history.empty() ? "" : "\n") + q;
     return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
            "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
+           "\nlibraries_checked=" + std::to_string(librariesChecked) +
            "\nupdate_skip=" + escape(updateSkip) +
            "\nauto_download=" + (autoDownload ? "1" : "0") + "\nauto_clean=" + (autoClean ? "1" : "0") + "\ncat_url=" + escape(catUrl) +
-           "\ncat_pass=" + escape(catPassword) + "\ncat_card=" + escape(catCard) + "\ncat_dawinci=" + (catDawinci ? "1" : "0") + "\ncat_limit=" + std::to_string(catLimit) +
+           "\ncat_pass=" + escape(catPassword) + "\ncat_card=" + escape(catCard) + "\ncat_dawinci=" + (catDawinci ? "1" : "0") +
+           "\ncat_web_only=" + (catWebOnly ? "1" : "0") + "\ncat_limit=" + std::to_string(catLimit) +
            "\ncat_limit_url=" + escape(catLimitUrl) + "\nsearch_history=" + escape(history) + "\n";
 }
 

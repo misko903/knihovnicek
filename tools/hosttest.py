@@ -18,7 +18,7 @@ for src in ["third_party/cjson/cJSON.c", "third_party/monocypher/monocypher.c",
     subprocess.check_call(cc + ["-c", "-O1", src, "-o", cobj])
     objs.append(cobj)
 srcs = glob.glob("src/core/*.cpp") + glob.glob("tests/*.cpp")
-srcs += ["src/net/katalog_client.cpp", "src/net/palm_client.cpp"]  # over tests/fake_http.cpp
+srcs += ["src/net/katalog_client.cpp", "src/net/palm_client.cpp", "src/net/libraries_client.cpp"]  # over tests/fake_http.cpp
 exe = os.path.join(out, "ktests.exe" if os.name == "nt" else "ktests")
 subprocess.check_call(cxx + ["-std=c++14", "-Wall", "-Wextra", "-O1", "-Isrc/core", "-Isrc/net", "-Ithird_party/cjson",
                              "-Ithird_party/monocypher"]

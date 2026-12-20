@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "arl.h"
+#include "portal.h"
 #include "dawinci.h"
 
 namespace kn {
@@ -89,7 +90,7 @@ bool KatalogClient::csrf(std::string& token, std::string& err) {
 }
 
 bool KatalogClient::login(std::string& err) {
-    if (isArl(url_)) {  // not known how: the password must not go to a page made up for Tritius
+    if (isArl(url_) || isPortal(url_)) {  // not known how: the password must not go to a page made up for Tritius
         err = "cat_borrow";
         return false;
     }
@@ -140,6 +141,7 @@ bool KatalogClient::detect(CatalogSystem& system, std::string& err) {
 
 bool KatalogClient::search(const std::string& query, int page, SearchResult& out, std::string& err,
                            int step) {
+    if (isPortal(url_)) return searchPortal(query, page, out, err);
     if (isArl(url_)) return searchArl(query, page, out, err, step);
     if (isDawinci(url_)) return searchDawinci(query, page, out, err);
     const int start = page;
@@ -156,6 +158,22 @@ bool KatalogClient::search(const std::string& query, int page, SearchResult& out
         bool more = step < 0 ? page > 1 : page < out.pages;
         if (!out.works.empty() || !more || skipped >= MAX_SKIPPED_PAGES) return true;
     }
+}
+
+bool KatalogClient::searchPortal(const std::string& query, int page, SearchResult& out, std::string& err) {
+    HttpResponse r;
+    if (!get(portalSearchUrl(url_, query, page), r, err)) return false;
+    if (r.code != 200) {
+        err = httpError(r.code);
+        return false;
+    }
+    SearchPage found = parsePortalSearch(r.body);
+    if (found.total < 0) {
+        err = "Katalog: unexpected answer";
+        return false;
+    }
+    out = filterBorrowable(found, query, page);
+    return true;
 }
 
 bool KatalogClient::searchArl(const std::string& query, int page, SearchResult& out, std::string& err, int step) {

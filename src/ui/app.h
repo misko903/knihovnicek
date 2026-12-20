@@ -14,6 +14,7 @@
 #include "icons.h"
 #include "katalog.h"
 #include "later.h"
+#include "libraries_client.h"
 #include "palm_session.h"
 #include "settings.h"
 #include "update.h"
@@ -118,11 +119,14 @@ private:
     void newFolder();
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
-    void chooseCatalog();   // menu: Slovak regions, the Czech ones or a custom address
-    void chooseCzechRegion();
-    void chooseKnownCatalog(const std::string& region);
+    void chooseCatalog();   // menu: find, Slovak or Czech regions, the portal, a custom address
+    void findLibrary(const std::string& text);
+    void chooseRegion(bool czech);
+    void chooseRegionCatalog(const std::string& region);
+    void chooseKnownCatalog(const std::string& header, const std::vector<const KnownCatalog*>& found);
     void editCatalogUrl();
     void detectCatalog(const CatalogUrl& u);  // a typed address: Tritius or DaWinci?
+    void saveKnownCatalog(const std::string& url);  // its system is known from the list or from the address
     void saveCatalog(const std::string& url, bool dawinci);
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
@@ -146,6 +150,11 @@ private:
     void borrowFailed(bool posted, const std::string& err);
     void maybeCheckUpdate(bool connect);
     void checkUpdateNow();
+    // the list of libraries: the built-in one, or a newer one kept in the reader
+    void loadLibraries();
+    void useLibraries(const LibrariesDownload& d);  // keeps it and offers it from now on
+    void followLibraries();  // the chosen library may have changed in the list
+    void refreshLibraries();                        // from Settings; the automatic check is silent
     void offerUpdate(const Release& rel);
     void installUpdate(const Release& rel);
 
@@ -209,9 +218,14 @@ private:
     std::thread updateThread_;
     std::atomic<bool> updateDone_{false};
     std::mutex updateMutex_;
+    bool updateAsked_ = false, librariesAsked_ = false;  // what the thread was started for
     bool updateOk_ = false;
     Release updateRelease_;
     std::string updateErr_;
+    LibrariesCheck librariesCheck_ = LibrariesCheck::Failed;  // found by the same thread, under updateMutex_
+    LibrariesDownload librariesNew_;
+    std::string librariesErr_;
+    long long librariesSerial_ = 0;  // of the list in use
     int width_ = 0, height_ = 0, headerH_ = 0, footerH_ = 0, rowH_ = 0, margin_ = 0;
 };
 
