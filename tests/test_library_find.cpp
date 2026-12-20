@@ -50,11 +50,23 @@ TEST(find_every_town) {
           "Havlíčkův Brod", "Pelhřimov", "Telč", "Třebíč", "Dobruška", "Náchod", "Jilemnice", "Liberec", "Nový Bor",
           "Český Těšín", "Opava", "Ostrava", "Třinec", "Litovel", "Olomouc", "Pardubice", "Horní Bříza", "Kladno",
           "Kolín", "Mělník", "Nymburk", "Poděbrady", "Sedlčany", "Bílina", "Chomutov", "Děčín", "Jílové", "Most",
-          "Teplice", "Ústí nad Labem", "Uherské Hradiště"}) {
+          "Teplice", "Ústí nad Labem", "Uherské Hradiště", "Brandýs nad Labem", "Bojkovice", "Dačice", "Frýdek-Místek",
+          "Hradec Králové", "Kadaň", "Kalek", "Kroměříž", "Místo", "Plzeň", "Písek", "Přerov", "Příbram", "Rozdrojovice", "Říčany",
+          "Slaná", "Svitavy", "Tatobity", "Velké Březno", "Všehrdy", "Vysoká Pec", "Znojmo", "Žacléř"}) {
         size_t n = kn::findLibraries(town).size();
         if (n < 1 || n > 5) std::cerr << town << ": " << n << "\n";
         CHECK(n >= 1 && n <= 5);
     }
+}
+
+// One menu shows 12 found libraries; with more of them the app asks for a more exact name.
+TEST(find_every_library_by_its_name) {
+    for (const kn::KnownCatalog& c : kn::knownCatalogs()) {
+        const std::vector<const kn::KnownCatalog*> list = kn::findLibraries(c.name);
+        if (list.empty() || list.size() > 12) std::cerr << c.name << ": " << list.size() << "\n";
+        CHECK(!list.empty() && list.size() <= 12);
+    }
+    CHECK_EQ(kn::findLibraries("Praha").size(), size_t(8));
 }
 
 TEST(portal_is_in_no_region) {

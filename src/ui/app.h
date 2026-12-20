@@ -140,6 +140,8 @@ private:
     void chooseRegion(bool czech);
     void chooseRegionCatalog(const std::string& region);
     void chooseKnownCatalog(const std::string& header, const std::vector<const KnownCatalog*>& found);
+    void chooseCatalogPage(const std::string& header, const std::vector<std::pair<std::string, std::string>>& list,
+                           size_t first);  // url, name
     void editCatalogUrl();
     void detectCatalog(const CatalogUrl& u);  // a typed address: Tritius or DaWinci?
     void saveKnownCatalog(const std::string& url);  // its system is known from the list or from the address

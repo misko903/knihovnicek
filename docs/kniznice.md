@@ -13,6 +13,9 @@ Knižnice, ktoré ponúkajú Nastavenia, sú v `assets/kniznice.json`. Kópia je
 | `town` | nepovinné mesto, keď ho názov nemá v základnom tvare („v Žiline“); slúži na hľadanie |
 | `webOnly` | nepovinné `true`: na webe knižnice treba požičať, aplikácia len sťahuje |
 
+V kraji sú najprv mestské a väčšie knižnice, potom obecné, obe skupiny podľa abecedy miest: menu ukazuje 12 knižníc
+naraz, ďalšie cez **Ďalšie knižnice…**.
+
 Knižnicu s iným systémom aplikácia vynechá, pokiaľ nie je `webOnly`. Ak je v zozname chyba (napríklad
 opakovaná adresa), aplikácia odmietne celý zoznam, lebo určuje, kam sa pošle heslo čitateľa.
 
@@ -41,6 +44,9 @@ jazykoch; či sedia so zoznamom, skontroluje `python tools/check_readme.py` (be�
   zdroj „Palmknihy“, ale 2026-11-30 sa v posledných troch nenašla žiadna e-kniha. To isté platí pre české
   knižnice pridané 2026-12-19 z mapy Palmknihy: Bílina, Český Krumlov, Český Těšín, Horní Bříza, Jilemnice,
   Jílové, Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice a Volyně.
+- **Pridané 2026-12-20:** 244 českých katalógov Tritius z mapy Palmknihy (v README majú ❔). Adresy sú z adresára
+  [Knihovny.cz](https://www.knihovny.cz); názov katalógu sedí s knižnicou a ponúka zdroj „Palmknihy“. E-knihy na
+  požičanie sa bez prihlásenia našli len v 14, v ostatných hľadanie nikto neskúšal (majú ľahkú kontrolu robotov).
 - **`webOnly`:** katalóg je za CAPTCHA (`/challenge`, 2026-12-19), ale web knižnice alebo
   [mapa Palmknihy](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) uvádza, že e-knihy
   požičiava. Ďalej Neznašov a České Budějovice (kontrola robotov), Vyškov (čo sa dá požičať, ukáže až po

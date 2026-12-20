@@ -136,6 +136,7 @@
 {"cat_find_title", "Town or library name", "Město nebo název knihovny", "Mesto alebo názov knižnice"},
 {"cat_find_none", "No library of that town or name is in the list. Try another word, or enter the address of its catalogue: Custom address…", "Knihovna s tímto městem nebo názvem v seznamu není. Zkuste jiné slovo, nebo zadejte adresu jejího katalogu: Vlastní adresa…", "Knižnica s týmto mestom alebo názvom v zozname nie je. Skúste iné slovo, alebo zadajte adresu jej katalógu: Vlastná adresa…"},
 {"cat_find_many", "Too many libraries match. Enter the town or a longer part of the name.", "Odpovídá příliš mnoho knihoven. Zadejte město nebo delší část názvu.", "Vyhovuje priveľa knižníc. Zadajte mesto alebo dlhšiu časť názvu."},
+{"cat_more", "More libraries…", "Další knihovny…", "Ďalšie knižnice…"},
 {"cat_slovak", "Slovak libraries…", "Slovenské knihovny…", "Slovenské knižnice…"},
 {"cat_portal", "Knihovny.cz (all Czech libraries)", "Knihovny.cz (celá ČR)", "Knihovny.cz (celá ČR)"},
 {"cat_czech", "Czech libraries…", "České knihovny…", "České knižnice…"},

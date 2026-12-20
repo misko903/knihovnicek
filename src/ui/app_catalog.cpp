@@ -1,6 +1,7 @@
 // Catalogue of the library: choosing it, searching and the detail of a book.
 #include "app_internal.h"
 
+#include <algorithm>
 #include <cstdlib>
 
 #include "dawinci.h"
@@ -34,7 +35,7 @@ KatalogClient& App::katalog() {
 
 namespace {
 enum CatalogMenu { FIND_CATALOG = 1, SLOVAK_CATALOGS, CZECH_CATALOGS, PORTAL_CATALOG, CUSTOM_CATALOG };
-const size_t MAX_FOUND_LIBRARIES = 12;  // what one menu shows well
+const size_t MENU_LIBRARIES = 12;  // what one menu shows well
 
 std::string menuMark(bool current, const std::string& text) { return (current ? "• " : "") + text; }
 }  // namespace
@@ -82,7 +83,7 @@ void App::findLibrary(const std::string& text) {
         if (!ok || query.empty()) return;
         const std::vector<const KnownCatalog*> found = findLibraries(query);
         appLog("libraries found: %d", static_cast<int>(found.size()));
-        if (!found.empty() && found.size() <= MAX_FOUND_LIBRARIES) {
+        if (!found.empty() && found.size() <= MENU_LIBRARIES) {
             chooseKnownCatalog(query, found);
             return;
         }
@@ -114,15 +115,30 @@ void App::chooseRegionCatalog(const std::string& region) {
 }
 
 void App::chooseKnownCatalog(const std::string& header, const std::vector<const KnownCatalog*>& found) {
+    std::vector<std::pair<std::string, std::string>> list;  // not the pointers: a new list may replace the catalogues meanwhile
+    for (const KnownCatalog* c : found) list.push_back({c->url, c->name});
+    chooseCatalogPage(header, list, 0);
+}
+
+// A region may have more libraries than one menu shows: the last item opens the next ones, after the last the first.
+void App::chooseCatalogPage(const std::string& header, const std::vector<std::pair<std::string, std::string>>& list,
+                            size_t first) {
+    const size_t end = std::min(first + MENU_LIBRARIES, list.size());
+    const bool paged = list.size() > MENU_LIBRARIES;
     std::vector<std::pair<int, std::string>> items;
-    std::vector<std::string> urls;  // not the pointers: a new list may replace the catalogues meanwhile
-    for (const KnownCatalog* c : found) {
-        urls.push_back(c->url);
-        items.push_back({static_cast<int>(urls.size()), menuMark(settings_.catUrl == c->url, c->name)});
+    for (size_t i = first; i < end; ++i)
+        items.push_back({static_cast<int>(i - first) + 1, menuMark(settings_.catUrl == list[i].first, list[i].second)});
+    const int count = static_cast<int>(items.size()), next = count + 1;
+    std::string title = header;
+    if (paged) {
+        items.push_back({next, T("cat_more")});
+        title += " (" + std::to_string(first / MENU_LIBRARIES + 1) + "/" +
+                 std::to_string((list.size() + MENU_LIBRARIES - 1) / MENU_LIBRARIES) + ")";
     }
-    popupMenu(header, items, lastTapX_, lastTapY_, [this, urls](int index) {
+    popupMenu(title, items, lastTapX_, lastTapY_, [this, header, list, first, end, count, next, paged](int index) {
         draw();
-        if (index >= 1 && index <= static_cast<int>(urls.size())) saveKnownCatalog(urls[index - 1]);
+        if (index >= 1 && index <= count) saveKnownCatalog(list[first + index - 1].first);
+        else if (paged && index == next) chooseCatalogPage(header, list, end < list.size() ? end : 0);
     });
 }
 

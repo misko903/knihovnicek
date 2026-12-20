@@ -8,7 +8,7 @@ const char* const LIBRARIES_URL = "https://raw.githubusercontent.com/misko903/kn
 
 namespace {
 
-const size_t MAX_SIZE = 256 * 1024;  // the list has about 11 kB
+const size_t MAX_SIZE = 256 * 1024;  // the list has about 40 kB
 
 bool get(Http& http, const std::string& url, std::string& body, std::string& err) {
     HttpResponse r;
