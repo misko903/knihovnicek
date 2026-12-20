@@ -51,8 +51,8 @@ TEST(find_every_town) {
           "Český Těšín", "Opava", "Ostrava", "Třinec", "Litovel", "Olomouc", "Pardubice", "Horní Bříza", "Kladno",
           "Kolín", "Mělník", "Nymburk", "Poděbrady", "Sedlčany", "Bílina", "Chomutov", "Děčín", "Jílové", "Most",
           "Teplice", "Ústí nad Labem", "Uherské Hradiště", "Brandýs nad Labem", "Bojkovice", "Dačice", "Frýdek-Místek",
-          "Hradec Králové", "Kadaň", "Kalek", "Kroměříž", "Místo", "Plzeň", "Písek", "Přerov", "Příbram", "Rozdrojovice", "Říčany",
-          "Slaná", "Svitavy", "Tatobity", "Velké Březno", "Všehrdy", "Vysoká Pec", "Znojmo", "Žacléř"}) {
+          "Hradec Králové", "Kadaň", "Kalek", "Kroměříž", "Malé Březno", "Místo", "Plzeň", "Písek", "Přerov", "Příbram", "Rozdrojovice", "Říčany",
+          "Slaná", "Slavkov u Brna", "Svijany", "Svitavy", "Tatobity", "Velké Březno", "Všehrdy", "Vysoká Pec", "Znojmo", "Žacléř"}) {
         size_t n = kn::findLibraries(town).size();
         if (n < 1 || n > 5) std::cerr << town << ": " << n << "\n";
         CHECK(n >= 1 && n <= 5);

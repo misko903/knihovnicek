@@ -310,6 +310,8 @@ Overené adresy (november a december 2026). ✅ = otestované aj s aplikáciou v
 <tr></tr>
 <tr><td></td><td>Městská knihovna Rousínov</td><td>Tritius</td><td><code>https://knihovna.rousinov.cz</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
+<tr><td></td><td>Městská knihovna ve Slavkově u Brna</td><td>ARL</td><td><code>https://www.library.sk/arl-vy-p3</code></td><td align="center">🌐 <a href="https://www.library.sk/arl-vy-p3">požičať na webe</a></td></tr>
+<tr></tr>
 <tr><td></td><td>Městská knihovna Šlapanice</td><td>Tritius</td><td><code>https://slapanice.tritius.cz</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
 <tr><td></td><td>Městská knihovna Tišnov</td><td>Tritius</td><td><code>https://katalog.knihovnatisnov.cz</code></td><td align="center">❔ nevyskúšané</td></tr>
@@ -478,9 +480,13 @@ Overené adresy (november a december 2026). ✅ = otestované aj s aplikáciou v
 <tr></tr>
 <tr><td></td><td>Obecní knihovna v Košťálově</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/kostalov</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
+<tr><td></td><td>Obecní knihovna Oldřichov v Hájích</td><td>ARL</td><td><code>https://oldrichov.kniholib.cz/arl-lir</code></td><td align="center">🌐 <a href="https://oldrichov.kniholib.cz/arl-lir">požičať na webe</a></td></tr>
+<tr></tr>
 <tr><td></td><td>Místní knihovna Poniklá</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/ponikla</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
 <tr><td></td><td>Místní knihovna ve Slané</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/slana</code></td><td align="center">❔ nevyskúšané</td></tr>
+<tr></tr>
+<tr><td></td><td>Místní knihovna ve Svijanech</td><td>ARL</td><td><code>https://svijany.kniholib.cz/arl-lir</code></td><td align="center">🌐 <a href="https://svijany.kniholib.cz/arl-lir">požičať na webe</a></td></tr>
 <tr></tr>
 <tr><td></td><td>Obecní knihovna v Tatobitech</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/tatobity</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
@@ -722,6 +728,8 @@ Overené adresy (november a december 2026). ✅ = otestované aj s aplikáciou v
 <tr></tr>
 <tr><td></td><td>Obecní knihovna v Libědicích</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/libedice</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
+<tr><td></td><td>Místní knihovna v Malém Březně</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/malebrezno</code></td><td align="center">❔ nevyskúšané</td></tr>
+<tr></tr>
 <tr><td></td><td>Místní knihovna Malečov</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/malecov</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
 <tr><td></td><td>Místní veřejná knihovna Málkov</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/malkov</code></td><td align="center">❔ nevyskúšané</td></tr>
@@ -914,7 +922,7 @@ než aplikácia pozná, ukáže jej odpoveď; vtedy si najprv pozrite **Moje vý
 
 ### Požičanie v knižniciach s ARL
 
-V knižniciach so značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Brne, Liberec a Středočeská vědecká knihovna v Kladne) nájdete e-knihy priamo v čítačke, požičať ich však aplikácia zatiaľ nevie:
+V knižniciach so značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Brne, Liberec, Středočeská vědecká knihovna v Kladne, Oldřichov v Hájích, Svijany a Slavkov u Brna) nájdete e-knihy priamo v čítačke, požičať ich však aplikácia zatiaľ nevie:
 
 1. V Knihovníčku si knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu, kde sa kniha požičiava, a QR kód, ktorým ju otvoríte v mobile.
 2. V mobile alebo počítači sa prihláste a požičanie potvrďte. Ak sa kniha neukáže, vyhľadajte ju v katalógu a zvoľte **Požičať si e-knihu / Půjčit si e-knihu**.

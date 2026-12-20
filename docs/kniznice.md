@@ -47,6 +47,8 @@ jazykoch; či sedia so zoznamom, skontroluje `python tools/check_readme.py` (be�
 - **Pridané 2026-12-20:** 244 českých katalógov Tritius z mapy Palmknihy (v README majú ❔). Adresy sú z adresára
   [Knihovny.cz](https://www.knihovny.cz); názov katalógu sedí s knižnicou a ponúka zdroj „Palmknihy“. E-knihy na
   požičanie sa bez prihlásenia našli len v 14, v ostatných hľadanie nikto neskúšal (majú ľahkú kontrolu robotov).
+  Navyše Malé Březno (Tritius) a ARL: Oldřichov v Hájích, Svijany a Slavkov u Brna, kde hľadanie bez prihlásenia e-knihy
+  našlo. Adresy na požičanie v ARL sa zhodujú s odkazmi katalógov, požičanie nikto neskúšal.
 - **`webOnly`:** katalóg je za CAPTCHA (`/challenge`, 2026-12-19), ale web knižnice alebo
   [mapa Palmknihy](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) uvádza, že e-knihy
   požičiava. Ďalej Neznašov a České Budějovice (kontrola robotov), Vyškov (čo sa dá požičať, ukáže až po

@@ -309,6 +309,8 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <tr></tr>
 <tr><td></td><td>Městská knihovna Rousínov</td><td>Tritius</td><td><code>https://knihovna.rousinov.cz</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
+<tr><td></td><td>Městská knihovna ve Slavkově u Brna</td><td>ARL</td><td><code>https://www.library.sk/arl-vy-p3</code></td><td align="center">🌐 <a href="https://www.library.sk/arl-vy-p3">borrow on the web</a></td></tr>
+<tr></tr>
 <tr><td></td><td>Městská knihovna Šlapanice</td><td>Tritius</td><td><code>https://slapanice.tritius.cz</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
 <tr><td></td><td>Městská knihovna Tišnov</td><td>Tritius</td><td><code>https://katalog.knihovnatisnov.cz</code></td><td align="center">❔ not tried</td></tr>
@@ -477,9 +479,13 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <tr></tr>
 <tr><td></td><td>Obecní knihovna v Košťálově</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/kostalov</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
+<tr><td></td><td>Obecní knihovna Oldřichov v Hájích</td><td>ARL</td><td><code>https://oldrichov.kniholib.cz/arl-lir</code></td><td align="center">🌐 <a href="https://oldrichov.kniholib.cz/arl-lir">borrow on the web</a></td></tr>
+<tr></tr>
 <tr><td></td><td>Místní knihovna Poniklá</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/ponikla</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
 <tr><td></td><td>Místní knihovna ve Slané</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/slana</code></td><td align="center">❔ not tried</td></tr>
+<tr></tr>
+<tr><td></td><td>Místní knihovna ve Svijanech</td><td>ARL</td><td><code>https://svijany.kniholib.cz/arl-lir</code></td><td align="center">🌐 <a href="https://svijany.kniholib.cz/arl-lir">borrow on the web</a></td></tr>
 <tr></tr>
 <tr><td></td><td>Obecní knihovna v Tatobitech</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/tatobity</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
@@ -721,6 +727,8 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <tr></tr>
 <tr><td></td><td>Obecní knihovna v Libědicích</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/libedice</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
+<tr><td></td><td>Místní knihovna v Malém Březně</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/malebrezno</code></td><td align="center">❔ not tried</td></tr>
+<tr></tr>
 <tr><td></td><td>Místní knihovna Malečov</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/malecov</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
 <tr><td></td><td>Místní veřejná knihovna Málkov</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/malkov</code></td><td align="center">❔ not tried</td></tr>
@@ -911,7 +919,7 @@ an answer the application does not know, it shows that answer; check **My loans*
 
 ### Borrowing from ARL libraries
 
-You can search the libraries marked 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena in Brno, Liberec and Středočeská vědecká knihovna in Kladno) right on the e-reader, but the application cannot borrow there yet:
+You can search the libraries marked 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena in Brno, Liberec, Středočeská vědecká knihovna in Kladno, Oldřichov v Hájích, Svijany and Slavkov u Brna) right on the e-reader, but the application cannot borrow there yet:
 
 1. Find the book in Knihovníček. The **Borrow** button shows the address where the book is borrowed and a QR code that opens it on a phone.
 2. On a phone or computer, log in and confirm the loan. If the book is not shown, find it in the catalogue and choose **Požičať si e-knihu / Půjčit si e-knihu**.

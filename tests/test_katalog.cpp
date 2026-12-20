@@ -230,7 +230,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(327));
+    CHECK_EQ(list.size(), size_t(331));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -261,7 +261,7 @@ TEST(known_catalogs_by_region) {
     int slovak = 0;
     for (const auto& c : kn::knownCatalogs()) {
         if (std::string(c.name) == "Knihovny.cz") continue;  // of no region
-        bool sk = std::string(c.url).find(".sk") != std::string::npos && std::string(c.url) != "https://www.library.sk/arl-vy";
+        bool sk = std::string(c.url).find(".sk") != std::string::npos && std::string(c.url).find("https://www.library.sk/arl-vy") != 0;
         CHECK_EQ(kn::catalogCzech(c.url), !sk);
         CHECK(!std::string(c.region).empty());
         const auto& own = sk ? regions : czech;
