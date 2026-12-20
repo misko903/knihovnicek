@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 
 #include "i18n.h"
 #include "util.h"
@@ -61,6 +62,15 @@ std::string bookStatus(const BookStore& store, const Book& b, long long now) {
     else if (parseTime(b.endTime, end))
         s += " · " + Tf("expires", formatDate(end).c_str());
     return s;
+}
+
+std::string loansUpdatedText(long long updated) {
+    if (updated <= 0) return "";
+    std::time_t t = static_cast<std::time_t>(updated);
+    const std::tm* local = std::localtime(&t);  // not formatDate(): its UTC day may differ from the local one
+    char buf[32];
+    if (!local || !std::strftime(buf, sizeof buf, "%d.%m.%Y %H:%M", local)) return "";
+    return Tf("loans_updated", buf);
 }
 
 int expiringSoon(BookStore& store, long long now, int days) {

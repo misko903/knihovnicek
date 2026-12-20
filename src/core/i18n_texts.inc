@@ -12,6 +12,8 @@
 {"loading", "Loading loans…", "Načítám výpůjčky…", "Načítavam výpožičky…"},
 {"downloading", "Downloading %d/%d:\n%s", "Stahuji %d/%d:\n%s", "Sťahujem %d/%d:\n%s"},
 {"timeout", "The server did not answer in time, try again.", "Server neodpověděl včas, zkuste to znovu.", "Server neodpovedal včas, skúste to znova."},
+{"loans_refresh", "Refresh loans", "Obnovit výpůjčky", "Obnoviť výpožičky"},
+{"loans_updated", "last %s", "naposledy %s", "naposledy %s"},
 {"no_loans", "No loans", "Žádné výpůjčky", "Žiadne výpožičky"},
 {"no_login", "Set the Palmknihy e-mail and password in Settings first.", "Nejdřív v Nastavení zadejte e-mail a heslo Palmknihy.", "Najprv v Nastaveniach zadajte e-mail a heslo Palmknihy."},
 {"bad_login", "Login failed, check the e-mail and password.", "Přihlášení se nezdařilo, zkontrolujte e-mail a heslo.", "Prihlásenie zlyhalo, skontrolujte e-mail a heslo."},

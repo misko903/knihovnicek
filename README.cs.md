@@ -92,6 +92,10 @@ U **Moje výpůjčky**, ve výsledcích hledání a před půjčením aplikace u
 vypůjčeno z limitu knihovny (např. „vypůjčeno 1 z 10“). Limit i počet výpůjček zjišťuje z katalogu při stahování
 výpůjček, proto potřebuje heslo do knihovny.
 
+**Moje výpůjčky** se otevřou hned, i bez internetu: ukážou seznam uložený ve čtečce, takže stažené knihy
+otevřete kdykoli. Pokud je Wi-Fi zapnutá, seznam se při prvním otevření po spuštění aplikace obnoví; jinak ťukněte na
+**Obnovit výpůjčky** (je u toho i čas poslední aktualizace).
+
 ### Seznam knihoven
 
 Seznam knihoven je uložený ve čtečce a funguje i bez internetu. Jednou denně se Knihovníček potichu podívá

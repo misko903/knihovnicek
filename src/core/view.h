@@ -40,6 +40,9 @@ int busyPercent(long long now, long long total, int elapsedSeconds);
 // "downloaded · until 08.12.2026", "not downloaded · expired"...
 std::string bookStatus(const BookStore& store, const Book& b, long long now);
 
+// "naposledy 20.12.2026 10:05" (local time); "" when the time is not known (0).
+std::string loansUpdatedText(long long updated);
+
 // Visible loans that are not expired yet but end within the given number of days.
 int expiringSoon(BookStore& store, long long now, int days);
 

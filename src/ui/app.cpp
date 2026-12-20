@@ -265,6 +265,9 @@ void App::buildRows() {
             break;
         }
         case Screen::Loans: {
+            rows_.push_back({T("loans_refresh"), loansUpdatedText(settings_.loansUpdated),
+                             [this] { refreshLoans(); }, Icon::Update});
+            const size_t head = rows_.size();
             auto todo = store_.toDownload(now());
             if (!todo.empty()) {
                 std::vector<long long> ids;
@@ -291,7 +294,7 @@ void App::buildRows() {
                 rows_.push_back({Tf("deleted_again", static_cast<int>(ids.size())), joinList(titles),
                                  [this, ids] { download(ids); }, Icon::Download});
             }
-            if (rows_.empty()) rows_.push_back({T("no_loans"), "", nullptr});
+            if (rows_.size() == head) rows_.push_back({T("no_loans"), "", nullptr});
             break;
         }
         case Screen::Settings:
@@ -998,9 +1001,10 @@ void App::fetchLoans(std::function<void()> then) {
             if (quota_.limit >= 0 && (quota_.limit != settings_.catLimit || settings_.catLimitUrl != settings_.catUrl)) {
                 settings_.catLimit = quota_.limit;
                 settings_.catLimitUrl = settings_.catUrl;
-                saveSettings();
             }
             store_.merge(*rents, now());
+            settings_.loansUpdated = now();
+            saveSettings();
             loansKnown_ = true;
             linkPending(*rents);
             saveBooks();
@@ -1035,7 +1039,7 @@ void App::welcome() {
         if (button != 1) return;
         askLogin([this] {
             if (settings_.autoDownload) syncNew();
-            else openLoans();
+            else refreshLoans();
         });
     });
 }
@@ -1054,9 +1058,20 @@ void App::syncNew() {
 
 void App::openLoans() {
     if (!settings_.hasLogin()) {
-        askLogin([this] { openLoans(); });
+        askLogin([this] { refreshLoans(); });
         return;
     }
+    if (settings_.loansUpdated == 0 && store_.visible().empty()) {  // nothing to show yet
+        refreshLoans();
+        return;
+    }
+    show(Screen::Loans);
+    // Wi-Fi is never switched on for this: the books in the reader open without it
+    if (!loansKnown_ && (QueryNetwork() & NET_CONNECTED) != 0)
+        fetchLoans([this] { show(Screen::Loans); });
+}
+
+void App::refreshLoans() {
     if (!online()) return;
     fetchLoans([this] { show(Screen::Loans); });
 }
@@ -1305,6 +1320,7 @@ void App::confirmLogout() {
                    quota_ = LoanQuota();
                    pending_.clear();
                    loansKnown_ = false;
+                   settings_.loansUpdated = 0;
                    saveSettings();
                    appLog("login forgotten");
                }
@@ -2125,8 +2141,9 @@ void App::detailButton() {
         case BookAction::Wait:
             if (online()) awaitLoan(work_.workId);
             return;
-        case BookAction::Loans:
-            openLoans();
+        case BookAction::Loans:  // a loan that the stored list does not have
+            if (settings_.hasLogin()) refreshLoans();
+            else openLoans();
             return;
     }
 }
@@ -2313,6 +2330,8 @@ void App::awaitLoan(long long workId) {
             if (w->listed) {
                 store_.merge(w->rents, now());
                 loansKnown_ = true;
+                settings_.loansUpdated = now();
+                saveSettings();
                 linkPending(w->rents);
             }
             const Result& f = w->file;

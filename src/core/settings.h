@@ -20,6 +20,7 @@ struct Settings {
     bool autoUpdate = true;         // check for a new version once a day
     long long updateChecked = 0;    // time of the last automatic check
     long long librariesChecked = 0;  // the same for the list of libraries, only when it succeeded
+    long long loansUpdated = 0;      // when Palmknihy last answered with the loans; 0 = not known
     std::string updateSkip;         // version that did not start: not offered automatically
     bool autoDownload = false;      // download new loans when the application starts
     bool autoClean = false;         // delete files of expired loans when the application starts

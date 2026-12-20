@@ -92,6 +92,10 @@ Pri **Moje výpožičky**, vo výsledkoch hľadania a pred požičaním aplikác
 požičaných z limitu knižnice (napr. „požičané 1 z 10“). Limit aj počet výpožičiek zisťuje z katalógu pri sťahovaní
 výpožičiek, preto potrebuje heslo do knižnice.
 
+**Moje výpožičky** sa otvoria hneď, aj bez internetu: ukážu zoznam uložený v čítačke, takže stiahnuté knihy
+otvoríte kedykoľvek. Ak je Wi-Fi zapnutá, zoznam sa pri prvom otvorení po spustení aplikácie obnoví; inak ťuknite na
+**Obnoviť výpožičky** (je pri tom aj čas poslednej aktualizácie).
+
 ### Zoznam knižníc
 
 Zoznam knižníc je uložený v čítačke a funguje aj bez internetu. Raz denne sa Knihovníček potichu pozrie

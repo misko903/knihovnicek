@@ -105,6 +105,7 @@ bool Settings::parse(const std::string& text) {
         }
         else if (key == "update_skip") updateSkip = value;
         else if (key == "libraries_checked") librariesChecked = std::strtoll(value.c_str(), nullptr, 10);
+        else if (key == "loans_updated") loansUpdated = std::strtoll(value.c_str(), nullptr, 10);
         else if (key == "update_checked") updateChecked = std::strtoll(value.c_str(), nullptr, 10);
     }
     return true;
@@ -116,6 +117,7 @@ std::string Settings::serialize() const {
     return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
            "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
            "\nlibraries_checked=" + std::to_string(librariesChecked) +
+           "\nloans_updated=" + std::to_string(loansUpdated) +
            "\nupdate_skip=" + escape(updateSkip) +
            "\nauto_download=" + (autoDownload ? "1" : "0") + "\nauto_clean=" + (autoClean ? "1" : "0") + "\ncat_url=" + escape(catUrl) +
            "\ncat_pass=" + escape(catPassword) + "\ncat_card=" + escape(catCard) + "\ncat_dawinci=" + (catDawinci ? "1" : "0") +

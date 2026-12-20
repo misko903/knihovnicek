@@ -49,6 +49,16 @@ TEST(settings_start_actions) {
     CHECK(t.autoClean);
 }
 
+TEST(settings_loans_updated) {
+    kn::Settings s;
+    CHECK(s.parse("email=a@b.sk\n"));  // a file from an older version
+    CHECK_EQ(s.loansUpdated, 0LL);
+    s.loansUpdated = 1796119200LL;
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK_EQ(t.loansUpdated, 1796119200LL);
+}
+
 TEST(settings_catalog_roundtrip) {
     kn::Settings old;
     CHECK(old.parse("email=a@b.sk\npassword=x\n"));  // a file from v0.1.2

@@ -81,6 +81,16 @@ TEST(book_status_expired_no_date) {
     CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("not downloaded"));
 }
 
+TEST(loans_updated_text) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::loansUpdatedText(0), std::string(""));  // not known: no date from 1970
+    std::string text = kn::loansUpdatedText(NOW);
+    // the day and the hour depend on the time zone
+    CHECK(text.find("naposledy ") == 0);
+    CHECK(text.find(".12.2026 ") != std::string::npos || text.find(".11.2026 ") != std::string::npos);
+    CHECK_EQ(text.size(), std::string("naposledy 01.12.2026 10:00").size());
+}
+
 TEST(elapsed_text) {
     CHECK_EQ(kn::elapsedText(0), std::string("0:00"));
     CHECK_EQ(kn::elapsedText(23), std::string("0:23"));

@@ -91,6 +91,10 @@ At **My loans**, in the search results and before borrowing, the application sho
 e-books you have borrowed out of the library's limit (e.g. “borrowed 1 of 10”). It reads the limit and your loans from the catalogue when
 it downloads loans, so it needs the library password.
 
+**My loans** opens at once, even without the internet: it shows the list kept in the e-reader, so downloaded books
+can be opened at any time. With Wi-Fi on, the list is refreshed the first time you open it after starting the application; otherwise
+tap **Refresh loans** (the time of the last update is shown there).
+
 ### The list of libraries
 
 The list of libraries is kept in the e-reader and works without the internet. Once a day Knihovníček quietly

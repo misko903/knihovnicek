@@ -100,7 +100,8 @@ private:
     void startActions();
     void welcome();
     void syncNew();
-    void openLoans();
+    void openLoans();  // the stored list at once; refreshed when online, once per session
+    void refreshLoans();  // asks Palmknihy; a failure leaves the stored list on the screen
     void downloadNew();
     // Waits until the book just borrowed in the catalogue appears in Palmknihy, and downloads it.
     void awaitLoan(long long workId);
