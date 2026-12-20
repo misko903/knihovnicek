@@ -98,6 +98,12 @@ checks GitHub for a newer one and accepts only a list signed by the author, so n
 an update of the application. Nothing about you or your library is sent to GitHub.
 To switch the check off, use **Check for updates automatically** in Settings.
 
+**Why is the list signed?** It decides which address the e-reader sends your library password to, and that
+is often your birth number. Someone who took over the project's GitHub account could add a fake library to the
+list. Without the private key, which is not on GitHub, they cannot sign it, and the e-reader refuses such a list.
+It keeps the last verified or the built-in one. An older list passed off as a new one is refused too. Updates of
+the application are signed in the same way.
+
 ### Tested e-readers
 
 | E-reader | Model | Firmware |

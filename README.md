@@ -99,6 +99,12 @@ na GitHub, či nie je novší, a stiahne len zoznam podpísaný autorom. Nové k
 bez aktualizácie aplikácie. Na GitHub sa pritom neposielajú žiadne údaje o vás ani o vašej knižnici.
 Kontrolu vypnete v Nastaveniach cez **Kontrolovať aktualizácie automaticky**.
 
+**Prečo je zoznam podpísaný?** Určuje, na ktorú adresu čítačka pošle vaše heslo do knižnice, a tým býva
+rodné číslo. Keby niekto ovládol účet projektu na GitHube, mohol by do zoznamu pridať falošnú knižnicu.
+Bez súkromného kľúča, ktorý na GitHube nie je, ju však nepodpíše a čítačka taký zoznam odmietne. Ostane pri
+poslednom overenom alebo zabudovanom zozname. Odmietne aj starší zoznam vydávaný za nový. Rovnako sú
+podpísané aj aktualizácie aplikácie.
+
 ### Otestované čítačky
 
 | Čítačka | Model | Firmvér |
