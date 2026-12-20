@@ -142,6 +142,9 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 ### <a href="https://commons.wikimedia.org/wiki/File:Flag_of_Slovakia.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Flag_of_Slovakia.svg/40px-Flag_of_Slovakia.svg.png" height="18" alt="SK"></a> Slovak libraries
 
 <!-- GitHub strips colours but shades every even row: the empty <tr></tr> keep the regions on even rows and the libraries on odd ones. The &nbsp; in the header keep the coats of arms from shrinking. -->
+<details>
+<summary>Show the Slovak libraries by region</summary>
+
 <table>
 <tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Library</th><th align="left">System</th><th>Tested</th></tr>
 <tr><td colspan="4" align="left" height="40"><b>Bratislavský kraj</b></td></tr>
@@ -223,6 +226,8 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg/120px-Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg.png" height="20" alt="Rožňava"></a></td><td><a href="https://roznava.dawinci.sk">Gemerská knižnica Pavla Dobšinského, Rožňava</a></td><td>DaWinci</td><td align="center">🔍 search</td></tr>
 </table>
+
+</details>
 
 ### <a href="https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Czech_Republic.svg/40px-Flag_of_the_Czech_Republic.svg.png" height="18" alt="CZ"></a> Czech libraries
 
