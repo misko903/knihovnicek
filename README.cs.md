@@ -132,7 +132,7 @@ nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../is
 
 ### Ověřené knihovny
 
-Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
+Ověřené adresy (listopad a prosinec 2026). Název knihovny otevře její katalog. ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
 že se v katalogu dají najít e-knihy k vypůjčení. ⬇️ = knihovna e-knihy z Palmknihy půjčuje (podle jejího webu nebo
 [mapy Palmknihy](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu)), ale v jejím katalogu aplikace neumí hledat (chrání ho CAPTCHA nebo jiná kontrola; Vyškov bez přihlášení neukáže, co se dá půjčit): v Knihovníčku funguje **jen stahování**, půjčit je třeba na webu ([návod](#knihovny-s-captcha)).
 🔍 = systém DaWinci: hledání je ověřené, **půjčení v aplikaci zatím nikdo nevyzkoušel** (dejte nám vědět v [Issues](../../issues)). Viz [Půjčení v knihovnách s DaWinci](#půjčení-v-knihovnách-s-dawinci).
@@ -144,85 +144,85 @@ Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve
 
 <!-- GitHub strips colours but shades every even row: the empty <tr></tr> keep the regions on even rows and the libraries on odd ones. The &nbsp; in the header keep the coats of arms from shrinking. -->
 <table>
-<tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Knihovna</th><th align="left">Systém</th><th align="left">Adresa</th><th>Otestováno</th></tr>
-<tr><td colspan="5" align="left" height="40"><b>Bratislavský kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td>Mestská knižnica v Bratislave</td><td>DaWinci</td><td><code>https://opac.mestskakniznica.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Knihovna</th><th align="left">Systém</th><th>Otestováno</th></tr>
+<tr><td colspan="4" align="left" height="40"><b>Bratislavský kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://opac.mestskakniznica.sk">Mestská knižnica v Bratislave</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/120px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="20" alt="Petržalka"></a></td><td>Knižnica Petržalka, Bratislava</td><td>Tritius</td><td><code>https://petrzalka.tritius.sk</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/120px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="20" alt="Petržalka"></a></td><td><a href="https://petrzalka.tritius.sk">Knižnica Petržalka, Bratislava</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td>Knižnica Ružinov, Bratislava</td><td>ARL</td><td><code>https://www.library.sk/arl-ruz</code></td><td align="center">🌐 <a href="https://www.library.sk/arl-ruz">půjčit na webu</a></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://www.library.sk/arl-ruz">Knižnica Ružinov, Bratislava</a></td><td>ARL</td><td align="center">🌐 <a href="https://www.library.sk/arl-ruz">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td>Staromestská knižnica, Bratislava</td><td>Tritius</td><td><code>https://starlib.tritius.sk</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://starlib.tritius.sk">Staromestská knižnica, Bratislava</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td>Knižnica Bratislava-Nové Mesto</td><td>DaWinci</td><td><code>https://opac.kbnm.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://opac.kbnm.sk">Knižnica Bratislava-Nové Mesto</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Malacky.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Coat_of_Arms_of_Malacky.svg/120px-Coat_of_Arms_of_Malacky.svg.png" height="20" alt="Malacky"></a></td><td>Knižnica MCK, Malacky</td><td>ARL</td><td><code>https://arl4.library.sk/arl-mal</code></td><td align="center">🌐 <a href="https://arl4.library.sk/arl-mal">půjčit na webu</a></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Malacky.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Coat_of_Arms_of_Malacky.svg/120px-Coat_of_Arms_of_Malacky.svg.png" height="20" alt="Malacky"></a></td><td><a href="https://arl4.library.sk/arl-mal">Knižnica MCK, Malacky</a></td><td>ARL</td><td align="center">🌐 <a href="https://arl4.library.sk/arl-mal">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pezinok.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Coat_of_Arms_of_Pezinok.svg/120px-Coat_of_Arms_of_Pezinok.svg.png" height="20" alt="Pezinok"></a></td><td>Malokarpatská knižnica v Pezinku</td><td>Tritius</td><td><code>https://pezinok.tritius.sk</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Trnavský kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Trnava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Coat_of_Arms_of_Trnava.svg/120px-Coat_of_Arms_of_Trnava.svg.png" height="20" alt="Trnava"></a></td><td>Knižnica Juraja Fándlyho, Trnava</td><td>DaWinci</td><td><code>https://ttkjf.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pezinok.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Coat_of_Arms_of_Pezinok.svg/120px-Coat_of_Arms_of_Pezinok.svg.png" height="20" alt="Pezinok"></a></td><td><a href="https://pezinok.tritius.sk">Malokarpatská knižnica v Pezinku</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Trnavský kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Trnava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Coat_of_Arms_of_Trnava.svg/120px-Coat_of_Arms_of_Trnava.svg.png" height="20" alt="Trnava"></a></td><td><a href="https://ttkjf.dawinci.sk">Knižnica Juraja Fándlyho, Trnava</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Senica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Coat_of_Arms_of_Senica.svg/120px-Coat_of_Arms_of_Senica.svg.png" height="20" alt="Senica"></a></td><td>Záhorská knižnica, Senica</td><td>DaWinci</td><td><code>https://sezk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Trenčiansky kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg/120px-Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg.png" height="20" alt="Trenčín"></a></td><td>Verejná knižnica Michala Rešetku v Trenčíne</td><td>Tritius</td><td><code>https://katalog.tsk.sk/library/vkmr</code></td><td align="center">✅</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Senica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Coat_of_Arms_of_Senica.svg/120px-Coat_of_Arms_of_Senica.svg.png" height="20" alt="Senica"></a></td><td><a href="https://sezk.dawinci.sk">Záhorská knižnica, Senica</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Trenčiansky kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg/120px-Coat_of_Arms_of_Tren%C4%8D%C3%ADn.svg.png" height="20" alt="Trenčín"></a></td><td><a href="https://katalog.tsk.sk/library/vkmr">Verejná knižnica Michala Rešetku v Trenčíne</a></td><td>Tritius</td><td align="center">✅</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Prievidza.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_Arms_of_Prievidza.svg/120px-Coat_of_Arms_of_Prievidza.svg.png" height="20" alt="Prievidza"></a></td><td>Hornonitrianska knižnica v Prievidzi</td><td>Tritius</td><td><code>https://katalog.tsk.sk/library/hnkpd</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Prievidza.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_Arms_of_Prievidza.svg/120px-Coat_of_Arms_of_Prievidza.svg.png" height="20" alt="Prievidza"></a></td><td><a href="https://katalog.tsk.sk/library/hnkpd">Hornonitrianska knižnica v Prievidzi</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg/120px-Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg.png" height="20" alt="Považská Bystrica"></a></td><td>Považská knižnica v Považskej Bystrici</td><td>Tritius</td><td><code>https://katalog.tsk.sk/library/kniznicapb</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg/120px-Coat_of_Arms_of_Pova%C5%BEsk%C3%A1_Bystrica.svg.png" height="20" alt="Považská Bystrica"></a></td><td><a href="https://katalog.tsk.sk/library/kniznicapb">Považská knižnica v Považskej Bystrici</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Nov%C3%A9_Mesto_nad_V%C3%A1hom.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Coat_of_arms_of_Nov%C3%A9_Mesto_nad_V%C3%A1hom.png/120px-Coat_of_arms_of_Nov%C3%A9_Mesto_nad_V%C3%A1hom.png" height="20" alt="Nové Mesto nad Váhom"></a></td><td>Mestská knižnica Ľ. V. Riznera, Nové Mesto nad Váhom</td><td>DaWinci</td><td><code>https://nmnv.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Nitriansky kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Nitra.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Coat_of_Arms_of_Nitra.svg/120px-Coat_of_Arms_of_Nitra.svg.png" height="20" alt="Nitra"></a></td><td>Krajská knižnica Karola Kmeťka, Nitra</td><td>DaWinci</td><td><code>https://kkk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Nov%C3%A9_Mesto_nad_V%C3%A1hom.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Coat_of_arms_of_Nov%C3%A9_Mesto_nad_V%C3%A1hom.png/120px-Coat_of_arms_of_Nov%C3%A9_Mesto_nad_V%C3%A1hom.png" height="20" alt="Nové Mesto nad Váhom"></a></td><td><a href="https://nmnv.dawinci.sk">Mestská knižnica Ľ. V. Riznera, Nové Mesto nad Váhom</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Nitriansky kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Nitra.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Coat_of_Arms_of_Nitra.svg/120px-Coat_of_Arms_of_Nitra.svg.png" height="20" alt="Nitra"></a></td><td><a href="https://kkk.dawinci.sk">Krajská knižnica Karola Kmeťka, Nitra</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Nov%C3%A9_Z%C3%A1mky.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_Arms_of_Nov%C3%A9_Z%C3%A1mky.svg/120px-Coat_of_Arms_of_Nov%C3%A9_Z%C3%A1mky.svg.png" height="20" alt="Nové Zámky"></a></td><td>Knižnica Antona Bernoláka, Nové Zámky</td><td>DaWinci</td><td><code>https://nzkab.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Nov%C3%A9_Z%C3%A1mky.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Coat_of_Arms_of_Nov%C3%A9_Z%C3%A1mky.svg/120px-Coat_of_Arms_of_Nov%C3%A9_Z%C3%A1mky.svg.png" height="20" alt="Nové Zámky"></a></td><td><a href="https://nzkab.dawinci.sk">Knižnica Antona Bernoláka, Nové Zámky</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Levice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Coat_of_Arms_of_Levice.svg/120px-Coat_of_Arms_of_Levice.svg.png" height="20" alt="Levice"></a></td><td>Tekovská knižnica, Levice</td><td>DaWinci</td><td><code>https://tklv.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Levice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Coat_of_Arms_of_Levice.svg/120px-Coat_of_Arms_of_Levice.svg.png" height="20" alt="Levice"></a></td><td><a href="https://tklv.dawinci.sk">Tekovská knižnica, Levice</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Topo%C4%BE%C4%8Dany.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Coat_of_Arms_of_Topo%C4%BE%C4%8Dany.svg/120px-Coat_of_Arms_of_Topo%C4%BE%C4%8Dany.svg.png" height="20" alt="Topoľčany"></a></td><td>Tribečská knižnica, Topoľčany</td><td>DaWinci</td><td><code>https://topolcany.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Žilinský kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_%C5%BDilina.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Coat_of_Arms_of_%C5%BDilina.svg/120px-Coat_of_Arms_of_%C5%BDilina.svg.png" height="20" alt="Žilina"></a></td><td>Krajská knižnica v Žiline</td><td>Tritius</td><td><code>https://zsk.tritius.sk</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Topo%C4%BE%C4%8Dany.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Coat_of_Arms_of_Topo%C4%BE%C4%8Dany.svg/120px-Coat_of_Arms_of_Topo%C4%BE%C4%8Dany.svg.png" height="20" alt="Topoľčany"></a></td><td><a href="https://topolcany.dawinci.sk">Tribečská knižnica, Topoľčany</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Žilinský kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_%C5%BDilina.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Coat_of_Arms_of_%C5%BDilina.svg/120px-Coat_of_Arms_of_%C5%BDilina.svg.png" height="20" alt="Žilina"></a></td><td><a href="https://zsk.tritius.sk">Krajská knižnica v Žiline</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_%C4%8Cadca.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Coat_of_Arms_of_%C4%8Cadca.svg/120px-Coat_of_Arms_of_%C4%8Cadca.svg.png" height="20" alt="Čadca"></a></td><td>Kysucká knižnica v Čadci</td><td>Tritius</td><td><code>https://zsk.tritius.sk/library/cadca</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_%C4%8Cadca.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Coat_of_Arms_of_%C4%8Cadca.svg/120px-Coat_of_Arms_of_%C4%8Cadca.svg.png" height="20" alt="Čadca"></a></td><td><a href="https://zsk.tritius.sk/library/cadca">Kysucká knižnica v Čadci</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg/120px-Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg.png" height="20" alt="Dolný Kubín"></a></td><td>Oravská knižnica, Dolný Kubín</td><td>Tritius</td><td><code>https://zsk.tritius.sk/library/dolnykubin</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg/120px-Coat_of_Arms_of_Doln%C3%BD_Kub%C3%ADn.svg.png" height="20" alt="Dolný Kubín"></a></td><td><a href="https://zsk.tritius.sk/library/dolnykubin">Oravská knižnica, Dolný Kubín</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Ru%C5%BEomberok.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Coat_of_Arms_of_Ru%C5%BEomberok.svg/120px-Coat_of_Arms_of_Ru%C5%BEomberok.svg.png" height="20" alt="Ružomberok"></a></td><td>Mestská knižnica Ružomberok</td><td>Tritius</td><td><code>https://ruzomberok.tritius.sk</code></td><td align="center">⬇️ jen stahování</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Banskobystrický kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bansk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Coat_of_Arms_of_Bansk%C3%A1_Bystrica.svg/120px-Coat_of_Arms_of_Bansk%C3%A1_Bystrica.svg.png" height="20" alt="Banská Bystrica"></a></td><td>Verejná knižnica Mikuláša Kováča, Banská Bystrica</td><td>DaWinci</td><td><code>https://vkmk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Ru%C5%BEomberok.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Coat_of_Arms_of_Ru%C5%BEomberok.svg/120px-Coat_of_Arms_of_Ru%C5%BEomberok.svg.png" height="20" alt="Ružomberok"></a></td><td><a href="https://ruzomberok.tritius.sk">Mestská knižnica Ružomberok</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Banskobystrický kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bansk%C3%A1_Bystrica.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Coat_of_Arms_of_Bansk%C3%A1_Bystrica.svg/120px-Coat_of_Arms_of_Bansk%C3%A1_Bystrica.svg.png" height="20" alt="Banská Bystrica"></a></td><td><a href="https://vkmk.dawinci.sk">Verejná knižnica Mikuláša Kováča, Banská Bystrica</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Zvolen.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coat_of_Arms_of_Zvolen.svg/120px-Coat_of_Arms_of_Zvolen.svg.png" height="20" alt="Zvolen"></a></td><td>Krajská knižnica Ľudovíta Štúra, Zvolen</td><td>DaWinci</td><td><code>https://catalog.kskls.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Zvolen.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coat_of_Arms_of_Zvolen.svg/120px-Coat_of_Arms_of_Zvolen.svg.png" height="20" alt="Zvolen"></a></td><td><a href="https://catalog.kskls.sk">Krajská knižnica Ľudovíta Štúra, Zvolen</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Lu%C4%8Denec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Coat_of_Arms_of_Lu%C4%8Denec.svg/120px-Coat_of_Arms_of_Lu%C4%8Denec.svg.png" height="20" alt="Lučenec"></a></td><td>Novohradská knižnica, Lučenec</td><td>DaWinci</td><td><code>https://nklc.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Lu%C4%8Denec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Coat_of_Arms_of_Lu%C4%8Denec.svg/120px-Coat_of_Arms_of_Lu%C4%8Denec.svg.png" height="20" alt="Lučenec"></a></td><td><a href="https://nklc.dawinci.sk">Novohradská knižnica, Lučenec</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Rimavsk%C3%A1_Sobota.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Coat_of_Arms_of_Rimavsk%C3%A1_Sobota.svg/120px-Coat_of_Arms_of_Rimavsk%C3%A1_Sobota.svg.png" height="20" alt="Rimavská Sobota"></a></td><td>Knižnica Mateja Hrebendu, Rimavská Sobota</td><td>DaWinci</td><td><code>https://opac.kmh.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Rimavsk%C3%A1_Sobota.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Coat_of_Arms_of_Rimavsk%C3%A1_Sobota.svg/120px-Coat_of_Arms_of_Rimavsk%C3%A1_Sobota.svg.png" height="20" alt="Rimavská Sobota"></a></td><td><a href="https://opac.kmh.sk">Knižnica Mateja Hrebendu, Rimavská Sobota</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Ve%C4%BEk%C3%BD_Krt%C3%AD%C5%A1.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coat_of_Arms_of_Ve%C4%BEk%C3%BD_Krt%C3%AD%C5%A1.svg/120px-Coat_of_Arms_of_Ve%C4%BEk%C3%BD_Krt%C3%AD%C5%A1.svg.png" height="20" alt="Veľký Krtíš"></a></td><td>Hontiansko-novohradská knižnica A. H. Škultétyho, Veľký Krtíš</td><td>DaWinci</td><td><code>https://katalog.hnk-vk.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Ve%C4%BEk%C3%BD_Krt%C3%AD%C5%A1.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coat_of_Arms_of_Ve%C4%BEk%C3%BD_Krt%C3%AD%C5%A1.svg/120px-Coat_of_Arms_of_Ve%C4%BEk%C3%BD_Krt%C3%AD%C5%A1.svg.png" height="20" alt="Veľký Krtíš"></a></td><td><a href="https://katalog.hnk-vk.sk">Hontiansko-novohradská knižnica A. H. Škultétyho, Veľký Krtíš</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_K%C3%B6rm%C3%B6cb%C3%A1nya.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Coa_Slovakia_Town_K%C3%B6rm%C3%B6cb%C3%A1nya.svg/120px-Coa_Slovakia_Town_K%C3%B6rm%C3%B6cb%C3%A1nya.svg.png" height="20" alt="Kremnica"></a></td><td>Knižnica Jána Kollára, Kremnica</td><td>DaWinci</td><td><code>https://katalog.kjkk.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Prešovský kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pre%C5%A1ov.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Coat_of_Arms_of_Pre%C5%A1ov.svg/120px-Coat_of_Arms_of_Pre%C5%A1ov.svg.png" height="20" alt="Prešov"></a></td><td>Krajská knižnica P. O. Hviezdoslava, Prešov</td><td>DaWinci</td><td><code>https://kpoh.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_K%C3%B6rm%C3%B6cb%C3%A1nya.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Coa_Slovakia_Town_K%C3%B6rm%C3%B6cb%C3%A1nya.svg/120px-Coa_Slovakia_Town_K%C3%B6rm%C3%B6cb%C3%A1nya.svg.png" height="20" alt="Kremnica"></a></td><td><a href="https://katalog.kjkk.sk">Knižnica Jána Kollára, Kremnica</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Prešovský kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Pre%C5%A1ov.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Coat_of_Arms_of_Pre%C5%A1ov.svg/120px-Coat_of_Arms_of_Pre%C5%A1ov.svg.png" height="20" alt="Prešov"></a></td><td><a href="https://kpoh.dawinci.sk">Krajská knižnica P. O. Hviezdoslava, Prešov</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Poprad.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Coat_of_Arms_of_Poprad.svg/120px-Coat_of_Arms_of_Poprad.svg.png" height="20" alt="Poprad"></a></td><td>Podtatranská knižnica, Poprad</td><td>DaWinci</td><td><code>https://pppk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Poprad.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Coat_of_Arms_of_Poprad.svg/120px-Coat_of_Arms_of_Poprad.svg.png" height="20" alt="Poprad"></a></td><td><a href="https://pppk.dawinci.sk">Podtatranská knižnica, Poprad</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bardejov.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Coat_of_Arms_of_Bardejov.svg/120px-Coat_of_Arms_of_Bardejov.svg.png" height="20" alt="Bardejov"></a></td><td>Okresná knižnica Dávida Gutgesela, Bardejov</td><td>DaWinci</td><td><code>https://bjkdg.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bardejov.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Coat_of_Arms_of_Bardejov.svg/120px-Coat_of_Arms_of_Bardejov.svg.png" height="20" alt="Bardejov"></a></td><td><a href="https://bjkdg.dawinci.sk">Okresná knižnica Dávida Gutgesela, Bardejov</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Levo%C4%8Da.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Coat_of_Arms_of_Levo%C4%8Da.svg/120px-Coat_of_Arms_of_Levo%C4%8Da.svg.png" height="20" alt="Levoča"></a></td><td>Knižnica Jána Henkela, Levoča</td><td>DaWinci</td><td><code>https://levoca.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Levo%C4%8Da.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Coat_of_Arms_of_Levo%C4%8Da.svg/120px-Coat_of_Arms_of_Levo%C4%8Da.svg.png" height="20" alt="Levoča"></a></td><td><a href="https://levoca.dawinci.sk">Knižnica Jána Henkela, Levoča</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Humenn%C3%A9.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Coat_of_arms_of_Humenn%C3%A9.png/120px-Coat_of_arms_of_Humenn%C3%A9.png" height="20" alt="Humenné"></a></td><td>Vihorlatská knižnica, Humenné</td><td>DaWinci</td><td><code>https://hevk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Humenn%C3%A9.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Coat_of_arms_of_Humenn%C3%A9.png/120px-Coat_of_arms_of_Humenn%C3%A9.png" height="20" alt="Humenné"></a></td><td><a href="https://hevk.dawinci.sk">Vihorlatská knižnica, Humenné</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Star%C3%A1_%C4%BDubov%C5%88a.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Coat_of_Arms_of_Star%C3%A1_%C4%BDubov%C5%88a.svg/120px-Coat_of_Arms_of_Star%C3%A1_%C4%BDubov%C5%88a.svg.png" height="20" alt="Stará Ľubovňa"></a></td><td>Ľubovnianska knižnica, Stará Ľubovňa</td><td>DaWinci</td><td><code>https://sllk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Star%C3%A1_%C4%BDubov%C5%88a.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Coat_of_Arms_of_Star%C3%A1_%C4%BDubov%C5%88a.svg/120px-Coat_of_Arms_of_Star%C3%A1_%C4%BDubov%C5%88a.svg.png" height="20" alt="Stará Ľubovňa"></a></td><td><a href="https://sllk.dawinci.sk">Ľubovnianska knižnica, Stará Ľubovňa</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Svidn%C3%ADk.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Coat_of_Arms_of_Svidn%C3%ADk.svg/120px-Coat_of_Arms_of_Svidn%C3%ADk.svg.png" height="20" alt="Svidník"></a></td><td>Podduklianska knižnica, Svidník</td><td>DaWinci</td><td><code>https://skpk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Svidn%C3%ADk.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Coat_of_Arms_of_Svidn%C3%ADk.svg/120px-Coat_of_Arms_of_Svidn%C3%ADk.svg.png" height="20" alt="Svidník"></a></td><td><a href="https://skpk.dawinci.sk">Podduklianska knižnica, Svidník</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Vranov_nad_Top%C4%BEou.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coat_of_Arms_of_Vranov_nad_Top%C4%BEou.svg/120px-Coat_of_Arms_of_Vranov_nad_Top%C4%BEou.svg.png" height="20" alt="Vranov nad Topľou"></a></td><td>Hornozemplínska knižnica, Vranov nad Topľou</td><td>DaWinci</td><td><code>https://vthk.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Košický kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Igl%C3%B3.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coa_Slovakia_Town_Igl%C3%B3.svg/120px-Coa_Slovakia_Town_Igl%C3%B3.svg.png" height="20" alt="Spišská Nová Ves"></a></td><td>Spišská knižnica, Spišská Nová Ves</td><td>Tritius</td><td><code>https://snv.tritius.sk</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Vranov_nad_Top%C4%BEou.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coat_of_Arms_of_Vranov_nad_Top%C4%BEou.svg/120px-Coat_of_Arms_of_Vranov_nad_Top%C4%BEou.svg.png" height="20" alt="Vranov nad Topľou"></a></td><td><a href="https://vthk.dawinci.sk">Hornozemplínska knižnica, Vranov nad Topľou</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Košický kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Igl%C3%B3.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Coa_Slovakia_Town_Igl%C3%B3.svg/120px-Coa_Slovakia_Town_Igl%C3%B3.svg.png" height="20" alt="Spišská Nová Ves"></a></td><td><a href="https://snv.tritius.sk">Spišská knižnica, Spišská Nová Ves</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Michalovce.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coat_of_Arms_of_Michalovce.svg/120px-Coat_of_Arms_of_Michalovce.svg.png" height="20" alt="Michalovce"></a></td><td>Zemplínska knižnica Gorazda Zvonického, Michalovce</td><td>DaWinci</td><td><code>https://michalovce.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Michalovce.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Coat_of_Arms_of_Michalovce.svg/120px-Coat_of_Arms_of_Michalovce.svg.png" height="20" alt="Michalovce"></a></td><td><a href="https://michalovce.dawinci.sk">Zemplínska knižnica Gorazda Zvonického, Michalovce</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Trebi%C5%A1ov.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Coat_of_arms_of_Trebi%C5%A1ov.png/120px-Coat_of_arms_of_Trebi%C5%A1ov.png" height="20" alt="Trebišov"></a></td><td>Zemplínska knižnica, Trebišov</td><td>DaWinci</td><td><code>https://trebisov.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Trebi%C5%A1ov.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Coat_of_arms_of_Trebi%C5%A1ov.png/120px-Coat_of_arms_of_Trebi%C5%A1ov.png" height="20" alt="Trebišov"></a></td><td><a href="https://trebisov.dawinci.sk">Zemplínska knižnica, Trebišov</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg/120px-Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg.png" height="20" alt="Rožňava"></a></td><td>Gemerská knižnica Pavla Dobšinského, Rožňava</td><td>DaWinci</td><td><code>https://roznava.dawinci.sk</code></td><td align="center">🔍 půjčení nevyzkoušené</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg/120px-Coa_Slovakia_Town_Ro%C5%BE%C5%88ava.svg.png" height="20" alt="Rožňava"></a></td><td><a href="https://roznava.dawinci.sk">Gemerská knižnica Pavla Dobšinského, Rožňava</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
 </table>
 
 ### <a href="https://commons.wikimedia.org/wiki/File:Flag_of_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Czech_Republic.svg/40px-Flag_of_the_Czech_Republic.svg.png" height="18" alt="CZ"></a> České knihovny
@@ -232,591 +232,591 @@ Ověřené adresy (listopad a prosinec 2026). ✅ = otestováno i s aplikací ve
 <summary>Zobrazit české knihovny podle krajů</summary>
 
 <table>
-<tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Knihovna</th><th align="left">Systém</th><th align="left">Adresa</th><th>Otestováno</th></tr>
-<tr><td colspan="5" align="left" height="40"><b>Celá ČR</b></td></tr>
-<tr><td></td><td>Knihovny.cz (portál českých knihoven)</td><td>portál</td><td><code>https://www.knihovny.cz</code></td><td align="center">🌐 <a href="https://www.knihovny.cz">půjčit na webu</a></td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Hlavní město Praha</b></td></tr>
-<tr><td></td><td>Knihovna na Vinohradech, Praha</td><td>Tritius</td><td><code>https://knv.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Knihovna</th><th align="left">Systém</th><th>Otestováno</th></tr>
+<tr><td colspan="4" align="left" height="40"><b>Celá ČR</b></td></tr>
+<tr><td></td><td><a href="https://www.knihovny.cz">Knihovny.cz (portál českých knihoven)</a></td><td>portál</td><td align="center">🌐 <a href="https://www.knihovny.cz">půjčit na webu</a></td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Hlavní město Praha</b></td></tr>
+<tr><td></td><td><a href="https://knv.tritius.cz">Knihovna na Vinohradech, Praha</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Praha-Březiněves</td><td>Tritius</td><td><code>https://raks.mlp.cz/library/brezineves</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://raks.mlp.cz/library/brezineves">Místní knihovna Praha-Březiněves</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Praha-Dolní Chabry</td><td>Tritius</td><td><code>https://raks.mlp.cz/library/dchabry</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://raks.mlp.cz/library/dchabry">Místní knihovna Praha-Dolní Chabry</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Praha-Horní Počernice</td><td>Tritius</td><td><code>https://raks.mlp.cz/library/hpocernice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://raks.mlp.cz/library/hpocernice">Místní knihovna Praha-Horní Počernice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Praha-Kbely</td><td>Tritius</td><td><code>https://raks.mlp.cz/library/kbely</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://raks.mlp.cz/library/kbely">Místní knihovna Praha-Kbely</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Praha-Kolovraty</td><td>Tritius</td><td><code>https://raks.mlp.cz/library/kolovraty</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://raks.mlp.cz/library/kolovraty">Místní knihovna Praha-Kolovraty</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Praha-Letňany</td><td>Tritius</td><td><code>https://raks.mlp.cz/library/letnany</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://raks.mlp.cz/library/letnany">Místní knihovna Praha-Letňany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Praha-Radotín</td><td>Tritius</td><td><code>https://raks.mlp.cz/library/radotin</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Jihočeský kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna Blatná</td><td>Tritius</td><td><code>https://blatna.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://raks.mlp.cz/library/radotin">Místní knihovna Praha-Radotín</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Jihočeský kraj</b></td></tr>
+<tr><td></td><td><a href="https://blatna.tritius.cz">Městská knihovna Blatná</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg/120px-Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg.png" height="20" alt="České Budějovice"></a></td><td>Jihočeská vědecká knihovna v Českých Budějovicích</td><td>ARL</td><td><code>https://katalog.cbvk.cz/arl-cbvk</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg/120px-Coat_of_arms_of_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice.svg.png" height="20" alt="České Budějovice"></a></td><td><a href="https://katalog.cbvk.cz/arl-cbvk">Jihočeská vědecká knihovna v Českých Budějovicích</a></td><td>ARL</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg/120px-CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg.png" height="20" alt="Český Krumlov"></a></td><td>Městská knihovna v Českém Krumlově</td><td>Tritius</td><td><code>https://ckrumlov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg/120px-CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg.png" height="20" alt="Český Krumlov"></a></td><td><a href="https://ckrumlov.tritius.cz">Městská knihovna v Českém Krumlově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Dačice</td><td>Tritius</td><td><code>https://knihovna.mkdac.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovna.mkdac.cz">Městská knihovna Dačice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Jindřichův Hradec</td><td>Tritius</td><td><code>https://jh.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jh.tritius.cz">Městská knihovna Jindřichův Hradec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Kardašova Řečice</td><td>Tritius</td><td><code>https://kardasova-recice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kardasova-recice.tritius.cz">Městská knihovna Kardašova Řečice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Milevsko_znak.png"><img src="https://upload.wikimedia.org/wikipedia/commons/2/24/Milevsko_znak.png" height="20" alt="Milevsko"></a></td><td>Městská knihovna Milevsko</td><td>Koha</td><td><code>https://katalog.knihmil.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Milevsko_znak.png"><img src="https://upload.wikimedia.org/wikipedia/commons/2/24/Milevsko_znak.png" height="20" alt="Milevsko"></a></td><td><a href="https://katalog.knihmil.cz">Městská knihovna Milevsko</a></td><td>Koha</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Nová Bystřice</td><td>Tritius</td><td><code>https://jh.tritius.cz/library/novabystrice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jh.tritius.cz/library/novabystrice">Městská knihovna Nová Bystřice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Písek</td><td>Tritius</td><td><code>https://tritius.knih-pi.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knih-pi.cz">Městská knihovna Písek</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Soběslav</td><td>Tritius</td><td><code>https://jck.tritius.cz/library/sobeslav</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jck.tritius.cz/library/sobeslav">Městská knihovna Soběslav</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Veselí nad Lužnicí</td><td>Tritius</td><td><code>https://jck.tritius.cz/library/veselinl</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jck.tritius.cz/library/veselinl">Městská knihovna Veselí nad Lužnicí</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/120px-CoA_Vimperk.png" height="20" alt="Vimperk"></a></td><td>Městská knihovna Vimperk</td><td>Tritius</td><td><code>https://vimperk.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/120px-CoA_Vimperk.png" height="20" alt="Vimperk"></a></td><td><a href="https://vimperk.tritius.cz">Městská knihovna Vimperk</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Volary</td><td>Tritius</td><td><code>https://volary.knihovny.net</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://volary.knihovny.net">Knihovna Volary</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Volyn%C4%9B_CoA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Volyn%C4%9B_CoA.svg/120px-Volyn%C4%9B_CoA.svg.png" height="20" alt="Volyně"></a></td><td>Městská knihovna Volyně</td><td>Tritius</td><td><code>https://volyne.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Volyn%C4%9B_CoA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Volyn%C4%9B_CoA.svg/120px-Volyn%C4%9B_CoA.svg.png" height="20" alt="Volyně"></a></td><td><a href="https://volyne.tritius.cz">Městská knihovna Volyně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Čkyně</td><td>Tritius</td><td><code>https://prachatice.tritius.cz/library/ckyne</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://prachatice.tritius.cz/library/ckyne">Obecní knihovna Čkyně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Husinec</td><td>Tritius</td><td><code>https://prachatice.tritius.cz/library/husinec</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://prachatice.tritius.cz/library/husinec">Obecní knihovna Husinec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Lhenice</td><td>Tritius</td><td><code>https://jck.tritius.cz/library/lhenice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jck.tritius.cz/library/lhenice">Obecní knihovna Lhenice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Vsemyslice_znak.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Vsemyslice_znak.gif/120px-Vsemyslice_znak.gif" height="20" alt="Všemyslice"></a></td><td>Obecní knihovna Neznašov</td><td>ARL</td><td><code>https://neznasov.knihovnybudejovicka.cz/arl-reg</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Vsemyslice_znak.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Vsemyslice_znak.gif/120px-Vsemyslice_znak.gif" height="20" alt="Všemyslice"></a></td><td><a href="https://neznasov.knihovnybudejovicka.cz/arl-reg">Obecní knihovna Neznašov</a></td><td>ARL</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Stachy</td><td>Tritius</td><td><code>https://jck.tritius.cz/library/stachy</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jck.tritius.cz/library/stachy">Obecní knihovna Stachy</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Vacov</td><td>Tritius</td><td><code>https://prachatice.tritius.cz/library/vacov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://prachatice.tritius.cz/library/vacov">Obecní knihovna Vacov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Zdíkově</td><td>Tritius</td><td><code>https://prachatice.tritius.cz/library/zdikov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Jihomoravský kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Brno_%28znak%29.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Brno_%28znak%29.svg/120px-Brno_%28znak%29.svg.png" height="20" alt="Brno"></a></td><td>Knihovna Jiřího Mahena v Brně</td><td>ARL</td><td><code>https://katalog.kjm.cz/arl-kjm</code></td><td align="center">🌐 <a href="https://katalog.kjm.cz/arl-kjm">půjčit na webu</a></td></tr>
+<tr><td></td><td><a href="https://prachatice.tritius.cz/library/zdikov">Obecní knihovna ve Zdíkově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Jihomoravský kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Brno_%28znak%29.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Brno_%28znak%29.svg/120px-Brno_%28znak%29.svg.png" height="20" alt="Brno"></a></td><td><a href="https://katalog.kjm.cz/arl-kjm">Knihovna Jiřího Mahena v Brně</a></td><td>ARL</td><td align="center">🌐 <a href="https://katalog.kjm.cz/arl-kjm">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Hodonín</td><td>Tritius</td><td><code>https://hodonin.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz">Městská knihovna Hodonín</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Hustopeče</td><td>Tritius</td><td><code>https://hustopece.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hustopece.tritius.cz">Městská knihovna Hustopeče</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Kuřim</td><td>Tritius</td><td><code>https://kurim.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz">Městská knihovna Kuřim</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Mikulov</td><td>Tritius</td><td><code>https://mikulov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://mikulov.tritius.cz">Městská knihovna Mikulov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Modřice</td><td>Tritius</td><td><code>https://modrice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://modrice.tritius.cz">Městská knihovna Modřice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Moravsk%C3%BD_Krumlov.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coat_of_Arms_of_Moravsk%C3%BD_Krumlov.jpg/120px-Coat_of_Arms_of_Moravsk%C3%BD_Krumlov.jpg" height="20" alt="Moravský Krumlov"></a></td><td>Městská knihovna Moravský Krumlov</td><td>Tritius</td><td><code>https://mkrumlov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Moravsk%C3%BD_Krumlov.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coat_of_Arms_of_Moravsk%C3%BD_Krumlov.jpg/120px-Coat_of_Arms_of_Moravsk%C3%BD_Krumlov.jpg" height="20" alt="Moravský Krumlov"></a></td><td><a href="https://mkrumlov.tritius.cz">Městská knihovna Moravský Krumlov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Rousínov</td><td>Tritius</td><td><code>https://knihovna.rousinov.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovna.rousinov.cz">Městská knihovna Rousínov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna ve Slavkově u Brna</td><td>ARL</td><td><code>https://www.library.sk/arl-vy-p3</code></td><td align="center">🌐 <a href="https://www.library.sk/arl-vy-p3">půjčit na webu</a></td></tr>
+<tr><td></td><td><a href="https://www.library.sk/arl-vy-p3">Městská knihovna ve Slavkově u Brna</a></td><td>ARL</td><td align="center">🌐 <a href="https://www.library.sk/arl-vy-p3">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Šlapanice</td><td>Tritius</td><td><code>https://slapanice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://slapanice.tritius.cz">Městská knihovna Šlapanice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Tišnov</td><td>Tritius</td><td><code>https://katalog.knihovnatisnov.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnatisnov.cz">Městská knihovna Tišnov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská Jiráskova knihovna Újezd u Brna</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/ujezdubrna</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/ujezdubrna">Městská Jiráskova knihovna Újezd u Brna</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Vy%C5%A1kova.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Znak_m%C4%9Bsta_Vy%C5%A1kova.svg/120px-Znak_m%C4%9Bsta_Vy%C5%A1kova.svg.png" height="20" alt="Vyškov"></a></td><td>Knihovna Karla Dvořáčka, Vyškov</td><td>ARL</td><td><code>https://www.library.sk/arl-vy</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Vy%C5%A1kova.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Znak_m%C4%9Bsta_Vy%C5%A1kova.svg/120px-Znak_m%C4%9Bsta_Vy%C5%A1kova.svg.png" height="20" alt="Vyškov"></a></td><td><a href="https://www.library.sk/arl-vy">Knihovna Karla Dvořáčka, Vyškov</a></td><td>ARL</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Znojmo</td><td>Tritius</td><td><code>https://baze.knihovnazn.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://baze.knihovnazn.cz">Městská knihovna Znojmo</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Ždánice</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/zdanice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/zdanice">Městská knihovna Ždánice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Blažovice</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/blazovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/blazovice">Obecní knihovna Blažovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Branišovice</td><td>Tritius</td><td><code>https://baze.knihovnazn.cz/library/branisovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://baze.knihovnazn.cz/library/branisovice">Obecní knihovna Branišovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Dobřínsko</td><td>Tritius</td><td><code>https://baze.knihovnazn.cz/library/dobrinsko</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://baze.knihovnazn.cz/library/dobrinsko">Místní knihovna Dobřínsko</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Dolní Bojanovice</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/dolnibojanovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/dolnibojanovice">Obecní knihovna Dolní Bojanovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Hrušovany u Brna</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/hrusovany</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/hrusovany">Místní knihovna Hrušovany u Brna</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Hýsly</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/hysly</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/hysly">Obecní knihovna Hýsly</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Kanice</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/kanice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/kanice">Obecní knihovna Kanice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Lelekovice</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/lelekovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/lelekovice">Obecní knihovna Lelekovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Lipov</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/lipov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/lipov">Obecní knihovna Lipov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Litobratřice</td><td>Tritius</td><td><code>https://baze.knihovnazn.cz/library/litobratrice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://baze.knihovnazn.cz/library/litobratrice">Místní knihovna Litobratřice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Louka</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/louka</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/louka">Obecní knihovna Louka</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Lysice</td><td>Tritius</td><td><code>https://knihovna.lysice.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovna.lysice.cz">Obecní knihovna Lysice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Medlice</td><td>Tritius</td><td><code>https://baze.knihovnazn.cz/library/medlice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://baze.knihovnazn.cz/library/medlice">Knihovna Medlice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Mokrá</td><td>Tritius</td><td><code>https://katalog.knihovna-mokra.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovna-mokra.cz">Obecní knihovna Mokrá</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Mutěnice</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/mutenice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/mutenice">Místní knihovna Mutěnice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Ostopovice</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/ostopovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/ostopovice">Obecní knihovna Ostopovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Popůvky</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/popuvky</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/popuvky">Obecní knihovna Popůvky</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna v Přeskačích</td><td>Tritius</td><td><code>https://baze.knihovnazn.cz/library/preskace</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://baze.knihovnazn.cz/library/preskace">Místní knihovna v Přeskačích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Příbram na Moravě</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/pribram</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/pribram">Obecní knihovna Příbram na Moravě</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Radějov</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/radejov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/radejov">Obecní knihovna Radějov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Ratíškovice</td><td>Tritius</td><td><code>https://jmk.tritius.cz/library/ratiskovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jmk.tritius.cz/library/ratiskovice">Obecní knihovna Ratíškovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Rohatec</td><td>Tritius</td><td><code>https://jmk.tritius.cz/library/rohatec</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jmk.tritius.cz/library/rohatec">Obecní knihovna Rohatec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Rozdrojovicích</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/rozdrojovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/rozdrojovice">Obecní knihovna v Rozdrojovicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Střelice</td><td>Tritius</td><td><code>https://jmk.tritius.cz/library/strelice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jmk.tritius.cz/library/strelice">Obecní knihovna Střelice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Svatobořice-Mistřín</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/svatoborice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/svatoborice">Místní knihovna Svatobořice-Mistřín</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Svitávka</td><td>Tritius</td><td><code>https://knihovna.mestys-svitavka.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovna.mestys-svitavka.cz">Obecní knihovna Svitávka</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Šardice</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/sardice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/sardice">Obecní knihovna Šardice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Šatov</td><td>Tritius</td><td><code>https://baze.knihovnazn.cz/library/satov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://baze.knihovnazn.cz/library/satov">Obecní knihovna Šatov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Šerkovice</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/serkovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/serkovice">Obecní knihovna Šerkovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Poděbrad Troubsko</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/troubsko</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/troubsko">Obecní knihovna Poděbrad Troubsko</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Uhřice</td><td>Tritius</td><td><code>https://hodonin.tritius.cz/library/uhrice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://hodonin.tritius.cz/library/uhrice">Místní knihovna Uhřice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Zbraslav</td><td>Tritius</td><td><code>https://kurim.tritius.cz/library/zbraslav</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Karlovarský kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna a infocentrum Bochov</td><td>Tritius</td><td><code>https://bochov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kurim.tritius.cz/library/zbraslav">Obecní knihovna Zbraslav</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Karlovarský kraj</b></td></tr>
+<tr><td></td><td><a href="https://bochov.tritius.cz">Městská knihovna a infocentrum Bochov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Březová</td><td>Tritius</td><td><code>https://knihovna.mu-brezova.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovna.mu-brezova.cz">Městská knihovna Březová</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Františkovy Lázně</td><td>Tritius</td><td><code>https://knihovnafl.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnafl.tritius.cz">Městská knihovna Františkovy Lázně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Chodov</td><td>Tritius</td><td><code>https://tritius.knihovnachodov.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knihovnachodov.cz">Městská knihovna Chodov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Karlovy_Vary_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Karlovy_Vary_COA.svg/120px-Karlovy_Vary_COA.svg.png" height="20" alt="Karlovy Vary"></a></td><td>Krajská knihovna Karlovy Vary</td><td>Tritius</td><td><code>https://katalog.knihovnakv.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Karlovy_Vary_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Karlovy_Vary_COA.svg/120px-Karlovy_Vary_COA.svg.png" height="20" alt="Karlovy Vary"></a></td><td><a href="https://katalog.knihovnakv.cz">Krajská knihovna Karlovy Vary</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Karlovy_Vary_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Karlovy_Vary_COA.svg/120px-Karlovy_Vary_COA.svg.png" height="20" alt="Karlovy Vary"></a></td><td>Městská knihovna Karlovy Vary</td><td>Tritius</td><td><code>https://mkkv.tritius.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Kraj Vysočina</b></td></tr>
-<tr><td></td><td>Městská knihovna Brtnice</td><td>Tritius</td><td><code>https://brtnice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Karlovy_Vary_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Karlovy_Vary_COA.svg/120px-Karlovy_Vary_COA.svg.png" height="20" alt="Karlovy Vary"></a></td><td><a href="https://mkkv.tritius.cz">Městská knihovna Karlovy Vary</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Kraj Vysočina</b></td></tr>
+<tr><td></td><td><a href="https://brtnice.tritius.cz">Městská knihovna Brtnice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png/120px-Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png" height="20" alt="Havlíčkův Brod"></a></td><td>Krajská knihovna Vysočiny, Havlíčkův Brod</td><td>Tritius</td><td><code>https://tritius.kkvysociny.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png/120px-Havl%C3%AD%C4%8Dk%C5%AFv_Brod_znak.png" height="20" alt="Havlíčkův Brod"></a></td><td><a href="https://tritius.kkvysociny.cz">Krajská knihovna Vysočiny, Havlíčkův Brod</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Hrotovice</td><td>Tritius</td><td><code>https://kkv.tritius.cz/library/hrotovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kkv.tritius.cz/library/hrotovice">Městská knihovna Hrotovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Humpolec</td><td>Tritius</td><td><code>https://humpolec.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://humpolec.tritius.cz">Městská knihovna Humpolec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Ignáta Herrmanna, Chotěboř</td><td>Tritius</td><td><code>https://chotebor.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chotebor.tritius.cz">Knihovna Ignáta Herrmanna, Chotěboř</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Jaroměřice nad Rokytnou</td><td>Tritius</td><td><code>https://jaromericenr.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://jaromericenr.tritius.cz">Městská knihovna Jaroměřice nad Rokytnou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Ledeč nad Sázavou</td><td>Tritius</td><td><code>https://tritius.knihled.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knihled.cz">Městská knihovna Ledeč nad Sázavou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Moravské Budějovice</td><td>Tritius</td><td><code>https://mbud.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://mbud.tritius.cz">Městská knihovna Moravské Budějovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Náměšť nad Oslavou</td><td>Tritius</td><td><code>https://knihovna.mks-namest.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovna.mks-namest.cz">Městská knihovna Náměšť nad Oslavou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Pacov</td><td>Tritius</td><td><code>https://pacov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://pacov.tritius.cz">Městská knihovna Pacov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Pelhrimov.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Pelhrimov.gif/120px-Pelhrimov.gif" height="20" alt="Pelhřimov"></a></td><td>Městská knihovna Pelhřimov</td><td>Tritius</td><td><code>https://tritius.knih-pe.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Pelhrimov.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Pelhrimov.gif/120px-Pelhrimov.gif" height="20" alt="Pelhřimov"></a></td><td><a href="https://tritius.knih-pe.cz">Městská knihovna Pelhřimov</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Telc_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Telc_CoA.png/120px-Telc_CoA.png" height="20" alt="Telč"></a></td><td>Městská knihovna Telč</td><td>Tritius</td><td><code>https://mktelc.tritius.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Telc_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Telc_CoA.png/120px-Telc_CoA.png" height="20" alt="Telč"></a></td><td><a href="https://mktelc.tritius.cz">Městská knihovna Telč</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_of_Trebic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/CoA_of_Trebic.svg/120px-CoA_of_Trebic.svg.png" height="20" alt="Třebíč"></a></td><td>Městská knihovna v Třebíči</td><td>Tritius</td><td><code>https://trebic.tritius.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_of_Trebic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/CoA_of_Trebic.svg/120px-CoA_of_Trebic.svg.png" height="20" alt="Třebíč"></a></td><td><a href="https://trebic.tritius.cz">Městská knihovna v Třebíči</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Velká Bíteš</td><td>Tritius</td><td><code>https://katalog.knihovnabites.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnabites.cz">Městská knihovna Velká Bíteš</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Velké Meziříčí</td><td>Tritius</td><td><code>https://velkemezirici.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Královéhradecký kraj</b></td></tr>
-<tr><td></td><td>Knihovna Břetislava Kafky, Červený Kostelec</td><td>Tritius</td><td><code>https://knihovnack.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://velkemezirici.tritius.cz">Městská knihovna Velké Meziříčí</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Královéhradecký kraj</b></td></tr>
+<tr><td></td><td><a href="https://knihovnack.tritius.cz">Knihovna Břetislava Kafky, Červený Kostelec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Barunky Panklové, Česká Skalice</td><td>Tritius</td><td><code>https://ceskaskalice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://ceskaskalice.tritius.cz">Knihovna Barunky Panklové, Česká Skalice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Dobru%C5%A1ka_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Dobru%C5%A1ka_CoA_CZ.svg/120px-Dobru%C5%A1ka_CoA_CZ.svg.png" height="20" alt="Dobruška"></a></td><td>Městská knihovna Dobruška</td><td>Tritius</td><td><code>https://dobruska.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Dobru%C5%A1ka_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Dobru%C5%A1ka_CoA_CZ.svg/120px-Dobru%C5%A1ka_CoA_CZ.svg.png" height="20" alt="Dobruška"></a></td><td><a href="https://dobruska.tritius.cz">Městská knihovna Dobruška</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna města Hradce Králové</td><td>Tritius</td><td><code>https://kmhk.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kmhk.tritius.cz">Knihovna města Hradce Králové</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:N%C3%A1chod_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/N%C3%A1chod_CoA_CZ.svg/120px-N%C3%A1chod_CoA_CZ.svg.png" height="20" alt="Náchod"></a></td><td>Knihovna Náchod</td><td>Tritius</td><td><code>https://nachod.tritius.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:N%C3%A1chod_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/N%C3%A1chod_CoA_CZ.svg/120px-N%C3%A1chod_CoA_CZ.svg.png" height="20" alt="Náchod"></a></td><td><a href="https://nachod.tritius.cz">Knihovna Náchod</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Opočno</td><td>Tritius</td><td><code>https://rychnov.tritius.cz/library/opocno</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://rychnov.tritius.cz/library/opocno">Městská knihovna Opočno</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Svoboda nad Úpou</td><td>Tritius</td><td><code>https://svobodanup.tritius.cz/library/svoboda</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://svobodanup.tritius.cz/library/svoboda">Městská knihovna Svoboda nad Úpou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Trutnov</td><td>Tritius</td><td><code>https://trutnov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://trutnov.tritius.cz">Městská knihovna Trutnov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Heldova městská knihovna Třebechovice pod Orebem</td><td>Tritius</td><td><code>https://trebechovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://trebechovice.tritius.cz">Heldova městská knihovna Třebechovice pod Orebem</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Vrchlabí</td><td>Tritius</td><td><code>https://vrchlabi.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://vrchlabi.tritius.cz">Městská knihovna Vrchlabí</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna v Žacléři</td><td>Tritius</td><td><code>https://vck.tritius.cz/library/zacler</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://vck.tritius.cz/library/zacler">Městská knihovna v Žacléři</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Batňovice</td><td>Tritius</td><td><code>https://trutnov.tritius.cz/library/batnovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Liberecký kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna ve Cvikově</td><td>Tritius</td><td><code>https://cvikov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://trutnov.tritius.cz/library/batnovice">Obecní knihovna Batňovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Liberecký kraj</b></td></tr>
+<tr><td></td><td><a href="https://cvikov.tritius.cz">Městská knihovna ve Cvikově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Česká Lípa</td><td>Tritius</td><td><code>https://tritius.knihovna-cl.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knihovna-cl.cz">Městská knihovna Česká Lípa</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Jablonec nad Jizerou</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/jablonecko</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/jablonecko">Městská knihovna Jablonec nad Jizerou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Jilemnice_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Jilemnice_CoA_CZ.svg/120px-Jilemnice_CoA_CZ.svg.png" height="20" alt="Jilemnice"></a></td><td>Městská knihovna Jaroslava Havlíčka, Jilemnice</td><td>Tritius</td><td><code>https://jilemnice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Jilemnice_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Jilemnice_CoA_CZ.svg/120px-Jilemnice_CoA_CZ.svg.png" height="20" alt="Jilemnice"></a></td><td><a href="https://jilemnice.tritius.cz">Městská knihovna Jaroslava Havlíčka, Jilemnice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Kamenický Šenov</td><td>Tritius</td><td><code>https://kamsenov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kamsenov.tritius.cz">Městská knihovna Kamenický Šenov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_Liberec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Znak_Liberec.svg/120px-Znak_Liberec.svg.png" height="20" alt="Liberec"></a></td><td>Krajská vědecká knihovna v Liberci</td><td>ARL</td><td><code>https://ipac.kvkli.cz/arl-li</code></td><td align="center">🌐 <a href="https://ipac.kvkli.cz/arl-li">půjčit na webu</a></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_Liberec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Znak_Liberec.svg/120px-Znak_Liberec.svg.png" height="20" alt="Liberec"></a></td><td><a href="https://ipac.kvkli.cz/arl-li">Krajská vědecká knihovna v Liberci</a></td><td>ARL</td><td align="center">🌐 <a href="https://ipac.kvkli.cz/arl-li">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Nov%C3%BD_Bor_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Nov%C3%BD_Bor_CoA_CZ.svg/120px-Nov%C3%BD_Bor_CoA_CZ.svg.png" height="20" alt="Nový Bor"></a></td><td>Knihovna Vladislava Jindry, Nový Bor</td><td>Tritius</td><td><code>https://novybor.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Nov%C3%BD_Bor_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Nov%C3%BD_Bor_CoA_CZ.svg/120px-Nov%C3%BD_Bor_CoA_CZ.svg.png" height="20" alt="Nový Bor"></a></td><td><a href="https://novybor.tritius.cz">Knihovna Vladislava Jindry, Nový Bor</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Rokytnice nad Jizerou</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/rokytnice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/rokytnice">Městská knihovna Rokytnice nad Jizerou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Semily</td><td>Tritius</td><td><code>https://semily.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz">Městská knihovna Semily</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Stráž pod Ralskem</td><td>Tritius</td><td><code>https://tritius.knihovna-cl.cz/library/strazpr</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knihovna-cl.cz/library/strazpr">Městská knihovna Stráž pod Ralskem</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Tanvald</td><td>Tritius</td><td><code>https://lck.tritius.cz/library/tanvald</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://lck.tritius.cz/library/tanvald">Městská knihovna Tanvald</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Vysoké nad Jizerou</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/vysoke</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/vysoke">Městská knihovna Vysoké nad Jizerou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Košťálově</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/kostalov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/kostalov">Obecní knihovna v Košťálově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Oldřichov v Hájích</td><td>ARL</td><td><code>https://oldrichov.kniholib.cz/arl-lir</code></td><td align="center">🌐 <a href="https://oldrichov.kniholib.cz/arl-lir">půjčit na webu</a></td></tr>
+<tr><td></td><td><a href="https://oldrichov.kniholib.cz/arl-lir">Obecní knihovna Oldřichov v Hájích</a></td><td>ARL</td><td align="center">🌐 <a href="https://oldrichov.kniholib.cz/arl-lir">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Poniklá</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/ponikla</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/ponikla">Místní knihovna Poniklá</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna ve Slané</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/slana</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/slana">Místní knihovna ve Slané</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna ve Svijanech</td><td>ARL</td><td><code>https://svijany.kniholib.cz/arl-lir</code></td><td align="center">🌐 <a href="https://svijany.kniholib.cz/arl-lir">půjčit na webu</a></td></tr>
+<tr><td></td><td><a href="https://svijany.kniholib.cz/arl-lir">Místní knihovna ve Svijanech</a></td><td>ARL</td><td align="center">🌐 <a href="https://svijany.kniholib.cz/arl-lir">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Tatobitech</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/tatobity</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/tatobity">Obecní knihovna v Tatobitech</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna ve Valteřicích</td><td>Tritius</td><td><code>https://semily.tritius.cz/library/valterice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Moravskoslezský kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna Bílovec</td><td>Tritius</td><td><code>https://bilovec.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://semily.tritius.cz/library/valterice">Místní knihovna ve Valteřicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Moravskoslezský kraj</b></td></tr>
+<tr><td></td><td><a href="https://bilovec.tritius.cz">Městská knihovna Bílovec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Cesky_Tesin_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Cesky_Tesin_CoA.png/120px-Cesky_Tesin_CoA.png" height="20" alt="Český Těšín"></a></td><td>Městská knihovna Český Těšín</td><td>Tritius</td><td><code>https://ceskytesin.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Cesky_Tesin_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Cesky_Tesin_CoA.png/120px-Cesky_Tesin_CoA.png" height="20" alt="Český Těšín"></a></td><td><a href="https://ceskytesin.tritius.cz">Městská knihovna Český Těšín</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Frýdek-Místek</td><td>Tritius</td><td><code>https://fmi.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://fmi.tritius.cz">Městská knihovna Frýdek-Místek</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Klimkovice</td><td>Tritius</td><td><code>https://klimkovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://klimkovice.tritius.cz">Městská knihovna Klimkovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Kopřivnice</td><td>Tritius</td><td><code>https://koprivnice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://koprivnice.tritius.cz">Městská knihovna Kopřivnice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Nový Jičín</td><td>Tritius</td><td><code>https://knihovnanj.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnanj.tritius.cz">Městská knihovna Nový Jičín</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Opava_CoA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Opava_CoA.svg/120px-Opava_CoA.svg.png" height="20" alt="Opava"></a></td><td>Knihovna Petra Bezruče v Opavě</td><td>Tritius</td><td><code>https://kpbo.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Opava_CoA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Opava_CoA.svg/120px-Opava_CoA.svg.png" height="20" alt="Opava"></a></td><td><a href="https://kpbo.tritius.cz">Knihovna Petra Bezruče v Opavě</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Orlová</td><td>Tritius</td><td><code>https://orlova.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://orlova.tritius.cz">Městská knihovna Orlová</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Ostrava_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Ostrava_CoA_CZ.svg/120px-Ostrava_CoA_CZ.svg.png" height="20" alt="Ostrava"></a></td><td>Knihovna města Ostravy</td><td>Tritius</td><td><code>https://tritius.kmo.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Ostrava_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Ostrava_CoA_CZ.svg/120px-Ostrava_CoA_CZ.svg.png" height="20" alt="Ostrava"></a></td><td><a href="https://tritius.kmo.cz">Knihovna města Ostravy</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Příbor</td><td>Tritius</td><td><code>https://pribor.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://pribor.tritius.cz">Městská knihovna Příbor</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Studénka</td><td>Tritius</td><td><code>https://studenka.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://studenka.tritius.cz">Městská knihovna Studénka</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna a Šenovské muzeum, Šenov</td><td>Tritius</td><td><code>https://senov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://senov.tritius.cz">Knihovna a Šenovské muzeum, Šenov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_T%C5%99inec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Coat_of_arms_of_T%C5%99inec.svg/120px-Coat_of_arms_of_T%C5%99inec.svg.png" height="20" alt="Třinec"></a></td><td>Knihovna Třinec</td><td>Tritius</td><td><code>https://tritius.knihovnatrinec.cz</code></td><td align="center">✅</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_T%C5%99inec.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Coat_of_arms_of_T%C5%99inec.svg/120px-Coat_of_arms_of_T%C5%99inec.svg.png" height="20" alt="Třinec"></a></td><td><a href="https://tritius.knihovnatrinec.cz">Knihovna Třinec</a></td><td>Tritius</td><td align="center">✅</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Vítkov</td><td>Tritius</td><td><code>https://smk.tritius.cz/library/vitkov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://smk.tritius.cz/library/vitkov">Městská knihovna Vítkov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Bolatice</td><td>Tritius</td><td><code>https://smk.tritius.cz/library/bolatice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://smk.tritius.cz/library/bolatice">Místní knihovna Bolatice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Pavla Křížkovského Holasovice</td><td>Tritius</td><td><code>https://holasovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://holasovice.tritius.cz">Místní knihovna Pavla Křížkovského Holasovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Vřesina</td><td>Tritius</td><td><code>https://knihovnanj.tritius.cz/library/vresina</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Olomoucký kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna Lipník nad Bečvou</td><td>Tritius</td><td><code>https://lipnik.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnanj.tritius.cz/library/vresina">Obecní knihovna Vřesina</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Olomoucký kraj</b></td></tr>
+<tr><td></td><td><a href="https://lipnik.tritius.cz">Městská knihovna Lipník nad Bečvou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Litovel.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Znak_m%C4%9Bsta_Litovel.png/120px-Znak_m%C4%9Bsta_Litovel.png" height="20" alt="Litovel"></a></td><td>Městská knihovna Litovel</td><td>Tritius</td><td><code>https://litovel.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Litovel.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Znak_m%C4%9Bsta_Litovel.png/120px-Znak_m%C4%9Bsta_Litovel.png" height="20" alt="Litovel"></a></td><td><a href="https://litovel.tritius.cz">Městská knihovna Litovel</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg/120px-Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg.png" height="20" alt="Olomouc"></a></td><td>Knihovna města Olomouce</td><td>Tritius</td><td><code>https://tritius.kmol.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg/120px-Coat_of_arms_of_Olomouc%2C_city_in_the_Czech_Republic.svg.png" height="20" alt="Olomouc"></a></td><td><a href="https://tritius.kmol.cz">Knihovna města Olomouce</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna v Přerově</td><td>Tritius</td><td><code>https://tritius.knihovnaprerov.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knihovnaprerov.cz">Městská knihovna v Přerově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Šternberk</td><td>Tritius</td><td><code>https://sternberk.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://sternberk.tritius.cz">Městská knihovna Šternberk</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Bělkovice-Lašťany</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/belkovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/belkovice">Obecní knihovna Bělkovice-Lašťany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Bystročice</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/bystrocice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/bystrocice">Obecní knihovna Bystročice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Grygov</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Grygov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Grygov">Knihovna Grygov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Hlubočky</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Hlubocky</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Hlubocky">Obecní knihovna Hlubočky</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Hlušovice</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Hlusovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Hlusovice">Místní knihovna Hlušovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Charváty</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Charvaty</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Charvaty">Obecní knihovna Charváty</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Kokory</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/kokory</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/kokory">Obecní knihovna Kokory</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Lutín</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/lutin</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/lutin">Obecní knihovna Lutín</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Mrsklesy</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Mrsklesy</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Mrsklesy">Obecní knihovna Mrsklesy</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Štěpánov</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Stepanov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Stepanov">Knihovna Štěpánov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Těšetice</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/tesetice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/tesetice">Místní knihovna Těšetice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Tršice</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Trsice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Trsice">Místní knihovna Tršice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Velký Týnec</td><td>Tritius</td><td><code>https://regionol.tritius.kmol.cz/library/Tynec</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://regionol.tritius.kmol.cz/library/Tynec">Místní knihovna Velký Týnec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Všechovice</td><td>Tritius</td><td><code>https://vsechovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Pardubický kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna Březová nad Svitavou</td><td>Tritius</td><td><code>https://tritius.booksy.cz/library/brezova</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://vsechovice.tritius.cz">Místní knihovna Všechovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Pardubický kraj</b></td></tr>
+<tr><td></td><td><a href="https://tritius.booksy.cz/library/brezova">Městská knihovna Březová nad Svitavou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Pardubice_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Pardubice_CoA_CZ.svg/120px-Pardubice_CoA_CZ.svg.png" height="20" alt="Pardubice"></a></td><td>Krajská knihovna v Pardubicích</td><td>Tritius</td><td><code>https://kkpce.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Pardubice_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Pardubice_CoA_CZ.svg/120px-Pardubice_CoA_CZ.svg.png" height="20" alt="Pardubice"></a></td><td><a href="https://kkpce.tritius.cz">Krajská knihovna v Pardubicích</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Přelouč</td><td>Tritius</td><td><code>https://prelouc.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://prelouc.tritius.cz">Městská knihovna Přelouč</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna ve Svitavách</td><td>Tritius</td><td><code>https://tritius.booksy.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.booksy.cz">Městská knihovna ve Svitavách</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna městyse Choltice</td><td>Tritius</td><td><code>https://kkpce.tritius.cz/library/choltice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kkpce.tritius.cz/library/choltice">Knihovna městyse Choltice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Jaroměřice</td><td>Tritius</td><td><code>https://knihovna.jevicko.cz/library/Jaromerice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovna.jevicko.cz/library/Jaromerice">Obecní knihovna Jaroměřice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Moravany</td><td>Tritius</td><td><code>https://kkpce.tritius.cz/library/moravany</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kkpce.tritius.cz/library/moravany">Obecní knihovna Moravany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Opatovice nad Labem</td><td>Tritius</td><td><code>https://kkpce.tritius.cz/library/opatovicenl</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kkpce.tritius.cz/library/opatovicenl">Obecní knihovna Opatovice nad Labem</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Řečany nad Labem</td><td>Tritius</td><td><code>https://kkpce.tritius.cz/library/recany</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Plzeňský kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna Blovice</td><td>Tritius</td><td><code>https://blovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kkpce.tritius.cz/library/recany">Obecní knihovna Řečany nad Labem</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Plzeňský kraj</b></td></tr>
+<tr><td></td><td><a href="https://blovice.tritius.cz">Městská knihovna Blovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna B. Němcové, Domažlice</td><td>Tritius</td><td><code>https://domazlice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://domazlice.tritius.cz">Městská knihovna B. Němcové, Domažlice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Horažďovice</td><td>Tritius</td><td><code>https://horazdovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://horazdovice.tritius.cz">Městská knihovna Horažďovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Horn%C3%AD_B%C5%99%C3%ADza.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Znak_m%C4%9Bsta_Horn%C3%AD_B%C5%99%C3%ADza.gif/120px-Znak_m%C4%9Bsta_Horn%C3%AD_B%C5%99%C3%ADza.gif" height="20" alt="Horní Bříza"></a></td><td>Městská knihovna Horní Bříza</td><td>Tritius</td><td><code>https://hornibriza.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Horn%C3%AD_B%C5%99%C3%ADza.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Znak_m%C4%9Bsta_Horn%C3%AD_B%C5%99%C3%ADza.gif/120px-Znak_m%C4%9Bsta_Horn%C3%AD_B%C5%99%C3%ADza.gif" height="20" alt="Horní Bříza"></a></td><td><a href="https://hornibriza.tritius.cz">Městská knihovna Horní Bříza</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Kaznějov</td><td>Tritius</td><td><code>https://tritius.kaznejov.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.kaznejov.cz">Městská knihovna Kaznějov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Klatovy</td><td>Tritius</td><td><code>https://klatovy.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://klatovy.tritius.cz">Městská knihovna Klatovy</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna v Kralovicích</td><td>Tritius</td><td><code>https://tritius.knihovnakralovice.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knihovnakralovice.cz">Městská knihovna v Kralovicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna města Plzně</td><td>Tritius</td><td><code>https://tritius.plzen.eu</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.plzen.eu">Knihovna města Plzně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Spálené Poříčí</td><td>Tritius</td><td><code>https://blovice.tritius.cz/library/spaleneporici</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://blovice.tritius.cz/library/spaleneporici">Městská knihovna Spálené Poříčí</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Sušice</td><td>Tritius</td><td><code>https://susice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://susice.tritius.cz">Městská knihovna Sušice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Hejná</td><td>Tritius</td><td><code>https://horazdovice.tritius.cz/library/hejna</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://horazdovice.tritius.cz/library/hejna">Místní knihovna Hejná</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Žihle</td><td>Tritius</td><td><code>https://plk.tritius.cz/library/zihle</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Středočeský kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna Benešov</td><td>Tritius</td><td><code>https://benesov.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://plk.tritius.cz/library/zihle">Obecní knihovna Žihle</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Středočeský kraj</b></td></tr>
+<tr><td></td><td><a href="https://benesov.tritius.cz">Městská knihovna Benešov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna E. Petišky, Brandýs nad Labem</td><td>Tritius</td><td><code>https://brandysnl.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://brandysnl.tritius.cz">Knihovna E. Petišky, Brandýs nad Labem</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Čáslav</td><td>Tritius</td><td><code>https://online.knihovnacaslav.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://online.knihovnacaslav.cz">Městská knihovna Čáslav</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Čelákovice</td><td>Tritius</td><td><code>https://celakovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://celakovice.tritius.cz">Městská knihovna Čelákovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Dobříš</td><td>Tritius</td><td><code>https://dobris.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://dobris.tritius.cz">Městská knihovna Dobříš</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Ivana Slavíka, Hořovice</td><td>Tritius</td><td><code>https://horovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://horovice.tritius.cz">Knihovna Ivana Slavíka, Hořovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Kladno_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Kladno_CoA.png/120px-Kladno_CoA.png" height="20" alt="Kladno"></a></td><td>Městská knihovna Kladno</td><td>Tritius</td><td><code>https://mkkl.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Kladno_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Kladno_CoA.png/120px-Kladno_CoA.png" height="20" alt="Kladno"></a></td><td><a href="https://mkkl.tritius.cz">Městská knihovna Kladno</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Kladno_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Kladno_CoA.png/120px-Kladno_CoA.png" height="20" alt="Kladno"></a></td><td>Středočeská vědecká knihovna v Kladně</td><td>ARL</td><td><code>https://ipac.svkkl.cz/arl-kl</code></td><td align="center">🌐 <a href="https://ipac.svkkl.cz/arl-kl">půjčit na webu</a></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Kladno_CoA.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Kladno_CoA.png/120px-Kladno_CoA.png" height="20" alt="Kladno"></a></td><td><a href="https://ipac.svkkl.cz/arl-kl">Středočeská vědecká knihovna v Kladně</a></td><td>ARL</td><td align="center">🌐 <a href="https://ipac.svkkl.cz/arl-kl">půjčit na webu</a></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Klecany</td><td>Tritius</td><td><code>https://katalog.knihovna-klecany.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovna-klecany.cz">Městská knihovna Klecany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Kol%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Kol%C3%ADn.svg/120px-Kol%C3%ADn.svg.png" height="20" alt="Kolín"></a></td><td>Městská knihovna Kolín</td><td>Tritius</td><td><code>https://kolin.tritius.cz</code></td><td align="center">⬇️ jen stahování</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Kol%C3%ADn.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Kol%C3%ADn.svg/120px-Kol%C3%ADn.svg.png" height="20" alt="Kolín"></a></td><td><a href="https://kolin.tritius.cz">Městská knihovna Kolín</a></td><td>Tritius</td><td align="center">⬇️ jen stahování</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Kralupy nad Vltavou</td><td>Tritius</td><td><code>https://kralupy.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kralupy.tritius.cz">Městská knihovna Kralupy nad Vltavou</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Kutná Hora</td><td>Tritius</td><td><code>https://kutnahora.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kutnahora.tritius.cz">Knihovna Kutná Hora</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:M%C4%9Bln%C3%ADk_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/M%C4%9Bln%C3%ADk_CoA_CZ.svg/120px-M%C4%9Bln%C3%ADk_CoA_CZ.svg.png" height="20" alt="Mělník"></a></td><td>Městská knihovna Mělník</td><td>Tritius</td><td><code>https://melnik.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:M%C4%9Bln%C3%ADk_CoA_CZ.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/M%C4%9Bln%C3%ADk_CoA_CZ.svg/120px-M%C4%9Bln%C3%ADk_CoA_CZ.svg.png" height="20" alt="Mělník"></a></td><td><a href="https://melnik.tritius.cz">Městská knihovna Mělník</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Milovice</td><td>Tritius</td><td><code>https://milovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://milovice.tritius.cz">Městská knihovna Milovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Mníšek pod Brdy</td><td>Tritius</td><td><code>https://katalog.mnisek.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.mnisek.cz">Městská knihovna Mníšek pod Brdy</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Nymburk_CoA_CZ.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Nymburk_CoA_CZ.jpg/120px-Nymburk_CoA_CZ.jpg" height="20" alt="Nymburk"></a></td><td>Městská knihovna Nymburk</td><td>Tritius</td><td><code>https://tritius.knihovnanymburk.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Nymburk_CoA_CZ.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Nymburk_CoA_CZ.jpg/120px-Nymburk_CoA_CZ.jpg" height="20" alt="Nymburk"></a></td><td><a href="https://tritius.knihovnanymburk.cz">Městská knihovna Nymburk</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Pod%C4%9Bbrady.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Znak_m%C4%9Bsta_Pod%C4%9Bbrady.gif/120px-Znak_m%C4%9Bsta_Pod%C4%9Bbrady.gif" height="20" alt="Poděbrady"></a></td><td>Městská knihovna Poděbrady</td><td>Tritius</td><td><code>https://tritius.knihovnapodebrady.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Znak_m%C4%9Bsta_Pod%C4%9Bbrady.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Znak_m%C4%9Bsta_Pod%C4%9Bbrady.gif/120px-Znak_m%C4%9Bsta_Pod%C4%9Bbrady.gif" height="20" alt="Poděbrady"></a></td><td><a href="https://tritius.knihovnapodebrady.cz">Městská knihovna Poděbrady</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Jana Drdy, Příbram</td><td>Tritius</td><td><code>https://pribram.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://pribram.tritius.cz">Knihovna Jana Drdy, Příbram</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Rožmitál pod Třemšínem</td><td>Tritius</td><td><code>https://ic.tremsinsko.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://ic.tremsinsko.cz">Městská knihovna Rožmitál pod Třemšínem</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Husova knihovna Říčany</td><td>Tritius</td><td><code>https://tritius-knihovna.ricany.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius-knihovna.ricany.cz">Husova knihovna Říčany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZE_Sedl%C4%8Dany_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/CZE_Sedl%C4%8Dany_COA.svg/120px-CZE_Sedl%C4%8Dany_COA.svg.png" height="20" alt="Sedlčany"></a></td><td>Městská knihovna Sedlčany</td><td>Tritius</td><td><code>https://sedlcany.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZE_Sedl%C4%8Dany_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/CZE_Sedl%C4%8Dany_COA.svg/120px-CZE_Sedl%C4%8Dany_COA.svg.png" height="20" alt="Sedlčany"></a></td><td><a href="https://sedlcany.tritius.cz">Městská knihovna Sedlčany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Budiměřicích</td><td>Tritius</td><td><code>https://kutnahora.tritius.cz/library/budimerice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kutnahora.tritius.cz/library/budimerice">Obecní knihovna v Budiměřicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Čerčany</td><td>Tritius</td><td><code>https://benesov.tritius.cz/library/cercany</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://benesov.tritius.cz/library/cercany">Obecní knihovna Čerčany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Davle</td><td>Tritius</td><td><code>https://sck.tritius.cz/library/davle</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://sck.tritius.cz/library/davle">Místní knihovna Davle</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Dolní Břežany</td><td>Tritius</td><td><code>https://pribram.tritius.cz/library/dbrezany</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://pribram.tritius.cz/library/dbrezany">Obecní knihovna Dolní Břežany</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Hradištko</td><td>Tritius</td><td><code>https://pribram.tritius.cz/library/hradistko</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://pribram.tritius.cz/library/hradistko">Obecní knihovna Hradištko</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Kulturní centrum Kamenice</td><td>Tritius</td><td><code>https://sck.tritius.cz/library/kamenice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://sck.tritius.cz/library/kamenice">Kulturní centrum Kamenice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní lidová knihovna Mcely</td><td>Tritius</td><td><code>https://kutnahora.tritius.cz/library/mcely</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kutnahora.tritius.cz/library/mcely">Obecní lidová knihovna Mcely</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Nelahozeves</td><td>Tritius</td><td><code>https://sck.tritius.cz/library/nelahozeves</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://sck.tritius.cz/library/nelahozeves">Místní knihovna Nelahozeves</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Psáry</td><td>Tritius</td><td><code>https://sck.tritius.cz/library/psary</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://sck.tritius.cz/library/psary">Obecní knihovna Psáry</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Ratenice</td><td>Tritius</td><td><code>https://kutnahora.tritius.cz/library/ratenice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kutnahora.tritius.cz/library/ratenice">Obecní knihovna Ratenice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Sibřina</td><td>Tritius</td><td><code>https://kutnahora.tritius.cz/library/sibrina</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kutnahora.tritius.cz/library/sibrina">Obecní knihovna Sibřina</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Suchomasty</td><td>Tritius</td><td><code>https://pribram.tritius.cz/library/suchomasty</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://pribram.tritius.cz/library/suchomasty">Obecní knihovna Suchomasty</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Velký Osek</td><td>Tritius</td><td><code>https://kutnahora.tritius.cz/library/velkyosek</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kutnahora.tritius.cz/library/velkyosek">Obecní knihovna Velký Osek</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Veltruby</td><td>Tritius</td><td><code>https://kutnahora.tritius.cz/library/veltruby</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Ústecký kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:B%C3%ADlina_m%C4%9Bsto_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/B%C3%ADlina_m%C4%9Bsto_znak.png/120px-B%C3%ADlina_m%C4%9Bsto_znak.png" height="20" alt="Bílina"></a></td><td>Městská knihovna Bílina</td><td>Tritius</td><td><code>https://tritius.knihovnabilina.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kutnahora.tritius.cz/library/veltruby">Obecní knihovna Veltruby</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Ústecký kraj</b></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:B%C3%ADlina_m%C4%9Bsto_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/B%C3%ADlina_m%C4%9Bsto_znak.png/120px-B%C3%ADlina_m%C4%9Bsto_znak.png" height="20" alt="Bílina"></a></td><td><a href="https://tritius.knihovnabilina.cz">Městská knihovna Bílina</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg/120px-Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg" height="20" alt="Děčín"></a></td><td>Městská knihovna Děčín</td><td>Tritius</td><td><code>https://decin.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg/120px-Coat_of_arms_of_D%C4%9B%C4%8D%C3%ADn.jpg" height="20" alt="Děčín"></a></td><td><a href="https://decin.tritius.cz">Městská knihovna Děčín</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Chabařovice</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/chabarovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/chabarovice">Městská knihovna Chabařovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Chlumec</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/chlumec</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/chlumec">Městská knihovna Chlumec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:ChomutovCoA.PNG"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/ChomutovCoA.PNG/120px-ChomutovCoA.PNG" height="20" alt="Chomutov"></a></td><td>Chomutovská knihovna</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:ChomutovCoA.PNG"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/ChomutovCoA.PNG/120px-ChomutovCoA.PNG" height="20" alt="Chomutov"></a></td><td><a href="https://chomutovskaknihovna.tritius.cz">Chomutovská knihovna</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:J%C3%ADlov%C3%A9_Herb.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/J%C3%ADlov%C3%A9_Herb.svg/120px-J%C3%ADlov%C3%A9_Herb.svg.png" height="20" alt="Jílové"></a></td><td>Městská knihovna Jílové</td><td>Tritius</td><td><code>https://jilove.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:J%C3%ADlov%C3%A9_Herb.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/J%C3%ADlov%C3%A9_Herb.svg/120px-J%C3%ADlov%C3%A9_Herb.svg.png" height="20" alt="Jílové"></a></td><td><a href="https://jilove.tritius.cz">Městská knihovna Jílové</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Kadaň</td><td>Tritius</td><td><code>https://tritius.knihovnakadan.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.knihovnakadan.cz">Městská knihovna Kadaň</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Libochovice</td><td>Tritius</td><td><code>https://usk.tritius.cz/library/libochovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://usk.tritius.cz/library/libochovice">Městská knihovna Libochovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Most_CoA.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Most_CoA.gif/120px-Most_CoA.gif" height="20" alt="Most"></a></td><td>Městská knihovna Most</td><td>Tritius</td><td><code>https://most.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Most_CoA.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Most_CoA.gif/120px-Most_CoA.gif" height="20" alt="Most"></a></td><td><a href="https://most.tritius.cz">Městská knihovna Most</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Rumburk</td><td>Tritius</td><td><code>https://rumburk.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://rumburk.tritius.cz">Městská knihovna Rumburk</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_of_Teplice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/CoA_of_Teplice.svg/120px-CoA_of_Teplice.svg.png" height="20" alt="Teplice"></a></td><td>Regionální knihovna Teplice</td><td>Tritius</td><td><code>https://tritius.knihovna-teplice.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_of_Teplice.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/CoA_of_Teplice.svg/120px-CoA_of_Teplice.svg.png" height="20" alt="Teplice"></a></td><td><a href="https://tritius.knihovna-teplice.cz">Regionální knihovna Teplice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Trmice</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/trmice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/trmice">Městská knihovna Trmice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg/120px-CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg.png" height="20" alt="Ústí nad Labem"></a></td><td>Knihovna Ústeckého kraje, Ústí nad Labem</td><td>Tritius</td><td><code>https://tritius.knihovnauk.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg/120px-CoA_of_%C3%9Ast%C3%AD_nad_Labem.svg.png" height="20" alt="Ústí nad Labem"></a></td><td><a href="https://tritius.knihovnauk.cz">Knihovna Ústeckého kraje, Ústí nad Labem</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Vejprty</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/vejprty</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/vejprty">Městská knihovna Vejprty</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Bílence</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/bilence</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/bilence">Obecní knihovna Bílence</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Blatně</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/blatno</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/blatno">Obecní knihovna v Blatně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Boleboř</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/bolebor</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/bolebor">Obecní knihovna Boleboř</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní veřejná knihovna Březno</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/brezno</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/brezno">Místní veřejná knihovna Březno</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Černovice</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/cernovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/cernovice">Obecní knihovna Černovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Hora Svatého Šebestiána</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/sebestian</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/sebestian">Obecní knihovna Hora Svatého Šebestiána</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Chbanech</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/chbany</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/chbany">Obecní knihovna ve Chbanech</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Kalku</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/kalek</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/kalek">Obecní knihovna v Kalku</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Kovářská</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/kovarska</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/kovarska">Obecní knihovna Kovářská</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Kryštofových Hamrech</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/hamry</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/hamry">Obecní knihovna v Kryštofových Hamrech</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Křimově</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/krimov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/krimov">Obecní knihovna v Křimově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Libědicích</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/libedice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/libedice">Obecní knihovna v Libědicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna v Malém Březně</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/malebrezno</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/malebrezno">Místní knihovna v Malém Březně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Malečov</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/malecov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/malecov">Místní knihovna Malečov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní veřejná knihovna Málkov</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/malkov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/malkov">Místní veřejná knihovna Málkov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Mašťově</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/mastov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/mastov">Obecní knihovna v Mašťově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní lidová knihovna Měděnec</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/medenec</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/medenec">Místní lidová knihovna Měděnec</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Místě</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/misto</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/misto">Obecní knihovna v Místě</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Okounově</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/okounov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/okounov">Obecní knihovna v Okounově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Perštejně</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/perstejn</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/perstejn">Obecní knihovna v Perštejně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Pesvice</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/pesvice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/pesvice">Obecní knihovna Pesvice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní lidová knihovna v Pětipsech</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/petipsy</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/petipsy">Obecní lidová knihovna v Pětipsech</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna v Petrovicích</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/petrovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/petrovice">Místní knihovna v Petrovicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Podlesicích</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/podlesice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/podlesice">Obecní knihovna v Podlesicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Povrlech</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/povrly</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/povrly">Obecní knihovna v Povrlech</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Přestanově</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/prestanov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/prestanov">Obecní knihovna v Přestanově</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Račeticích</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/racetice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/racetice">Obecní knihovna v Račeticích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Radonice</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/radonice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/radonice">Obecní knihovna Radonice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Veřejná knihovna Řehlovice</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/rehlovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/rehlovice">Veřejná knihovna Řehlovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v obci Spořice</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/sporice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/sporice">Obecní knihovna v obci Spořice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Strupčicích</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/strupcice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/strupcice">Obecní knihovna ve Strupčicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Telnice</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/telnice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/telnice">Obecní knihovna Telnice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Tisé</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/tisa</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/tisa">Obecní knihovna v Tisé</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna v Údlicích</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/udlice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/udlice">Obecní knihovna v Údlicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Velkém Březně</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/velkebrezno</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/velkebrezno">Obecní knihovna ve Velkém Březně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Velkém Chvojně</td><td>Tritius</td><td><code>https://katalog.knihovnauk.cz/library/velkechvojno</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://katalog.knihovnauk.cz/library/velkechvojno">Obecní knihovna ve Velkém Chvojně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna Vilémov</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/vilemov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/vilemov">Obecní knihovna Vilémov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní veřejná knihovna Vrskmaň</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/vrskman</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/vrskman">Místní veřejná knihovna Vrskmaň</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Všehrdech</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/vsehrdy</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/vsehrdy">Obecní knihovna ve Všehrdech</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Všestudech</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/vsestudy</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/vsestudy">Obecní knihovna ve Všestudech</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Obecní knihovna ve Vysoké Peci</td><td>Tritius</td><td><code>https://chomutovskaknihovna.tritius.cz/library/vysokapec</code></td><td align="center">❔ nevyzkoušeno</td></tr>
-<tr><td colspan="5" align="left" height="40"><b>Zlínský kraj</b></td></tr>
-<tr><td></td><td>Městská knihovna v Bojkovicích</td><td>Tritius</td><td><code>https://knihovna.muzeumbojkovska.cz/library/mestskaknihovna</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://chomutovskaknihovna.tritius.cz/library/vysokapec">Obecní knihovna ve Vysoké Peci</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td colspan="4" align="left" height="40"><b>Zlínský kraj</b></td></tr>
+<tr><td></td><td><a href="https://knihovna.muzeumbojkovska.cz/library/mestskaknihovna">Městská knihovna v Bojkovicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Bystřice pod Hostýnem</td><td>Tritius</td><td><code>https://mkbph.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://mkbph.tritius.cz">Městská knihovna Bystřice pod Hostýnem</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna Holešov</td><td>Tritius</td><td><code>https://tritius.holesov.info</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.holesov.info">Městská knihovna Holešov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna v Hulíně</td><td>Tritius</td><td><code>https://knihy.knihovnahulin.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihy.knihovnahulin.cz">Městská knihovna v Hulíně</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Kroměřížska, Kroměříž</td><td>Tritius</td><td><code>https://kromeriz.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://kromeriz.tritius.cz">Knihovna Kroměřížska, Kroměříž</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Městská knihovna v Morkovicích</td><td>Tritius</td><td><code>https://morkovice.tritius.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://morkovice.tritius.cz">Městská knihovna v Morkovicích</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:UH_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/UH_znak.png/120px-UH_znak.png" height="20" alt="Uherské Hradiště"></a></td><td>Knihovna BBB, Uherské Hradiště</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz</code></td><td align="center"></td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:UH_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/UH_znak.png/120px-UH_znak.png" height="20" alt="Uherské Hradiště"></a></td><td><a href="https://knihovnabbb.tritius.cz">Knihovna BBB, Uherské Hradiště</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
-<tr><td></td><td>Knihovna Františka Kožíka, Uherský Brod</td><td>Tritius</td><td><code>https://tritius.ub.cz</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://tritius.ub.cz">Knihovna Františka Kožíka, Uherský Brod</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Boršice</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/borsice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/borsice">Místní knihovna Boršice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Buchlovice</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/buchlovice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/buchlovice">Místní knihovna Buchlovice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Dolní Němčí</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/dolninemci</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/dolninemci">Místní knihovna Dolní Němčí</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Mistřice</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/mistrice</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/mistrice">Místní knihovna Mistřice</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Ořechov</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/orechov</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/orechov">Místní knihovna Ořechov</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Salaš</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/salas</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/salas">Místní knihovna Salaš</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní lidová knihovna Tučapy</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/tucapy</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/tucapy">Místní lidová knihovna Tučapy</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 <tr></tr>
-<tr><td></td><td>Místní knihovna Velehrad</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz/library/velehrad</code></td><td align="center">❔ nevyzkoušeno</td></tr>
+<tr><td></td><td><a href="https://knihovnabbb.tritius.cz/library/velehrad">Místní knihovna Velehrad</a></td><td>Tritius</td><td align="center">❔ nevyzkoušeno</td></tr>
 </table>
 
 </details>
