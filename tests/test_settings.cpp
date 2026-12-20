@@ -92,6 +92,8 @@ TEST(settings_dawinci_login_is_the_card) {
     s.setCatalog("https://kpoh.dawinci.sk");
     CHECK(!s.hasCatLogin());  // the e-mail and the password of the former library are not sent there
     s.catCard = "123=4";
+    CHECK(!s.hasCatLogin());  // not even with a card number
+    s.catPassword = "y";
     kn::Settings t;
     t.parse(s.serialize());
     CHECK_EQ(t.catLogin(), std::string("123=4"));
@@ -199,4 +201,52 @@ TEST(settings_libraries_checked) {
     s.librariesChecked = 1796119200LL;
     t.parse(s.serialize());
     CHECK_EQ(t.librariesChecked, 1796119200LL);
+}
+
+TEST(settings_every_library_has_its_own_login) {
+    const std::string tsk = "https://katalog.tsk.sk/library/vkmr", po = "https://kpoh.dawinci.sk", most = "https://most.tritius.cz";
+    kn::Settings s;
+    s.email = "a@b.sk";
+    s.setCatalog(tsk);
+    s.catPassword = "p\\1\n\t=x";
+    s.setCatalog(po);
+    CHECK_EQ(s.catPassword, std::string(""));  // never sent to another library
+    s.catCard = "123";
+    s.catPassword = "p2";
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK_EQ(t.savedLibraries.size(), size_t(1));
+    t.setCatalog(tsk);
+    CHECK_EQ(t.catPassword, std::string("p\\1\n\t=x"));
+    CHECK_EQ(t.catCard, std::string(""));
+    CHECK_EQ(t.savedLibraries.size(), size_t(1));  // the other one now
+    CHECK_EQ(t.savedLibraries[0].url, po);
+    t.setCatalog(most);  // chosen by mistake, no password
+    t.setCatalog(po);
+    CHECK_EQ(t.catCard, std::string("123"));
+    CHECK_EQ(t.catPassword, std::string("p2"));
+    CHECK_EQ(t.savedLibraries.size(), size_t(1));
+
+    t.forgetLibrary(tsk);
+    CHECK(t.savedLibraries.empty());
+    CHECK_EQ(t.catUrl, po);
+    t.forgetLibrary(po);
+    CHECK(t.catUrl.empty() && t.catCard.empty() && t.catPassword.empty() && !t.dawinci());
+}
+
+TEST(settings_saved_libraries_limit_and_logout) {
+    kn::Settings s;
+    for (int i = 0; i < 12; ++i) {
+        s.setCatalog("https://k" + std::to_string(i) + ".example.sk");
+        s.catPassword = "p";
+    }
+    CHECK_EQ(s.savedLibraries.size(), kn::SAVED_LIBRARIES_SIZE);
+    CHECK_EQ(s.savedLibraries[0].url, std::string("https://k10.example.sk"));
+    s.email = "a@b.sk";
+    s.password = "x";
+    s.forgetLogins();
+    const std::string text = s.serialize();
+    CHECK(text.find("saved_library") == std::string::npos);
+    CHECK(!s.hasLogin() && s.catPassword.empty());
+    CHECK_EQ(s.catUrl, std::string("https://k11.example.sk"));
 }

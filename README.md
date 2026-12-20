@@ -101,6 +101,12 @@ Pri knihe vidíte aj **formát** (EPUB alebo PDF): v detaile pred požičaním, 
 ponúka viac formátov („EPUB, PDF“), ktorý z nich ste dostali, ukáže aplikácia až po stiahnutí. **Veľkosť súboru** sa ukáže
 počas sťahovania a pri stiahnutej knihe; Palmknihy ju vopred neuvádza.
 
+### Viac knižníc
+
+Máte preukaz do viacerých knižníc? V **Nastaveniach** ťuknite na **Mestská knižnica – katalóg → Ďalšia knižnica…** a zadajte aj jej heslo. Na hlavnej
+obrazovke potom pribudne **Moje knižnice**: ťuknutím knižnicu prepnete, podržaním ju odoberiete aj s prihlásením. Každá má vlastné
+heslo a číslo preukazu; inej knižnici sa neposielajú. Hľadá sa vždy v tej, ktorá je vybraná, výpožičky z Palmknihy sú spoločné.
+
 ### Zoznam knižníc
 
 Zoznam knižníc je uložený v čítačke a funguje aj bez internetu. Raz denne sa Knihovníček potichu pozrie

@@ -100,6 +100,12 @@ The **format** (EPUB or PDF) is shown too: in the details before borrowing, in t
 Palmknihy offers more formats (“EPUB, PDF”), the one you got is shown after the download. The **file size** is shown while
 downloading and at a downloaded book; Palmknihy does not state it in advance.
 
+### More libraries
+
+Are you a reader of more libraries? In **Settings**, tap **City library – catalogue → Another library…** and enter its password too. The main
+screen then offers **My libraries**: tap one to switch to it, hold your finger on it to remove it with its login. Each has its own
+password and card number; they are never sent to another library. The search goes to the chosen one, the Palmknihy loans are common.
+
 ### The list of libraries
 
 The list of libraries is kept in the e-reader and works without the internet. Once a day Knihovníček quietly

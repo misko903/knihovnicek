@@ -53,7 +53,7 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Later, Detail, Address };
+    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Later, Detail, Address, Libraries };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
@@ -134,6 +134,7 @@ private:
     void newFolder();
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
+    void showLibraries();   // Screen::Libraries, or the menu below when there is nothing to switch
     void chooseCatalog();   // menu: find, Slovak or Czech regions, the portal, a custom address
     void findLibrary(const std::string& text);
     void chooseRegion(bool czech);
@@ -143,6 +144,7 @@ private:
     void detectCatalog(const CatalogUrl& u);  // a typed address: Tritius or DaWinci?
     void saveKnownCatalog(const std::string& url);  // its system is known from the list or from the address
     void saveCatalog(const std::string& url, bool dawinci);
+    void leaveCatalog();  // forgets what was read from the catalogue used so far
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
     void runSearch(const std::string& query, int page, int step = 1);  // step: see KatalogClient::search
@@ -201,6 +203,7 @@ private:
     QrCode addressQr_;
     Screen addressFrom_ = Screen::Main;  // the screen to return to from the address, and its page
     int addressPage_ = 0;
+    Screen librariesFrom_ = Screen::Main;  // the same for the libraries
     int startPage_ = 0;       // list page for the next draw of a new screen
     // Download of the description and the cover of one book. The thread holds it too, so it may
     // outlive the application object.

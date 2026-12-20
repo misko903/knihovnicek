@@ -259,6 +259,8 @@ void App::buildRows() {
             rows_.push_back({T("search"), catalogLabel(settings_.catUrl), [this] { openSearch(); }, Icon::Search});
             std::string loansNote = quotaText(quota_);
             if (soon > 0) loansNote += (loansNote.empty() ? "" : " · ") + Tf("expiring_n", soon);
+            if (!settings_.savedLibraries.empty())
+                rows_.push_back({T("my_libraries"), "", [this] { showLibraries(); }, Icon::Key});
             rows_.push_back({T("my_loans"), loansNote,
                              [this] { openLoans(); }, Icon::Books});
             int saved = static_cast<int>(later_.of(settings_.catUrl).size());
@@ -312,7 +314,7 @@ void App::buildRows() {
                 std::string name = catalogName(settings_.catUrl);
                 rows_.push_back({T("cat_url"),
                                  settings_.catUrl.empty() ? T("unset") : name.empty() ? settings_.catUrl : name,
-                                 [this] { chooseCatalog(); }, Icon::Search});
+                                 [this] { showLibraries(); }, Icon::Search});
             }
             if (!settings_.searchOnly()) {  // no password there: the app does not log in
                 bool card = settings_.dawinci();
@@ -402,6 +404,42 @@ void App::buildRows() {
                 rows_.push_back(row);
             }
             break;
+        case Screen::Libraries: {
+            auto library = [this](const std::string& url, bool dawinci, const std::string& sub, Icon icon) {
+                const std::string name = catalogName(url).empty() ? url : catalogName(url);
+                const bool known = !catalogName(url).empty();
+                Row row{name, sub, [this, url, known, dawinci] {
+                            if (url == settings_.catUrl) {
+                                back();
+                                return;
+                            }
+                            screen_ = librariesFrom_;
+                            startPage_ = 0;
+                            pager_.reset();
+                            if (known) saveKnownCatalog(url);
+                            else saveCatalog(url, dawinci);
+                        }, icon, nullptr};
+                row.hold = [this, url, name] {
+                    popupMenu(name, {{1, T("library_forget")}}, lastTapX_, lastTapY_, [this, url](int index) {
+                        if (index == 1) {
+                            const bool chosen = url == settings_.catUrl;
+                            settings_.forgetLibrary(url);
+                            if (chosen) leaveCatalog();
+                            saveSettings();
+                            appLog("library forgotten");
+                        }
+                        if (settings_.savedLibraries.empty() && settings_.catUrl.empty()) show(librariesFrom_);
+                        else draw();
+                    });
+                };
+                rows_.push_back(row);
+            };
+            if (!settings_.catUrl.empty())
+                library(settings_.catUrl, settings_.catDawinci, T("library_chosen"), Icon::Check);
+            for (const SavedLibrary& l : settings_.savedLibraries) library(l.url, l.dawinci, "", Icon::Search);
+            rows_.push_back({T("library_add"), "", [this] { chooseCatalog(); }, Icon::Plus});
+            break;
+        }
         case Screen::Detail:
         case Screen::Address:
             break;  // no rows, see drawDetail() and drawAddress()
@@ -485,6 +523,7 @@ void App::draw() {
                         : screen_ == Screen::Later    ? T("for_later")
                         : screen_ == Screen::Detail   ? T("book_info")
                         : screen_ == Screen::Address  ? T("address_title")
+                        : screen_ == Screen::Libraries ? T("my_libraries")
                                                       : T("title");
     SetFont(titleFont, BLACK);
     int tx = margin_;
@@ -810,6 +849,9 @@ void App::back() {
             break;
         case Screen::Detail:
             closeDetail();
+            break;
+        case Screen::Libraries:
+            show(librariesFrom_);
             break;
         case Screen::Address:
             startPage_ = addressPage_;
@@ -1428,8 +1470,8 @@ void App::confirmLogout() {
     dialog(ICON_QUESTION, text, T("cancel"), T("forget"), nullptr,
            [this](int button) {
                if (button == 2) {
-                   settings_.email.clear();
-                   settings_.password.clear();
+                   settings_.forgetLogins();
+                   katalog_.reset();
                    palmSession_->clear();
                    settings_.searchHistory.clear();
                    later_.clear();
@@ -1879,6 +1921,15 @@ const size_t MAX_FOUND_LIBRARIES = 12;  // what one menu shows well
 std::string menuMark(bool current, const std::string& text) { return (current ? "• " : "") + text; }
 }  // namespace
 
+void App::showLibraries() {
+    if (settings_.savedLibraries.empty() && settings_.catUrl.empty()) {
+        chooseCatalog();
+        return;
+    }
+    librariesFrom_ = screen_;
+    show(Screen::Libraries);
+}
+
 // The libraries are too many for one menu: find one by its town, or go through the regions.
 void App::chooseCatalog() {
     const std::string& url = settings_.catUrl;
@@ -2005,12 +2056,21 @@ void App::detectCatalog(const CatalogUrl& u) {
         });
 }
 
-void App::saveCatalog(const std::string& url, bool dawinci) {
-    settings_.setCatalog(url, dawinci);
+void App::leaveCatalog() {
     katalog_.reset();      // the system may be another one at the same address
     quota_ = LoanQuota();  // loans of the other library
     pending_.clear();
+}
+
+void App::saveCatalog(const std::string& url, bool dawinci) {
+    settings_.setCatalog(url, dawinci);
+    leaveCatalog();
     saveSettings();
+    if (screen_ == Screen::Libraries) {  // a library has just been added there
+        const bool askLogin = !settings_.searchOnly() && !settings_.catWebOnly && !settings_.hasCatLogin();
+        screen_ = askLogin ? Screen::Settings : librariesFrom_;  // its password is entered in Settings
+        pager_.reset();
+    }
     appLog("catalog: %s%s", url.c_str(), settings_.dawinci() ? " (DaWinci)" : "");
     if (settings_.catWebOnly) showAddress(Tf("cat_web_only", settings_.catUrl.c_str()), settings_.catUrl);
     else draw();

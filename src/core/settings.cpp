@@ -50,10 +50,42 @@ CatalogUrl Settings::catalog() const {
 }
 
 void Settings::setCatalog(const std::string& url, bool dawinci) {
-    if (url != catUrl) catCard.clear();
+    if (url != catUrl) {
+        // one chosen by mistake, without a login, is not worth keeping
+        const bool keep = !catUrl.empty() && (!catCard.empty() || !catPassword.empty() || searchOnly() || catWebOnly);
+        SavedLibrary former{catUrl, catCard, catPassword, catDawinci}, next;
+        auto& list = savedLibraries;
+        for (const SavedLibrary& l : list)
+            if (l.url == url) next = l;
+        list.erase(std::remove_if(list.begin(), list.end(), [&url](const SavedLibrary& l) { return l.url == url; }),
+                   list.end());
+        if (keep) list.insert(list.begin(), former);
+        if (list.size() > SAVED_LIBRARIES_SIZE) list.resize(SAVED_LIBRARIES_SIZE);
+        catCard = next.card;
+        catPassword = next.password;
+    }
     catUrl = url;
     catDawinci = dawinci;
     catWebOnly = catalogWebOnly(url);
+}
+
+void Settings::forgetLibrary(const std::string& url) {
+    auto& list = savedLibraries;
+    list.erase(std::remove_if(list.begin(), list.end(), [&url](const SavedLibrary& l) { return l.url == url; }),
+               list.end());
+    if (url != catUrl) return;
+    catUrl.clear();
+    catCard.clear();
+    catPassword.clear();
+    catDawinci = catWebOnly = false;
+}
+
+void Settings::forgetLogins() {
+    email.clear();
+    password.clear();
+    catCard.clear();
+    catPassword.clear();
+    savedLibraries.clear();
 }
 
 bool Settings::syncCatalog() {
@@ -97,6 +129,13 @@ bool Settings::parse(const std::string& text) {
         else if (key == "cat_web_only") catWebOnly = value == "1";
         else if (key == "cat_limit") catLimit = static_cast<int>(std::strtol(value.c_str(), nullptr, 10));
         else if (key == "cat_limit_url") catLimitUrl = value;
+        else if (key == "saved_library") {  // one line for each: the fields, escaped, on lines of their own
+            std::istringstream fields(value);
+            std::string f[4];
+            for (std::string& field : f) std::getline(fields, field);
+            SavedLibrary l{unescape(f[0]), unescape(f[1]), unescape(f[2]), f[3] == "1"};
+            if (!l.url.empty() && savedLibraries.size() < SAVED_LIBRARIES_SIZE) savedLibraries.push_back(l);
+        }
         else if (key == "search_history") {
             std::istringstream items(value);
             std::string q;
@@ -114,7 +153,11 @@ bool Settings::parse(const std::string& text) {
 std::string Settings::serialize() const {
     std::string history;
     for (const auto& q : searchHistory) history += (history.empty() ? "" : "\n") + q;
-    return "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
+    std::string saved;
+    for (const SavedLibrary& l : savedLibraries)
+        saved += "saved_library=" + escape(escape(l.url) + "\n" + escape(l.card) + "\n" + escape(l.password) + "\n" +
+                                           (l.dawinci ? "1" : "0")) + "\n";
+    return saved + "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
            "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
            "\nlibraries_checked=" + std::to_string(librariesChecked) +
            "\nloans_updated=" + std::to_string(loansUpdated) +
