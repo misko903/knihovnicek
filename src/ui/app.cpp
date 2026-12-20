@@ -232,6 +232,7 @@ App::App() : store_(diskFs()) {
     if (readFile(SETTINGS_PATH, text)) settings_.parse(text);
     if (readFile(BOOKS_PATH, text) && !store_.load(text)) appLog("books file broken, starting empty");
     if (readFile(LATER_PATH, text) && !later_.load(text)) appLog("list for later broken, starting empty");
+    loadLibraries();
 }
 
 App::~App() = default;
@@ -322,6 +323,7 @@ void App::buildRows() {
                                  draw();
                              },
                              Icon::Update});
+            rows_.push_back({T("libraries_refresh"), "", [this] { refreshLibraries(); }, Icon::Update});
             rows_.push_back({T("auto_download"), settings_.autoDownload ? T("on") : T("off"),
                              [this] {
                                  settings_.autoDownload = !settings_.autoDownload;
@@ -1349,7 +1351,8 @@ void App::newFolder() {
 
 // --- updates ------------------------------------------------------------------------------
 
-// Automatic check: at most once a day, only when enabled and for release builds. At start
+// Automatic check of the version and of the list of libraries: at most once a day, only when enabled and for
+// release builds. At start
 // (connect == true) it switches Wi-Fi on quietly when needed; otherwise only when already online.
 void App::maybeCheckUpdate(bool connect) {
     if (!settings_.autoUpdate || updateThread_.joinable() || !isReleaseVersion(KN_VERSION) ||
@@ -1367,16 +1370,22 @@ void App::maybeCheckUpdate(bool connect) {
     }
     appLog("update: automatic check");
     updateDone_ = false;
-    updateThread_ = std::thread([this] {
+    const long long serial = librariesSerial_;
+    updateThread_ = std::thread([this, serial] {
         Http http;
         Release rel;
-        std::string err;
+        LibrariesDownload libraries;
+        std::string err, librariesErr;
         bool ok = fetchRelease(http, rel, err);
+        LibrariesCheck check = fetchLibraries(http, serial, updateKeys(), libraries, librariesErr);
         {
             std::lock_guard<std::mutex> lock(updateMutex_);
             updateOk_ = ok;
             updateRelease_ = rel;
             updateErr_ = err;
+            librariesCheck_ = check;
+            librariesNew_ = libraries;
+            librariesErr_ = librariesErr;
         }
         updateDone_ = true;
     });
@@ -1397,6 +1406,10 @@ void App::pollUpdateCheck() {
         ok = updateOk_;
         rel = updateRelease_;
         if (!ok) appLog("update: check failed: %s", updateErr_.c_str());
+        if (librariesCheck_ == LibrariesCheck::Updated && librariesNew_.list.serial > librariesSerial_)
+            useLibraries(librariesNew_);
+        else if (librariesCheck_ == LibrariesCheck::Failed) appLog("libraries: check failed: %s", librariesErr_.c_str());
+        librariesNew_ = LibrariesDownload();
     }
     if (!ok) return;  // try again next time
     settings_.updateChecked = now();
@@ -1427,6 +1440,55 @@ void App::checkUpdateNow() {
             if (!isNewer(rel->version, KN_VERSION)) info(ICON_INFORMATION, Tf("up_to_date", KN_VERSION));
             else if (rel->url.empty()) info(ICON_INFORMATION, Tf("update_no_file", rel->version.c_str()));
             else offerUpdate(*rel);
+        });
+}
+
+void App::loadLibraries() {
+    LibraryList list;
+    parseLibraries(builtInLibrariesJson(), list);
+    librariesSerial_ = list.serial;
+    std::string json, minisig;
+    // an older list than the built-in one is left from before an update of the application
+    if (readFile(LIBRARIES_PATH, json) && readFile(LIBRARIES_SIGNATURE_PATH, minisig) &&
+        openLibraries(json, minisig, updateKeys(), librariesSerial_, list)) {
+        librariesSerial_ = list.serial;
+        setKnownCatalogs(std::move(list.catalogs));
+    }
+    appLog("libraries: list %lld, %d libraries", librariesSerial_, static_cast<int>(knownCatalogs().size()));
+}
+
+void App::useLibraries(const LibrariesDownload& d) {
+    makeDirs(CONFIG_DIR);
+    if (!writeFileAtomic(LIBRARIES_PATH, d.json) || !writeFileAtomic(LIBRARIES_SIGNATURE_PATH, d.minisig))
+        appLog("libraries: cannot save %s", LIBRARIES_PATH);  // used until the application exits
+    librariesSerial_ = d.list.serial;
+    setKnownCatalogs(d.list.catalogs);
+    appLog("libraries: new list %lld, %d libraries", librariesSerial_, static_cast<int>(d.list.catalogs.size()));
+}
+
+void App::refreshLibraries() {
+    if (!online()) return;
+    auto found = std::make_shared<LibrariesDownload>();
+    auto check = std::make_shared<LibrariesCheck>(LibrariesCheck::Failed);
+    const long long serial = librariesSerial_;
+    run(T("libraries_checking"),
+        [found, check, serial](Task& t, std::string& err) {
+            Http http;
+            http.setCancel(&t.cancel);
+            *check = fetchLibraries(http, serial, updateKeys(), *found, err);
+            return *check != LibrariesCheck::Failed;
+        },
+        [this, found, check](bool ok, const std::string& err) {
+            // the automatic check may have brought the same list meanwhile
+            const bool updated = ok && *check == LibrariesCheck::Updated && found->list.serial > librariesSerial_;
+            if (updated) useLibraries(*found);
+            draw();
+            if (!ok) {
+                if (err != "cancelled") error(err);
+                return;
+            }
+            info(ICON_INFORMATION, updated ? Tf("libraries_updated", static_cast<int>(knownCatalogs().size()))
+                                           : std::string(T("libraries_current")));
         });
 }
 

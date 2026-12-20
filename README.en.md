@@ -54,7 +54,8 @@ restarting the e-reader; so does a new icon after the application is updated.
 | Folder | where books are downloaded; `Knihovnicek` in the internal memory by default |
 | Download new loans at start | after start it connects to Wi-Fi and downloads new loans (off by default) |
 | Delete expired books at start | after start it deletes the files of expired loans (off by default) |
-| Check for updates automatically | once a day at start it looks for a new version and offers to install it; only a version signed by the author is installed (on by default) |
+| Check for updates automatically | once a day at start it looks for a new version and offers to install it; only a version signed by the author is installed. It also quietly refreshes the list of libraries when it has changed (on by default) |
+| Refresh the list of libraries | downloads the latest list right away, for example when the automatic check is off |
 
 Changing the folder does not move books you already have – they stay where they
 are and can still be opened and deleted from the application.
@@ -89,6 +90,13 @@ Only e-books that can be borrowed are shown (no audiobooks or printed books).
 At **My loans**, in the search results and before borrowing, the application shows how many
 e-books you have borrowed out of the library's limit (e.g. “borrowed 1 of 10”). It reads the limit and your loans from the catalogue when
 it downloads loans, so it needs the library password.
+
+### The list of libraries
+
+The list of libraries is kept in the e-reader and works without the internet. Once a day Knihovníček quietly
+checks GitHub for a newer one and accepts only a list signed by the author, so new libraries arrive without
+an update of the application. Nothing about you or your library is sent to GitHub.
+To switch the check off, use **Check for updates automatically** in Settings.
 
 ### Tested e-readers
 
@@ -464,7 +472,7 @@ On Windows without a compiler: `python tools/hosttest.py` (needs `pip install zi
 
 The e-reader application is built in GitHub Actions with the official
 [PocketBook SDK](https://github.com/pocketbook/SDK_6.3.0) (branch 6.5, B288 toolchain).
-A release is made by pushing a `vX.Y.Z` tag.
+A release is made by pushing a `vX.Y.Z` tag. The list of libraries changes without a release, see [docs/kniznice.md](docs/kniznice.md) (in Slovak).
 
 ## License
 

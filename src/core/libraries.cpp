@@ -13,6 +13,9 @@
 
 namespace kn {
 
+const char* const LIBRARIES_PATH = "/mnt/ext1/system/config/knihovnicek-kniznice.json";
+const char* const LIBRARIES_SIGNATURE_PATH = "/mnt/ext1/system/config/knihovnicek-kniznice.json.minisig";
+
 namespace {
 
 const char* const BUILT_IN[] = {

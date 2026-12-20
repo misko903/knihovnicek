@@ -8,6 +8,9 @@
 
 namespace kn {
 
+extern const char* const LIBRARIES_PATH;  // the downloaded list in the reader ...
+extern const char* const LIBRARIES_SIGNATURE_PATH;  // ... and its signature, checked at every start
+
 struct LibraryList {
     long long serial = 0;  // grows with every published list
     std::vector<KnownCatalog> catalogs;

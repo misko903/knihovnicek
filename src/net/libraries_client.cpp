@@ -18,7 +18,7 @@ bool get(Http& http, const std::string& url, std::string& body, std::string& err
         return false;
     }
     if (r.body.size() > MAX_SIZE) {
-        err = "invalid download";
+        err = "bad libraries";
         return false;
     }
     body = std::move(r.body);
@@ -33,14 +33,14 @@ LibrariesCheck fetchLibraries(Http& http, long long current, const std::vector<s
     if (!get(http, std::string(LIBRARIES_URL) + ".minisig", d.minisig, err)) return LibrariesCheck::Failed;
     const long long serial = signedSerial(d.minisig);
     if (serial < 0) {
-        err = "invalid download";
+        err = "bad libraries";
         return LibrariesCheck::Failed;
     }
     if (serial <= current) return LibrariesCheck::Current;
     if (!get(http, LIBRARIES_URL, d.json, err)) return LibrariesCheck::Failed;
     // also when GitHub's cache gives only one of the two files in the new version: the next check succeeds
     if (!openLibraries(d.json, d.minisig, keys, current, d.list)) {
-        err = "bad signature";
+        err = "bad libraries";
         return LibrariesCheck::Failed;
     }
     out = std::move(d);

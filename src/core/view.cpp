@@ -83,6 +83,7 @@ std::string errorText(const std::string& err) {
     if (err == "pending") return T("pending");
     if (err == "bad signature") return T("err_update_signature");
     if (err == "invalid download") return T("err_update_file");
+    if (err == "bad libraries") return T("err_libraries");
     if (curl == 28) return T("timeout");
     if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_server");
     if (curl == 35 || curl == 51 || curl == 53 || curl == 58 || curl == 60 || curl == 77 || curl == 83)

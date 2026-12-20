@@ -54,7 +54,8 @@ rovnako aj nová ikona po aktualizácii aplikácie.
 | Priečinok | kam sa sťahujú knihy; predvolene `Knihovnicek` vo vnútornej pamäti |
 | Sťahovať nové výpožičky pri spustení | po spustení sa pripojí na Wi-Fi a stiahne nové výpožičky (predvolene vypnuté) |
 | Mazať prepadnuté knihy pri spustení | po spustení zmaže súbory výpožičiek, ktorým skončila lehota (predvolene vypnuté) |
-| Kontrolovať aktualizácie automaticky | raz denne pri spustení zistí, či je nová verzia, a ponúkne jej inštaláciu; nainštaluje len verziu podpísanú autorom (predvolene zapnuté) |
+| Kontrolovať aktualizácie automaticky | raz denne pri spustení zistí, či je nová verzia, a ponúkne jej inštaláciu; nainštaluje len verziu podpísanú autorom. Zároveň potichu obnoví zoznam knižníc, ak sa zmenil (predvolene zapnuté) |
+| Obnoviť zoznam knižníc | stiahne najnovší zoznam hneď, napríklad keď je automatická kontrola vypnutá |
 
 Pri zmene priečinka sa už stiahnuté knihy nepresúvajú – zostanú tam, kde sú, a
 dajú sa z aplikácie ďalej otvárať aj mazať.
@@ -90,6 +91,13 @@ Zobrazujú sa len e-knihy, ktoré sa dajú požičať (audioknihy a tlačené kn
 Pri **Moje výpožičky**, vo výsledkoch hľadania a pred požičaním aplikácia ukáže, koľko e-kníh máte
 požičaných z limitu knižnice (napr. „požičané 1 z 10“). Limit aj počet výpožičiek zisťuje z katalógu pri sťahovaní
 výpožičiek, preto potrebuje heslo do knižnice.
+
+### Zoznam knižníc
+
+Zoznam knižníc je uložený v čítačke a funguje aj bez internetu. Raz denne sa Knihovníček potichu pozrie
+na GitHub, či nie je novší, a stiahne len zoznam podpísaný autorom. Nové knižnice tak pribúdajú
+bez aktualizácie aplikácie. Na GitHub sa pritom neposielajú žiadne údaje o vás ani o vašej knižnici.
+Kontrolu vypnete v Nastaveniach cez **Kontrolovať aktualizácie automaticky**.
 
 ### Otestované čítačky
 
@@ -467,7 +475,7 @@ Na Windows bez kompilátora: `python tools/hosttest.py` (potrebuje `pip install 
 
 Aplikácia pre čítačku sa kompiluje v GitHub Actions oficiálnym
 [PocketBook SDK](https://github.com/pocketbook/SDK_6.3.0) (vetva 6.5, toolchain B288).
-Vydanie vznikne pushnutím tagu `vX.Y.Z`.
+Vydanie vznikne pushnutím tagu `vX.Y.Z`. Zoznam knižníc sa mení bez vydania, pozri [docs/kniznice.md](docs/kniznice.md).
 
 ## Licencia
 

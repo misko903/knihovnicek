@@ -14,6 +14,7 @@
 #include "icons.h"
 #include "katalog.h"
 #include "later.h"
+#include "libraries_client.h"
 #include "palm_session.h"
 #include "settings.h"
 #include "update.h"
@@ -149,6 +150,10 @@ private:
     void borrowFailed(bool posted, const std::string& err);
     void maybeCheckUpdate(bool connect);
     void checkUpdateNow();
+    // the list of libraries: the built-in one, or a newer one kept in the reader
+    void loadLibraries();
+    void useLibraries(const LibrariesDownload& d);  // keeps it and offers it from now on
+    void refreshLibraries();                        // from Settings; the automatic check is silent
     void offerUpdate(const Release& rel);
     void installUpdate(const Release& rel);
 
@@ -215,6 +220,10 @@ private:
     bool updateOk_ = false;
     Release updateRelease_;
     std::string updateErr_;
+    LibrariesCheck librariesCheck_ = LibrariesCheck::Failed;  // found by the same thread, under updateMutex_
+    LibrariesDownload librariesNew_;
+    std::string librariesErr_;
+    long long librariesSerial_ = 0;  // of the list in use
     int width_ = 0, height_ = 0, headerH_ = 0, footerH_ = 0, rowH_ = 0, margin_ = 0;
 };
 

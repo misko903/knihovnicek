@@ -223,3 +223,9 @@ TEST(book_count) {
     CHECK_EQ(kn::bookCount(2), std::string("2 books"));
     kn::setLang("sk");
 }
+
+TEST(error_text_libraries) {  // not the text about an update of the application
+    kn::setLang("sk");
+    CHECK_EQ(kn::errorText("bad libraries"), std::string(kn::T("err_libraries")));
+    CHECK(kn::errorText("bad libraries") != "err_libraries");
+}

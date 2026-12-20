@@ -54,7 +54,8 @@ stejně tak i nová ikona po aktualizaci aplikace.
 | Složka | kam se stahují knihy; výchozí `Knihovnicek` ve vnitřní paměti |
 | Stahovat nové výpůjčky při spuštění | po spuštění se připojí k Wi-Fi a stáhne nové výpůjčky (výchozí vypnuto) |
 | Mazat prošlé knihy při spuštění | po spuštění smaže soubory výpůjček, kterým skončila lhůta (výchozí vypnuto) |
-| Kontrolovat aktualizace automaticky | jednou denně při spuštění zjistí, zda je nová verze, a nabídne její instalaci; nainstaluje jen verzi podepsanou autorem (výchozí zapnuto) |
+| Kontrolovat aktualizace automaticky | jednou denně při spuštění zjistí, zda je nová verze, a nabídne její instalaci; nainstaluje jen verzi podepsanou autorem. Zároveň potichu obnoví seznam knihoven, pokud se změnil (výchozí zapnuto) |
+| Obnovit seznam knihoven | stáhne nejnovější seznam hned, například když je automatická kontrola vypnutá |
 
 Při změně složky se už stažené knihy nepřesouvají – zůstanou, kde jsou, a
 z aplikace je lze dál otevírat i mazat.
@@ -90,6 +91,13 @@ Zobrazují se jen e-knihy, které lze vypůjčit (audioknihy a tištěné knihy 
 U **Moje výpůjčky**, ve výsledcích hledání a před půjčením aplikace ukáže, kolik e-knih máte
 vypůjčeno z limitu knihovny (např. „vypůjčeno 1 z 10“). Limit i počet výpůjček zjišťuje z katalogu při stahování
 výpůjček, proto potřebuje heslo do knihovny.
+
+### Seznam knihoven
+
+Seznam knihoven je uložený ve čtečce a funguje i bez internetu. Jednou denně se Knihovníček potichu podívá
+na GitHub, zda není novější, a stáhne jen seznam podepsaný autorem. Nové knihovny tak přibývají
+bez aktualizace aplikace. Na GitHub se přitom neposílají žádné údaje o vás ani o vaší knihovně.
+Kontrolu vypnete v Nastavení přes **Kontrolovat aktualizace automaticky**.
 
 ### Otestované čtečky
 
@@ -466,7 +474,7 @@ Na Windows bez kompilátoru: `python tools/hosttest.py` (potřebuje `pip install
 
 Aplikace pro čtečku se kompiluje v GitHub Actions oficiálním
 [PocketBook SDK](https://github.com/pocketbook/SDK_6.3.0) (větev 6.5, toolchain B288).
-Vydání vznikne pushnutím tagu `vX.Y.Z`.
+Vydání vznikne pushnutím tagu `vX.Y.Z`. Seznam knihoven se mění bez vydání, viz [docs/kniznice.md](docs/kniznice.md) (slovensky).
 
 ## Licence
 
