@@ -206,6 +206,8 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg/120px-CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg.png" height="20" alt="Český Krumlov"></a></td><td>Městská knihovna v Českém Krumlově</td><td>Tritius</td><td><code>https://ckrumlov.tritius.cz</code></td><td align="center">❔ not tried</td></tr>
 <tr></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Milevsko_znak.png"><img src="https://upload.wikimedia.org/wikipedia/commons/2/24/Milevsko_znak.png" height="20" alt="Milevsko"></a></td><td>Městská knihovna Milevsko</td><td>Koha</td><td><code>https://katalog.knihmil.cz</code></td><td align="center">⬇️ download only</td></tr>
+<tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Vsemyslice_znak.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Vsemyslice_znak.gif/120px-Vsemyslice_znak.gif" height="20" alt="Všemyslice"></a></td><td>Obecní knihovna Neznašov</td><td>ARL</td><td><code>https://neznasov.knihovnybudejovicka.cz/arl-reg</code></td><td align="center">⬇️ download only</td></tr>
 <tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/120px-CoA_Vimperk.png" height="20" alt="Vimperk"></a></td><td>Městská knihovna Vimperk</td><td>Tritius</td><td><code>https://vimperk.tritius.cz</code></td><td align="center"></td></tr>
@@ -408,7 +410,7 @@ The Czech union catalogue (CASLIN) is not in the application: it lists the colle
 
 Some Tritius catalogues check that you are not a robot before they search (a "Human Verification" page
 with a lamp and a slider). The e-reader cannot show it, so Knihovníček cannot search or borrow there.
-The ARL catalogues of Neznašov and České Budějovice have a similar check ("Making sure you're not a bot!"), which a browser passes by itself.
+The ARL catalogues of Neznašov and České Budějovice and the catalogue of Milevsko (Koha system) have a similar check ("Making sure you're not a bot!"), which a browser passes by itself.
 It still downloads the loans:
 
 1. Open your library's catalogue on a phone or computer and solve the check.

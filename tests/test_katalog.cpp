@@ -230,7 +230,7 @@ TEST(strip_query_drops_session_id) {
 
 TEST(known_catalogs) {
     const auto& list = kn::knownCatalogs();
-    CHECK_EQ(list.size(), size_t(82));
+    CHECK_EQ(list.size(), size_t(83));
     for (const auto& c : list) {
         kn::CatalogUrl u;
         CHECK(kn::parseCatalogUrl(c.url, u));
@@ -283,7 +283,7 @@ TEST(known_catalogs_by_region) {
 TEST(catalogs_behind_captcha_are_web_only) {
     int webOnly = 0;
     for (const auto& c : kn::knownCatalogs()) webOnly += c.webOnly;
-    CHECK_EQ(webOnly, 12);
+    CHECK_EQ(webOnly, 13);
     CHECK(kn::catalogWebOnly("https://ruzomberok.tritius.sk"));
     CHECK(kn::catalogWebOnly("https://tritius.kmo.cz"));
     CHECK(kn::catalogWebOnly("https://kolin.tritius.cz"));
@@ -292,6 +292,7 @@ TEST(catalogs_behind_captcha_are_web_only) {
     CHECK(!kn::catalogWebOnly("https://arl4.library.sk/arl-mal"));
     CHECK(kn::catalogWebOnly("https://neznasov.knihovnybudejovicka.cz/arl-reg"));
     CHECK(kn::catalogWebOnly("https://katalog.cbvk.cz/arl-cbvk"));
+    CHECK(kn::catalogWebOnly("https://katalog.knihmil.cz"));
     CHECK(!kn::catalogWebOnly("https://katalog.kjm.cz/arl-kjm"));
     CHECK(kn::catalogWebOnly("https://trebic.tritius.cz"));
     CHECK(!kn::catalogWebOnly("https://katalog.knihovnakv.cz"));

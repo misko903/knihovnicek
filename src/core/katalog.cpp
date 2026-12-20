@@ -117,6 +117,7 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 // (https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) says that it lends e-books.
 // In the system ARL the app only searches (arl.h). Also true there: Neznašov and České Budějovice (a robot check)
 // and Vyškov (does not show what can be borrowed until the reader logs in).
+// Milevsko: VuFind over Koha, which the app does not know; its results are behind a robot check too.
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
         // Bratislavský kraj
@@ -171,6 +172,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         // Jihočeský kraj
         {"Jihočeská vědecká knihovna v Českých Budějovicích", "https://katalog.cbvk.cz/arl-cbvk", true, "Jihočeský kraj"},
         {"Městská knihovna v Českém Krumlově", "https://ckrumlov.tritius.cz", false, "Jihočeský kraj"},
+        {"Městská knihovna Milevsko", "https://katalog.knihmil.cz", true, "Jihočeský kraj"},
         {"Obecní knihovna Neznašov", "https://neznasov.knihovnybudejovicka.cz/arl-reg", true, "Jihočeský kraj"},
         {"Městská knihovna Vimperk", "https://vimperk.tritius.cz", false, "Jihočeský kraj"},
         {"Městská knihovna Volyně", "https://volyne.tritius.cz", false, "Jihočeský kraj"},

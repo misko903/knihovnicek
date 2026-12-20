@@ -207,6 +207,8 @@ Overené adresy (november a december 2026). ✅ = otestované aj s aplikáciou v
 <tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg/120px-CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg.png" height="20" alt="Český Krumlov"></a></td><td>Městská knihovna v Českém Krumlově</td><td>Tritius</td><td><code>https://ckrumlov.tritius.cz</code></td><td align="center">❔ nevyskúšané</td></tr>
 <tr></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Milevsko_znak.png"><img src="https://upload.wikimedia.org/wikipedia/commons/2/24/Milevsko_znak.png" height="20" alt="Milevsko"></a></td><td>Městská knihovna Milevsko</td><td>Koha</td><td><code>https://katalog.knihmil.cz</code></td><td align="center">⬇️ len sťahovanie</td></tr>
+<tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Vsemyslice_znak.gif"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Vsemyslice_znak.gif/120px-Vsemyslice_znak.gif" height="20" alt="Všemyslice"></a></td><td>Obecní knihovna Neznašov</td><td>ARL</td><td><code>https://neznasov.knihovnybudejovicka.cz/arl-reg</code></td><td align="center">⬇️ len sťahovanie</td></tr>
 <tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:CoA_Vimperk.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/CoA_Vimperk.png/120px-CoA_Vimperk.png" height="20" alt="Vimperk"></a></td><td>Městská knihovna Vimperk</td><td>Tritius</td><td><code>https://vimperk.tritius.cz</code></td><td align="center"></td></tr>
@@ -411,7 +413,7 @@ Súborný katalóg ČR (CASLIN) v aplikácii nie je: eviduje fondy knižníc, ni
 
 Niektoré katalógy Tritius chcú pri hľadaní overiť, že nie ste robot (stránka „Human Verification“
 s lampou a posuvníkom). Čítačka ju nevie zobraziť, preto v nich Knihovníček nevyhľadáva ani nepožičiava.
-Podobnú kontrolu majú katalógy ARL knižníc Neznašov a České Budějovice („Making sure you're not a bot!“), v prehliadači prebehne sama.
+Podobnú kontrolu majú katalógy ARL knižníc Neznašov a České Budějovice a katalóg knižnice Milevsko (systém Koha) („Making sure you're not a bot!“), v prehliadači prebehne sama.
 Výpožičky z nich však stiahne:
 
 1. V mobile alebo počítači otvorte katalóg svojej knižnice a overenie vyriešte.
