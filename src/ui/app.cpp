@@ -14,6 +14,7 @@
 #include <ctime>
 #include <map>
 
+#include "arl.h"
 #include "cacert.h"
 #include "dawinci.h"
 #include "desktop.h"
@@ -2193,8 +2194,11 @@ void App::detailButton() {
         case BookAction::Borrow:
             if (settings_.searchOnly()) {
                 const bool portal = settings_.portal();
-                const std::string url = portal ? portalRecordUrl(settings_.catalog(), work_.palmId) : settings_.catUrl;
-                showAddress(Tf(portal ? "borrow_portal" : "borrow_on_web", url.c_str()), url);
+                const std::string url = portal ? portalRecordUrl(settings_.catalog(), work_.palmId)
+                                               : arlLoanUrl(settings_.catalog(), work_.workId);
+                std::string text = Tf(portal ? "borrow_portal" : "borrow_on_web", url.c_str());
+                if (!portal && url != settings_.catUrl) text += std::string("\n") + T("loan_link_beta");
+                showAddress(text, url);
                 return;
             }
             if (settings_.hasCatLogin()) {

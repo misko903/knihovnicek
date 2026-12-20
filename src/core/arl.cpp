@@ -171,6 +171,14 @@ std::string arlPageUrl(const CatalogUrl& u, const std::string& set, int page) {
     return resultsUrl(u) + "pg=" + std::to_string(page) + "&iset=" + set;
 }
 
+std::string arlLoanUrl(const CatalogUrl& u, long long workId) {
+    const Library l = library(u);
+    if (!*l.code || workId <= 0) return u.text();
+    std::string number = std::to_string(workId);
+    if (number.size() < 7) number.insert(0, 7 - number.size(), '0');  // "ruz_un_cat*0033810"
+    return u.text() + "/" + l.lang + "/ebook/?idx=" + l.code + "_" + l.base + "_cat*" + number;
+}
+
 SearchPage parseArlSearch(const std::string& html) {
     SearchPage page;
     page.total = -1;

@@ -413,11 +413,13 @@ an answer the application does not know, it shows that answer; check **My loans*
 
 You can search the libraries marked 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena in Brno, Liberec and Středočeská vědecká knihovna in Kladno) right on the e-reader, but the application cannot borrow there yet:
 
-1. Find the book in Knihovníček. The **Borrow** button shows the address of the catalogue and a QR code that opens it on a phone.
-2. On a phone or computer, log in to the catalogue and choose **Požičať si e-knihu / Půjčit si e-knihu** at the book.
+1. Find the book in Knihovníček. The **Borrow** button shows the address where the book is borrowed and a QR code that opens it on a phone.
+2. On a phone or computer, log in and confirm the loan. If the book is not shown, find it in the catalogue and choose **Požičať si e-knihu / Půjčit si e-knihu**.
 3. In Knihovníček, tap **Download new loans**.
 
 The application does not need the library password here.
+
+**Beta:** no reader with an account in these libraries has tried the direct link to the loan yet. If you have one, tell us in [Issues](../../issues) whether the right book was shown after logging in.
 
 ### Searching Knihovny.cz
 

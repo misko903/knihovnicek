@@ -173,3 +173,4 @@
 {"feedback_text", "Problems and suggestions can be written here (writing needs a GitHub account):\n%s\nPlease add the model of your e-reader, its firmware and your library.", "Problémy a nápady můžete napsat sem (k psaní je potřeba účet GitHub):\n%s\nUveďte prosím model čtečky, firmware a knihovnu.", "Problémy a nápady môžete napísať sem (na písanie treba účet GitHub):\n%s\nUveďte, prosím, model čítačky, firmvér a knižnicu."},
 {"decimal_point", ".", ",", ","},
 {"format_line", "Format: %s", "Formát: %s", "Formát: %s"},
+{"loan_link_beta", "Beta: the link should open this very book. If it is not shown after logging in, find it in the catalogue.", "Beta: odkaz má otevřít přímo tuto knihu. Pokud se po přihlášení neukáže, vyhledejte ji v katalogu.", "Beta: odkaz má otvoriť priamo túto knihu. Ak sa po prihlásení neukáže, vyhľadajte ju v katalógu."},

@@ -415,9 +415,11 @@ než aplikace zná, ukáže její odpověď; pak se nejdřív podívejte do **M�
 
 V knihovnách se značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Brně, Liberec a Středočeská vědecká knihovna v Kladně) najdete e-knihy přímo ve čtečce, půjčit je však aplikace zatím neumí:
 
-1. V Knihovníčku si knihu vyhledejte. Tlačítko **Půjčit** ukáže adresu katalogu a QR kód, kterým ji otevřete v mobilu.
-2. V mobilu nebo počítači se do katalogu přihlaste a u knihy zvolte **Půjčit si e-knihu / Požičať si e-knihu**.
+1. V Knihovníčku si knihu vyhledejte. Tlačítko **Půjčit** ukáže adresu, kde se kniha půjčuje, a QR kód, kterým ji otevřete v mobilu.
+2. V mobilu nebo počítači se přihlaste a půjčení potvrďte. Pokud se kniha neukáže, vyhledejte ji v katalogu a zvolte **Půjčit si e-knihu / Požičať si e-knihu**.
 3. V Knihovníčku ťukněte na **Stáhnout nové výpůjčky**.
+
+**Beta:** odkaz přímo na půjčení knihy zatím nevyzkoušel žádný čtenář s kontem v těchto knihovnách. Pokud ho máte, napište nám do [Issues](../../issues), zda se po přihlášení ukázala správná kniha.
 
 Heslo do knihovny aplikace v tomto případě nepotřebuje.
 

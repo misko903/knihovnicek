@@ -18,6 +18,10 @@ std::string arlSearchUrl(const CatalogUrl& u, const std::string& query);
 std::string parseArlSet(const std::string& html);
 std::string arlPageUrl(const CatalogUrl& u, const std::string& set, int page);
 
+// The page where the reader logs in and borrows the e-book, the same one as its link in the catalogue; the
+// catalogue itself when the numbering of its records is not known (a custom address).
+std::string arlLoanUrl(const CatalogUrl& u, long long workId);
+
 // total is -1 when the html is not a list of results.
 SearchPage parseArlSearch(const std::string& html);
 

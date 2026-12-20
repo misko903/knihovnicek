@@ -187,3 +187,25 @@ TEST(client_arl_never_sends_the_password) {
     CHECK(!k.loanQuota(-1, q, err));
     CHECK(n.calls.empty());
 }
+
+// The addresses made by the app are those the catalogues themselves link to.
+TEST(arl_loan_address_is_the_link_of_the_catalogue) {
+    const char* const pages[][2] = {{RUZ, "katalog-arl-ruzinov.html"},
+                                    {MAL, "katalog-arl-malacky.html"},
+                                    {"https://katalog.kjm.cz/arl-kjm", "katalog-arl-brno.html"},
+                                    {"https://ipac.kvkli.cz/arl-li", "katalog-arl-liberec.html"},
+                                    {"https://ipac.svkkl.cz/arl-kl", "katalog-arl-kladno.html"}};
+    for (const auto& p : pages) {
+        const std::string html = page(p[1]);
+        int ebooks = 0;
+        for (const kn::Work& w : kn::parseArlSearch(html).works) {
+            if (!w.ebook) continue;
+            ++ebooks;
+            CHECK(html.find("href=\"" + kn::arlLoanUrl(at(p[0]), w.workId) + "&amp;") != std::string::npos);
+        }
+        CHECK(ebooks > 0);
+    }
+    CHECK_EQ(kn::arlLoanUrl(at(RUZ), 52248), std::string("https://www.library.sk/arl-ruz/sk/ebook/?idx=ruz_un_cat*0052248"));
+    CHECK_EQ(kn::arlLoanUrl(at("https://www.library.sk/arl-xyz"), 5), std::string("https://www.library.sk/arl-xyz"));
+    CHECK_EQ(kn::arlLoanUrl(at(RUZ), 0), std::string(RUZ));
+}
