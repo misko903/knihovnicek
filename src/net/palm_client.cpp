@@ -4,6 +4,7 @@
 #include <ctime>
 #include <utility>
 
+#include "dawinci.h"
 #include "katalog.h"
 #include "view.h"
 
@@ -109,13 +110,33 @@ bool PalmClient::downloadAgain(const Book& b, const std::string& dir, const std:
     return pause() && download(b, dir, filename, err);
 }
 
+namespace {
+// A public page; a missing one (404) is an answer too.
+bool publicPage(Http& http, const std::string& url, HttpResponse& r, std::string& err) {
+    if (!http.request("GET", url, {}, "", 10, r, err)) return false;
+    if (r.code == 200 || r.code == 404) return true;
+    err = "HTTP " + std::to_string(r.code);
+    return false;
+}
+}  // namespace
+
+bool fetchFormats(Http& http, long long palmId, const std::string& recordUrl, std::string& formats, std::string& err) {
+    formats = NO_FORMATS;
+    HttpResponse r;
+    if (palmId <= 0 && !recordUrl.empty()) {
+        if (!publicPage(http, recordUrl, r, err)) return false;
+        if (r.code == 200) palmId = parseDwPalmId(r.body);
+    }
+    if (palmId <= 0) return true;
+    if (!publicPage(http, bookPageUrl(palmId), r, err)) return false;
+    const std::string found = r.code == 200 ? parseFormats(r.body) : "";
+    if (!found.empty()) formats = found;
+    return true;
+}
+
 bool fetchFormats(Http& http, const Rent& rent, std::string& formats, std::string& err) {
     HttpResponse r;
-    if (!http.request("GET", bookPageUrl(rent.palmId), {}, "", 10, r, err)) return false;
-    if (r.code != 200 && r.code != 404) {
-        err = "HTTP " + std::to_string(r.code);
-        return false;
-    }
+    if (!publicPage(http, bookPageUrl(rent.palmId), r, err)) return false;
     formats = r.code == 200 && sameTitle(parsePageTitle(r.body), rent.title) ? parseFormats(r.body) : "";
     if (formats.empty()) formats = NO_FORMATS;
     return true;

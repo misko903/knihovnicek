@@ -281,6 +281,16 @@ TEST(connection_errors) {
     CHECK_EQ(kn::errorText("curl 35: x"), std::string(kn::T("err_tls")));
 }
 
+TEST(work_subtitle) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::workSubtitle(false, "", ""), std::string(""));
+    CHECK_EQ(kn::workSubtitle(false, "", "A. Autor"), std::string("A. Autor"));
+    CHECK_EQ(kn::workSubtitle(false, kn::NO_FORMATS, "A. Autor"), std::string("A. Autor"));
+    CHECK_EQ(kn::workSubtitle(false, "EPUB, PDF", "A. Autor"), std::string("EPUB, PDF · A. Autor"));
+    CHECK_EQ(kn::workSubtitle(false, "PDF", ""), std::string("PDF"));
+    CHECK_EQ(kn::workSubtitle(true, "PDF", "A. Autor"), kn::T("borrowed_mark") + std::string(" · PDF · A. Autor"));
+}
+
 TEST(book_format_with_the_size_of_the_loan) {
     kn::setLang("sk");
     kn::Book b;

@@ -92,6 +92,13 @@ std::string withFormats(const std::string& title, const std::string& formats) {
     return formats.empty() || formats == NO_FORMATS ? title : title + " (" + formats + ")";
 }
 
+std::string workSubtitle(bool borrowed, const std::string& formats, const std::string& authors) {
+    std::string s = borrowed ? T("borrowed_mark") : "";
+    for (const std::string& part : {formats == NO_FORMATS ? std::string() : formats, authors})
+        if (!part.empty()) s += (s.empty() ? "" : " · ") + part;
+    return s;
+}
+
 std::string bookStatus(const BookStore& store, const Book& b, long long now) {
     std::string s = store.fileExists(b) ? T("downloaded") : T("not_downloaded");
     long long end = 0;

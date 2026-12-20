@@ -97,7 +97,8 @@ výpůjček, proto potřebuje heslo do knihovny.
 otevřete kdykoli. Pokud je Wi-Fi zapnutá, seznam se při prvním otevření po spuštění aplikace obnoví; jinak ťukněte na
 **Obnovit výpůjčky** (je u toho i čas poslední aktualizace).
 
-U knihy vidíte i **formát** (EPUB nebo PDF). Před půjčením je to nabídka Palmknihy, u více formátů například „EPUB, PDF“.
+U knihy vidíte i **formát** (EPUB nebo PDF). Před půjčením, i ve výsledcích hledání, je to nabídka
+Palmknihy, u více formátů například „EPUB, PDF“; velikost souboru tehdy Palmknihy neuvádějí.
 Po půjčení ukazuje seznam výpůjček formát a **velikost souboru**, který dostanete, ještě před stažením, například
 „PDF 19,4 MB“. Formát výpůjčky určují Palmknihy, v aplikaci se vybrat nedá.
 

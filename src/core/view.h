@@ -49,6 +49,9 @@ std::string formatCounts(const std::vector<std::string>& filenames);
 // "Kniha (PDF)"; the title alone when the formats are not known.
 std::string withFormats(const std::string& title, const std::string& formats);
 
+// Under the title of a book of the library: "borrowed · EPUB, PDF · Author"; long author lists get cut, so they are last.
+std::string workSubtitle(bool borrowed, const std::string& formats, const std::string& authors);
+
 // "downloaded · until 08.12.2026 · EPUB 1.2 MB", "not downloaded · expired"...
 std::string bookStatus(const BookStore& store, const Book& b, long long now);
 

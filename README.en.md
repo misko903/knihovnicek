@@ -96,8 +96,8 @@ it downloads loans, so it needs the library password.
 can be opened at any time. With Wi-Fi on, the list is refreshed the first time you open it after starting the application; otherwise
 tap **Refresh loans** (the time of the last update is shown there).
 
-The **format** (EPUB or PDF) is shown too. Before borrowing it is what Palmknihy offers, with more formats for example
-“EPUB, PDF”. Once borrowed, the list of loans shows the format and **size of the file** you will get even before the download,
+The **format** (EPUB or PDF) is shown too. Before borrowing, also in the search results, it is what
+Palmknihy offers, with more formats for example “EPUB, PDF”; Palmknihy does not state the file size then. Once borrowed, the list of loans shows the format and **size of the file** you will get even before the download,
 for example “PDF 19.4 MB”. Palmknihy decides the format of a loan; it cannot be chosen in the application.
 
 ### More libraries

@@ -260,6 +260,33 @@ void App::buildFolderRows() {
     }
 }
 
+void App::drawRow(int index) {
+    const Row& row = rows_[index];
+    int y = headerH_ + (index - pager_->first()) * rowH_;
+    int x = margin_;
+    if (row.icon != Icon::None) {
+        int s = rowH_ / 2;
+        drawIcon(row.icon, margin_, y + (rowH_ - s) / 2, s, BLACK);
+        x = margin_ + s + margin_ / 1;
+    }
+    int w = width_ - x - margin_;
+    if (row.subtitle.empty()) {
+        SetFont(rowFont, row.action ? BLACK : DGRAY);
+        DrawTextRect(x, y, w, rowH_, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+    } else if (row.wrap) {  // the title may take two lines
+        SetFont(rowFont, BLACK);
+        DrawTextRect(x, y + rowH_ / 20, w, rowH_ * 13 / 20, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE);
+        SetFont(subFont, DGRAY);
+        DrawTextRect(x, y + rowH_ * 7 / 10, w, rowH_ / 4, row.subtitle.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+    } else {
+        SetFont(row.bold ? boldFont : rowFont, BLACK);
+        DrawTextRect(x, y + rowH_ / 10, w, rowH_ / 2, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+        SetFont(subFont, DGRAY);
+        DrawTextRect(x, y + rowH_ / 2, w, rowH_ * 2 / 5, row.subtitle.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+    }
+    DrawLine(margin_, y + rowH_ - 1, width_ - margin_, y + rowH_ - 1, LGRAY);
+}
+
 void App::draw() {
     if (task_) return;  // the system progress window is on top
     width_ = ScreenWidth();
@@ -276,6 +303,7 @@ void App::draw() {
         return;
     }
 
+    takeFormats();
     buildRows();
     // the main menu always fits on one page
     if (screen_ == Screen::Main && !rows_.empty())
@@ -315,32 +343,7 @@ void App::draw() {
     if (screen_ == Screen::Detail) drawDetail();
     if (screen_ == Screen::Address) drawAddress();
     int first = pager_->first();
-    for (int r = 0; r < pager_->perPage() && first + r < static_cast<int>(rows_.size()); ++r) {
-        const Row& row = rows_[first + r];
-        int y = headerH_ + r * rowH_;
-        int x = margin_;
-        if (row.icon != Icon::None) {
-            int s = rowH_ / 2;
-            drawIcon(row.icon, margin_, y + (rowH_ - s) / 2, s, BLACK);
-            x = margin_ + s + margin_ / 1;
-        }
-        int w = width_ - x - margin_;
-        if (row.subtitle.empty()) {
-            SetFont(rowFont, row.action ? BLACK : DGRAY);
-            DrawTextRect(x, y, w, rowH_, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
-        } else if (row.wrap) {  // the title may take two lines
-            SetFont(rowFont, BLACK);
-            DrawTextRect(x, y + rowH_ / 20, w, rowH_ * 13 / 20, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE);
-            SetFont(subFont, DGRAY);
-            DrawTextRect(x, y + rowH_ * 7 / 10, w, rowH_ / 4, row.subtitle.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
-        } else {
-            SetFont(row.bold ? boldFont : rowFont, BLACK);
-            DrawTextRect(x, y + rowH_ / 10, w, rowH_ / 2, row.title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
-            SetFont(subFont, DGRAY);
-            DrawTextRect(x, y + rowH_ / 2, w, rowH_ * 2 / 5, row.subtitle.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
-        }
-        DrawLine(margin_, y + rowH_ - 1, width_ - margin_, y + rowH_ - 1, LGRAY);
-    }
+    for (int r = 0; r < pager_->perPage() && first + r < static_cast<int>(rows_.size()); ++r) drawRow(first + r);
 
     if (pager_->pageCount() > 1) {
         int fy = height_ - footerH_;
@@ -355,6 +358,7 @@ void App::draw() {
     }
     DrawPanel(nullptr, "", nullptr, -1);  // system status bar: clock, battery
     FullUpdate();
+    loadFormats();
 }
 
 // Cover on the left, title, authors, publisher and keywords next to it, then the description, the
