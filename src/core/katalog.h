@@ -25,7 +25,7 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out);
 struct KnownCatalog {
     const char* name;
     const char* url;  // as CatalogUrl::text()
-    bool webOnly;     // behind a CAPTCHA: books are borrowed on its web page, the app only downloads them
+    bool webOnly;     // behind a CAPTCHA or the like: books are borrowed on its web page, the app only downloads them
     const char* region;  // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first
 };
 const std::vector<KnownCatalog>& knownCatalogs();
@@ -44,6 +44,8 @@ std::string catalogLabel(const std::string& url);
 // Catalogue "area" holding only e-books where it is known (701 for VKMR Trenčín), otherwise -1 (all).
 int ebookArea(const CatalogUrl& u);
 std::string urlEncode(const std::string& s);  // unreserved characters kept, space -> %20
+// A query without quotes, brackets and the like: ARL would look for them as well.
+std::string searchWords(const std::string& query);
 std::string formEncode(const std::vector<std::pair<std::string, std::string>>& fields);  // space -> +
 std::string searchUrl(const CatalogUrl& u, const std::string& query, int page);
 // _csrf token of a catalogue page (<input name="_csrf" value> or <meta name="_csrf" content>); "" when none.

@@ -1,4 +1,4 @@
-// ARL library catalogues (Ružinov, Malacky): searching only, without a network.
+// ARL library catalogues (Ružinov, Malacky, Brno, Liberec, Kladno): searching only, without a network.
 //
 // One search is a GET; the catalogue keeps the found set in the session and gives its other pages by the
 // number of the set. Borrowing in the application is not known yet: it needs a reader's login.

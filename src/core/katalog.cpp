@@ -115,8 +115,8 @@ bool parseCatalogUrl(const std::string& input, CatalogUrl& out) {
 // Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice and Volyně.
 // true: behind a CAPTCHA ("/challenge", 2026-12-19), but the library's website or the map of Palmknihy
 // (https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu) says that it lends e-books.
-// Ružinov and Malacky have the system ARL, where the app only searches (arl.h); Neznašov has it too, but
-// behind a robot check.
+// In the system ARL the app only searches (arl.h). Also true there: Neznašov and České Budějovice (a robot check)
+// and Vyškov (does not show what can be borrowed until the reader logs in).
 const std::vector<KnownCatalog>& knownCatalogs() {
     static const std::vector<KnownCatalog> list = {
         // Bratislavský kraj
@@ -167,12 +167,15 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Zemplínska knižnica, Trebišov", "https://trebisov.dawinci.sk", false, "Košický kraj"},
         {"Gemerská knižnica P. Dobšinského, Rožňava", "https://roznava.dawinci.sk", false, "Košický kraj"},
         // Jihočeský kraj
+        {"Jihočeská vědecká knihovna v Českých Budějovicích", "https://katalog.cbvk.cz/arl-cbvk", true, "Jihočeský kraj"},
         {"Městská knihovna v Českém Krumlově", "https://ckrumlov.tritius.cz", false, "Jihočeský kraj"},
         {"Obecní knihovna Neznašov", "https://neznasov.knihovnybudejovicka.cz/arl-reg", true, "Jihočeský kraj"},
         {"Městská knihovna Vimperk", "https://vimperk.tritius.cz", false, "Jihočeský kraj"},
         {"Městská knihovna Volyně", "https://volyne.tritius.cz", false, "Jihočeský kraj"},
         // Jihomoravský kraj
+        {"Knihovna Jiřího Mahena v Brně", "https://katalog.kjm.cz/arl-kjm", false, "Jihomoravský kraj"},
         {"Městská knihovna Moravský Krumlov", "https://mkrumlov.tritius.cz", false, "Jihomoravský kraj"},
+        {"Knihovna Karla Dvořáčka, Vyškov", "https://www.library.sk/arl-vy", true, "Jihomoravský kraj"},
         // Karlovarský kraj
         {"Krajská knihovna Karlovy Vary", "https://katalog.knihovnakv.cz", false, "Karlovarský kraj"},
         {"Městská knihovna Karlovy Vary", "https://mkkv.tritius.cz", true, "Karlovarský kraj"},
@@ -186,6 +189,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Knihovna Náchod", "https://nachod.tritius.cz", true, "Královéhradecký kraj"},
         // Liberecký kraj
         {"Městská knihovna J. Havlíčka, Jilemnice", "https://jilemnice.tritius.cz", false, "Liberecký kraj"},
+        {"Krajská vědecká knihovna v Liberci", "https://ipac.kvkli.cz/arl-li", false, "Liberecký kraj"},
         {"Knihovna Vladislava Jindry, Nový Bor", "https://novybor.tritius.cz", false, "Liberecký kraj"},
         // Moravskoslezský kraj
         {"Městská knihovna Český Těšín", "https://ceskytesin.tritius.cz", false, "Moravskoslezský kraj"},
@@ -201,6 +205,7 @@ const std::vector<KnownCatalog>& knownCatalogs() {
         {"Městská knihovna Horní Bříza", "https://hornibriza.tritius.cz", false, "Plzeňský kraj"},
         // Středočeský kraj
         {"Městská knihovna Kladno", "https://mkkl.tritius.cz", false, "Středočeský kraj"},
+        {"Středočeská vědecká knihovna v Kladně", "https://ipac.svkkl.cz/arl-kl", false, "Středočeský kraj"},
         {"Městská knihovna Kolín", "https://kolin.tritius.cz", true, "Středočeský kraj"},
         {"Městská knihovna Mělník", "https://melnik.tritius.cz", false, "Středočeský kraj"},
         {"Městská knihovna Nymburk", "https://tritius.knihovnanymburk.cz", false, "Středočeský kraj"},
@@ -234,7 +239,9 @@ bool catalogWebOnly(const std::string& url) {
 
 bool catalogCzech(const std::string& url) {
     CatalogUrl u;
-    return parseCatalogUrl(url, u) && u.host.compare(u.host.size() - 3, 3, ".cz") == 0;
+    if (!parseCatalogUrl(url, u)) return false;
+    if (u.path == "/arl-vy") return true;  // Vyškov, hosted at library.sk
+    return u.host.compare(u.host.size() - 3, 3, ".cz") == 0;
 }
 
 std::vector<std::string> catalogRegions(bool czech) {
@@ -262,6 +269,14 @@ int ebookArea(const CatalogUrl& u) {
 }
 
 std::string urlEncode(const std::string& s) { return encode(s, false); }
+
+std::string searchWords(const std::string& query) {
+    std::string s = query;
+    for (char& c : s)
+        if (std::ispunct(static_cast<unsigned char>(c)) && c != '-' && c != '\'' && c != '.') c = ' ';
+    s = trim(s);
+    return s.empty() ? query : s;
+}
 
 std::string formEncode(const std::vector<std::pair<std::string, std::string>>& fields) {
     std::string out;

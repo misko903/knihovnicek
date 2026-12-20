@@ -11,6 +11,29 @@ namespace {
 
 const std::string ARL = "/arl-";
 
+// What differs between the libraries. The format is the display of records with a table that names the author,
+// "" when the usual one (SHORT) has it.
+struct Library {
+    const char* code;  // of the address: /arl-<code>
+    const char* lang;
+    const char* base;  // of the records: <code>_<base>_cat
+    const char* format;
+};
+const Library LIBRARIES[] = {{"ruz", "sk", "un", "TF_UN_CAT_FULL_RUZ"},
+                             {"mal", "sk", "un", ""},
+                             {"kjm", "cs", "us", "TF_KUF_KJM"},
+                             {"li", "cs", "us", "TF_KUF_LI"},
+                             {"kl", "cs", "us", "TF_US_U_KL"}};
+
+Library library(const CatalogUrl& u) {
+    const std::string code = u.path.substr(ARL.size());
+    for (const Library& l : LIBRARIES)
+        if (code == l.code) return l;
+    return {"", "sk", "un", ""};  // a custom address
+}
+
+std::string resultsUrl(const CatalogUrl& u) { return u.text() + "/" + library(u).lang + "/vysledky/?"; }
+
 bool contains(const std::string& s, const char* part) { return s.find(part) != std::string::npos; }
 
 std::string digitsAt(const std::string& s, size_t pos) {
@@ -49,20 +72,27 @@ std::string cellText(const std::string& cell) {
     return s;
 }
 
-// "Sapkowski Andrzej 1948-" -> "Sapkowski Andrzej"
+// "Sapkowski Andrzej 1948-" -> "Sapkowski Andrzej", "Skopová, Kamila," -> "Skopová, Kamila"
 std::string withoutYears(std::string name) {
     size_t end = name.size();
     while (end > 0 && (std::isdigit(static_cast<unsigned char>(name[end - 1])) || name[end - 1] == '-')) --end;
     if (end > 0 && name[end - 1] == ' ') name.erase(end);
-    return trim(name);
+    name = trim(name);
+    if (!name.empty() && name.back() == ',') name.pop_back();
+    return name;
 }
 
 void addAuthors(const std::string& cell, std::vector<std::string>& authors) {
-    const std::string mark = "field=AUK";
+    if (cell.find("<a ") == std::string::npos) {  // a name without a link
+        std::string name = withoutYears(cellText(cell));
+        if (!name.empty()) authors.push_back(name);
+        return;
+    }
+    const std::string mark = "field=AU";  // AU, AUK or AUP
     for (size_t pos = cell.find(mark); pos != std::string::npos; pos = cell.find(mark, pos + 1)) {
         size_t open = cell.find("\">", pos), close = cell.find("</a>", pos);
         if (open == std::string::npos || close == std::string::npos || close < open) return;
-        std::string name = withoutYears(htmlText(cell.substr(open + 2, close - open - 2)));
+        std::string name = withoutYears(cellText(cell.substr(open + 2, close - open - 2)));
         if (!name.empty() && std::find(authors.begin(), authors.end(), name) == authors.end()) authors.push_back(name);
     }
 }
@@ -77,9 +107,17 @@ void parseRows(const std::string& table, Work& w) {
         std::string own = htmlText(between(row, ">", "</th>"));
         std::string cell = between(row, "<td>", "</td>");
         if (!own.empty()) label = own;
-        if (label == "Názov" && !own.empty()) w.title = cellText(cell);
-        else if (label == "Vyd.údaje" && !own.empty()) w.publishInfo = cellText(cell);
-        else if (label == "Autor" || label == "Spoluautori") addAuthors(cell, w.authors);
+        if (label == "Názov" && !own.empty()) {
+            w.title = cellText(cell);
+        } else if ((label == "Název" || label == "Údaje o názvu") && !own.empty()) {
+            // "Title / Author ; translated by ..."
+            std::string t = cellText(cell);
+            w.title = t.substr(0, t.find(" / "));
+        } else if (label == "Vyd.údaje" || label == "Nakladatel" || label == "Nakl.údaje") {
+            if (w.publishInfo.empty()) w.publishInfo = cellText(cell);
+        } else if (label == "Autor" || label == "Spoluautori" || label == "Osobní jméno") {
+            addAuthors(cell, w.authors);
+        }
     }
 }
 
@@ -89,7 +127,7 @@ Work parseRecord(const std::string& block) {
     w.workId = numberAfter(block, "*");
     parseRows(between(block, "<table", "</table>"), w);
     if (w.title.empty()) w.title = htmlText(between(between(block, "<h2", "/h2>"), "</span>", "<"));
-    const std::string loan = "<li class=\"ebook nav-item\">";
+    const std::string loan = "<li class=\"ebook ";
     for (size_t pos = block.find(loan); pos != std::string::npos; pos = block.find(loan, pos + 1)) {
         std::string item = block.substr(pos, block.find("</li>", pos) - pos);
         (contains(item, "type=eaudio") ? w.audiobook : w.ebook) = true;
@@ -98,15 +136,6 @@ Work parseRecord(const std::string& block) {
     w.palmId = numberAfter(block, "palmknihy.cz/api/books/");
     w.workType = htmlText(between(block, "</a><p>", "</p>"));
     return w;
-}
-
-// Quotes, brackets and the like are not words: the catalogue would look for them as well.
-std::string words(const std::string& query) {
-    std::string s = query;
-    for (char& c : s)
-        if (std::ispunct(static_cast<unsigned char>(c)) && c != '-' && c != '\'' && c != '.') c = ' ';
-    s = trim(s);
-    return s.empty() ? query : s;
 }
 
 }  // namespace
@@ -119,30 +148,35 @@ bool isArl(const std::string& url) {
 }
 
 std::string arlSearchUrl(const CatalogUrl& u, const std::string& query) {
-    const std::string code = u.path.substr(ARL.size());
-    std::string url = u.text() + "/sk/vysledky/?op=result&src=" + code + "_un_cat&field=G&term=" +
-                      urlEncode(words(query)) + "&pagesize=" + std::to_string(KATALOG_PAGE_SIZE) +
-                      "&limv_AVAIL=g";                    // "Dostupnosť: e-výpožička"
-    if (code == "ruz") url += "&zf=TF_UN_CAT_FULL_RUZ";  // its short records do not name the author
+    const Library l = library(u);
+    std::string url = resultsUrl(u) + "op=result&src=" + u.path.substr(ARL.size()) + "_" + l.base + "_cat&field=G&term=" +
+                      urlEncode(searchWords(query)) + "&pagesize=" + std::to_string(KATALOG_PAGE_SIZE) +
+                      "&limv_AVAIL=g";  // "Dostupnosť: e-výpožička"
+    if (*l.format) url += std::string("&zf=") + l.format;
     return url;
 }
 
 std::string parseArlSet(const std::string& html) {
-    size_t link = html.find("/vysledky/?pg=");
-    size_t set = link == std::string::npos ? link : html.find("iset=", link);
-    return set == std::string::npos ? std::string() : digitsAt(html, set + 5);
+    // "/vysledky/?pg=2&amp;iset=1" or "/vysledky/?iset=1&amp;pg=2"
+    const std::string mark = "/vysledky/?";
+    for (size_t pos = html.find(mark); pos != std::string::npos; pos = html.find(mark, pos + 1)) {
+        std::string link = html.substr(pos, html.find('"', pos) - pos);
+        size_t set = link.find("iset=");
+        if (set != std::string::npos && contains(link, "pg=")) return digitsAt(link, set + 5);
+    }
+    return std::string();
 }
 
 std::string arlPageUrl(const CatalogUrl& u, const std::string& set, int page) {
-    return u.text() + "/sk/vysledky/?pg=" + std::to_string(page) + "&iset=" + set;
+    return resultsUrl(u) + "pg=" + std::to_string(page) + "&iset=" + set;
 }
 
 SearchPage parseArlSearch(const std::string& html) {
     SearchPage page;
     page.total = -1;
-    const std::string count = "Nájdených záznamov: ";
-    size_t found = html.find(count);
-    if (found == std::string::npos) return page;
+    std::string count = "Nájdených záznamov: ";
+    if (html.find(count) == std::string::npos) count = "Nalezeno záznamů: ";
+    if (html.find(count) == std::string::npos) return page;
     page.total = static_cast<int>(numberAfter(html, count));
     const std::string mark = "<li data-idx=\"";
     for (size_t pos = html.find(mark); pos != std::string::npos;) {
