@@ -16,6 +16,22 @@ Knižnice, ktoré ponúkajú Nastavenia, sú v `assets/kniznice.json`. Kópia je
 Knižnicu s iným systémom aplikácia vynechá, pokiaľ nie je `webOnly`. Ak je v zozname chyba (napríklad
 opakovaná adresa), aplikácia odmietne celý zoznam, lebo určuje, kam sa pošle heslo čitateľa.
 
+## Zmena zoznamu
+
+Vydanie aplikácie netreba.
+
+1. Upravte `assets/kniznice.json` a zvýšte `serial` o 1.
+2. Podpíšte ho. Skript zoznam skontroluje, spustí testy, ukáže zmeny a vypýta si heslo ku kľúču:
+
+   ```powershell
+   pwsh tools/sign_libraries.ps1
+   ```
+
+3. Zapíšte do gitu zoznam, podpis aj `src/core/libraries_data.inc` a dostaňte ich do vetvy `main`.
+
+Čítačky zmenu dostanú pri najbližšej dennej kontrole. Po podpise súbor už nemeňte, inak podpis nesedí
+a čítačky ostanú pri doterajšom zozname. Tabuľky knižníc v README sa upravujú ručne.
+
 ## Čo je overené
 
 - **2026-11-30** (Dobruška, Nový Bor a Vimperk 2026-12-19): hľadanie bez prihlásenia nájde e-knihy,
