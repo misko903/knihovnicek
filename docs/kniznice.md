@@ -30,7 +30,8 @@ Vydanie aplikácie netreba.
 3. Zapíšte do gitu zoznam, podpis aj `src/core/libraries_data.inc` a dostaňte ich do vetvy `main`.
 
 Čítačky zmenu dostanú pri najbližšej dennej kontrole. Po podpise súbor už nemeňte, inak podpis nesedí
-a čítačky ostanú pri doterajšom zozname. Tabuľky knižníc v README sa upravujú ručne.
+a čítačky ostanú pri doterajšom zozname. Tabuľky knižníc v README sa upravujú ručne vo všetkých troch
+jazykoch; či sedia so zoznamom, skontroluje `python tools/check_readme.py` (beží aj v CI).
 
 ## Čo je overené
 
