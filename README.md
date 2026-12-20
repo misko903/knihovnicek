@@ -96,6 +96,10 @@ výpožičiek, preto potrebuje heslo do knižnice.
 otvoríte kedykoľvek. Ak je Wi-Fi zapnutá, zoznam sa pri prvom otvorení po spustení aplikácie obnoví; inak ťuknite na
 **Obnoviť výpožičky** (je pri tom aj čas poslednej aktualizácie).
 
+Pri knihe vidíte aj **formát** (EPUB alebo PDF): v detaile pred požičaním, v zozname výpožičiek aj pri sťahovaní. Keď Palmknihy
+ponúka viac formátov („EPUB, PDF“), ktorý z nich ste dostali, ukáže aplikácia až po stiahnutí. **Veľkosť súboru** sa ukáže
+počas sťahovania a pri stiahnutej knihe; Palmknihy ju vopred neuvádza.
+
 ### Zoznam knižníc
 
 Zoznam knižníc je uložený v čítačke a funguje aj bez internetu. Raz denne sa Knihovníček potichu pozrie
@@ -309,7 +313,7 @@ Overené adresy (november a december 2026). ✅ = otestované aj s aplikáciou v
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:UH_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/UH_znak.png/120px-UH_znak.png" height="20" alt="Uherské Hradiště"></a></td><td>Knihovna BBB, Uherské Hradiště</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz</code></td><td align="center"></td></tr>
 </table>
 
-Všetky tieto knižnice sú priamo v menu (podľa krajov); pri ⬇️ aplikácia namiesto hľadania ukáže adresu, kde si knihu požičať. Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
+Všetky tieto knižnice sú priamo v menu (podľa krajov); pri ⬇️ aplikácia namiesto hľadania ukáže adresu a QR kód, kde si knihu požičať. Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
 alebo `…/library/<kód>`); ak vám funguje, dajte vedieť a pridáme ju sem.
 
 <details>
@@ -412,7 +416,7 @@ než aplikácia pozná, ukáže jej odpoveď; vtedy si najprv pozrite **Moje vý
 
 V knižniciach so značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Brne, Liberec a Středočeská vědecká knihovna v Kladne) nájdete e-knihy priamo v čítačke, požičať ich však aplikácia zatiaľ nevie:
 
-1. V Knihovníčku si knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu katalógu.
+1. V Knihovníčku si knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu katalógu a QR kód, ktorým ju otvoríte v mobile.
 2. V mobile alebo počítači sa do katalógu prihláste a pri knihe zvoľte **Požičať si e-knihu / Půjčit si e-knihu**.
 3. V Knihovníčku ťuknite na **Stiahnuť nové výpožičky**.
 
@@ -422,7 +426,7 @@ Heslo do knižnice aplikácia v tomto prípade nepotrebuje.
 
 Portál [Knihovny.cz](https://www.knihovny.cz) hľadá naraz vo všetkých zapojených českých knižniciach. Aplikácia z neho ukazuje len e-knihy z Palmknihy, ktoré niektorá z nich požičiava. Hodí sa, keď katalóg vašej českej knižnice v aplikácii nefunguje:
 
-1. V nastaveniach vyberte **Mestská knižnica – katalóg → Knihovny.cz (celá ČR)** a knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu jej stránky.
+1. V nastaveniach vyberte **Mestská knižnica – katalóg → Knihovny.cz (celá ČR)** a knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu jej stránky aj QR kód pre mobil.
 2. Otvorte ju v mobile alebo počítači, vyberte svoju knižnicu a knihu si v jej katalógu požičajte. Musíte byť jej čitateľom a ona musí knihu ponúkať.
 3. V Knihovníčku ťuknite na **Stiahnuť nové výpožičky**.
 

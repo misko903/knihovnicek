@@ -16,6 +16,7 @@
 #include "later.h"
 #include "libraries_client.h"
 #include "palm_session.h"
+#include "qr.h"
 #include "settings.h"
 #include "update.h"
 #include "view.h"
@@ -52,7 +53,7 @@ public:
     };
 
 private:
-    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Later, Detail };
+    enum class Screen { Main, Loans, Settings, About, Folder, Search, Results, Later, Detail, Address };
     struct Row {
         std::string title, subtitle;
         std::function<void()> action;
@@ -81,6 +82,9 @@ private:
     void drawCover();   // the cover box only
     void drawDescription();
     void turnDescription(int step);
+    // Screen::Address: the text (with the address in it) and the QR code of the address for a phone.
+    void showAddress(const std::string& text, const std::string& url);
+    void drawAddress();
     void updateProgress();
     void tap(int x, int y, bool hold = false);
     void back();
@@ -183,18 +187,23 @@ private:
     LaterList later_;
     Screen detailFrom_ = Screen::Results;  // list to return to from the detail: Results or Later
     int resultsPage_ = 0;     // and its page
+    std::string addressText_;  // Screen::Address
+    QrCode addressQr_;
+    Screen addressFrom_ = Screen::Main;  // the screen to return to from the address, and its page
+    int addressPage_ = 0;
     int startPage_ = 0;       // list page for the next draw of a new screen
     // Download of the description and the cover of one book. The thread holds it too, so it may
     // outlive the application object.
     struct BookJob {
         std::atomic<bool> cancel{false}, descDone{false}, done{false};
-        std::string desc, descErr;   // written by the thread before descDone
+        std::string desc, descErr, formats;  // written by the thread before descDone
         std::string cover, coverErr;  // written by the thread before done
     };
     std::shared_ptr<BookJob> bookJob_;
     long long bookId_ = 0;  // palmId (or -workId) of the data below or of the running job; 0 = load again
     ibitmap_s* cover_ = nullptr;
-    std::string desc_;
+    std::string desc_;     // starts with the formats
+    std::string formats_;  // of the same book, "" = not known
     bool descReady_ = false;              // false: still loading
     std::vector<std::string> descPages_;  // desc_ cut for the screen, empty = not cut yet
     int descPage_ = 0, descY_ = 0, descH_ = 0;

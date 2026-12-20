@@ -323,3 +323,22 @@ TEST(book_for_library_record) {
     t.merge({rent(5, "A", ACTIVE)});
     CHECK(t.forWork(901, "https://k", "A", NOW) == nullptr);  // two such titles: not certain
 }
+
+TEST(formats_are_kept) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", ACTIVE), rent(2, "B", ACTIVE), rent(3, "C", ACTIVE)}, NOW);
+    s.setFormats(1, "EPUB");
+    s.setFormats(2, kn::NO_FORMATS);
+    s.markDownloaded(3, "c.pdf", "/d");
+    f.files.insert("/d/c.pdf");
+    kn::BookStore t(f.fs());
+    CHECK(t.load(s.save()));
+    CHECK_EQ(t.formatsKnown().size(), size_t(3));
+    t.setFormats(1, "");
+    t.setFormats(1, kn::NO_FORMATS);
+    t.merge({rent(1, "A", ACTIVE)}, NOW);
+    CHECK_EQ(t.find(1)->formats, std::string("EPUB"));
+    t.setFormats(2, "PDF");  // known from elsewhere after all
+    CHECK_EQ(t.find(2)->formats, std::string("PDF"));
+}

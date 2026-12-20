@@ -577,7 +577,9 @@ std::string bookPageUrl(long long palmId) {
     return "https://www.palmknihy.cz/kniha/" + std::to_string(palmId);
 }
 
-std::string parseDescription(const std::string& html) {
+namespace {
+// A text of the structured data (JSON-LD) of a book page, from the first block that has it.
+std::string pageText(const std::string& html, const char* key) {
     const std::string mark = "application/ld+json";
     for (size_t pos = html.find(mark); pos != std::string::npos; pos = html.find(mark, pos + 1)) {
         size_t start = html.find('>', pos);
@@ -585,10 +587,35 @@ std::string parseDescription(const std::string& html) {
         if (end == std::string::npos) break;
         std::string json = html.substr(start + 1, end - start - 1);
         std::unique_ptr<cJSON, void (*)(cJSON*)> j(cJSON_Parse(json.c_str()), cJSON_Delete);
-        const cJSON* text = cJSON_GetObjectItemCaseSensitive(j.get(), "description");
+        const cJSON* text = cJSON_GetObjectItemCaseSensitive(j.get(), key);
         if (cJSON_IsString(text) && text->valuestring) return htmlText(text->valuestring);
     }
     return std::string();
+}
+}  // namespace
+
+std::string parseDescription(const std::string& html) { return pageText(html, "description"); }
+
+std::string parsePageTitle(const std::string& html) { return pageText(html, "name"); }
+
+std::string parseFormats(const std::string& html) {
+    size_t from = html.find("data-cy=\"detail-formats\"");
+    size_t start = from == std::string::npos ? from : html.find("<li>", from);
+    size_t end = start == std::string::npos ? start : html.find("</li>", start);
+    if (end == std::string::npos || html.find("</ul>", from) < start) return std::string();
+    const std::string list = "," + toLower(htmlText(html.substr(start + 4, end - start - 4))) + ",";
+    auto has = [&list](const std::string& format) {
+        for (size_t p = list.find(format); p != std::string::npos; p = list.find(format, p + 1)) {
+            const char before = list[p - 1], after = list[p + format.size()];  // the commas at the ends guard these
+            if ((before == ',' || before == ' ') && (after == ',' || after == ' ')) return true;
+        }
+        return false;
+    };
+    std::string out;
+    if (has("epub")) out = "EPUB";
+    if (has("pdf")) out += out.empty() ? "PDF" : ", PDF";
+    if (out.empty() && has("mobi")) out = "MOBI";
+    return out;
 }
 
 bool isJpeg(const std::string& data) { return data.size() > 3 && data.compare(0, 3, "\xFF\xD8\xFF") == 0; }

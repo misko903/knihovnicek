@@ -4,6 +4,8 @@
 #include <ctime>
 #include <utility>
 
+#include "katalog.h"
+
 namespace kn {
 
 namespace {
@@ -95,6 +97,18 @@ bool PalmClient::download(const Book& b, const std::string& dir, std::string& fi
     if (!http_.download(fi.url, dir + "/" + fi.baseName, 600, ext, err)) return false;
     filename = fi.baseName + ext;
     if (log_) log_("palm file %lld: %.1f s, of it info %.1f s", b.palmId, secondsSince(start), info);
+    return true;
+}
+
+bool fetchFormats(Http& http, const Rent& rent, std::string& formats, std::string& err) {
+    HttpResponse r;
+    if (!http.request("GET", bookPageUrl(rent.palmId), {}, "", 10, r, err)) return false;
+    if (r.code != 200 && r.code != 404) {
+        err = "HTTP " + std::to_string(r.code);
+        return false;
+    }
+    formats = r.code == 200 && sameTitle(parsePageTitle(r.body), rent.title) ? parseFormats(r.body) : "";
+    if (formats.empty()) formats = NO_FORMATS;
     return true;
 }
 

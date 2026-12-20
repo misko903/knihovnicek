@@ -168,3 +168,8 @@
 {"err_catalog", "The library catalogue has a problem, try again later.", "Katalog knihovny má problém, zkuste to později.", "Katalóg knižnice má problém, skúste to neskôr."},
 {"err_no_catalog", "The catalogue cannot be reached. Check the address and the Wi-Fi connection.", "Katalog není dostupný. Zkontrolujte adresu a připojení k Wi-Fi.", "Katalóg nie je dostupný. Skontrolujte adresu a pripojenie na Wi-Fi."},
 {"err_borrow", "The catalogue did not accept the loan (already borrowed or the limit is reached?).", "Katalog výpůjčku nepřijal (už ji máte nebo je dosažen limit?).", "Katalóg výpožičku neprijal (už ju máte alebo je dosiahnutý limit?)."},
+{"address_title", "Open on a phone", "Otevřít v mobilu", "Otvoriť v mobile"},
+{"address_hint", "Point the camera of your phone at the code.", "Namiřte na kód fotoaparát mobilu.", "Namierte na kód fotoaparát mobilu."},
+{"feedback_text", "Problems and suggestions can be written here (writing needs a GitHub account):\n%s\nPlease add the model of your e-reader, its firmware and your library.", "Problémy a nápady můžete napsat sem (k psaní je potřeba účet GitHub):\n%s\nUveďte prosím model čtečky, firmware a knihovnu.", "Problémy a nápady môžete napísať sem (na písanie treba účet GitHub):\n%s\nUveďte, prosím, model čítačky, firmvér a knižnicu."},
+{"decimal_point", ".", ",", ","},
+{"format_line", "Format: %s", "Formát: %s", "Formát: %s"},

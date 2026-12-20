@@ -68,7 +68,10 @@ TEST(book_status_downloaded) {
     b.filename = "a.epub";
     b.dir = "/d";
     b.endTime = "2026-12-08T08:11:34Z";
-    CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("stiahnuté · do 08.12.2026"));
+    CHECK_EQ(kn::bookStatus(s, b, NOW), std::string("stiahnuté · do 08.12.2026 · EPUB"));
+    kn::Fs sized = allFiles();
+    sized.size = [](const std::string&) { return 1258291LL; };
+    CHECK_EQ(kn::bookStatus(kn::BookStore(sized), b, NOW), std::string("stiahnuté · do 08.12.2026 · EPUB 1,2 MB"));
 }
 
 TEST(book_status_expired_no_date) {
@@ -238,4 +241,31 @@ TEST(error_text_libraries) {  // not the text about an update of the application
     kn::setLang("sk");
     CHECK_EQ(kn::errorText("bad libraries"), std::string(kn::T("err_libraries")));
     CHECK(kn::errorText("bad libraries") != "err_libraries");
+}
+
+TEST(book_format_before_and_after_download) {
+    kn::setLang("sk");
+    kn::Book b;
+    b.formats = "EPUB, PDF";
+    CHECK_EQ(kn::bookFormat(kn::BookStore(noFiles()), b), std::string("EPUB, PDF"));
+    b.filename = "a.b.pdf";
+    b.dir = "/d";
+    CHECK_EQ(kn::bookFormat(kn::BookStore(allFiles()), b), std::string("PDF"));  // the file tells
+    b.formats = kn::NO_FORMATS;
+    CHECK_EQ(kn::bookFormat(kn::BookStore(noFiles()), b), std::string(""));
+    CHECK_EQ(kn::withFormats("A", b.formats), std::string("A"));
+    CHECK_EQ(kn::withFormats("A", "PDF"), std::string("A (PDF)"));
+    CHECK_EQ(kn::formatCounts({"a.pdf", "b.epub", "c.epub"}), std::string("2× EPUB, 1× PDF"));
+}
+
+TEST(size_text) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::sizeText(0), std::string(""));
+    CHECK_EQ(kn::sizeText(1), std::string("1 kB"));
+    CHECK_EQ(kn::sizeText(850 * 1024), std::string("850 kB"));
+    CHECK_EQ(kn::sizeText(1024 * 1024), std::string("1,0 MB"));
+    CHECK_EQ(kn::sizeText(12897485), std::string("12,3 MB"));
+    kn::setLang("en");
+    CHECK_EQ(kn::sizeText(12897485), std::string("12.3 MB"));
+    kn::setLang("sk");
 }

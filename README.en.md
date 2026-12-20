@@ -95,6 +95,10 @@ it downloads loans, so it needs the library password.
 can be opened at any time. With Wi-Fi on, the list is refreshed the first time you open it after starting the application; otherwise
 tap **Refresh loans** (the time of the last update is shown there).
 
+The **format** (EPUB or PDF) is shown too: in the details before borrowing, in the list of loans and while downloading. When
+Palmknihy offers more formats (“EPUB, PDF”), the one you got is shown after the download. The **file size** is shown while
+downloading and at a downloaded book; Palmknihy does not state it in advance.
+
 ### The list of libraries
 
 The list of libraries is kept in the e-reader and works without the internet. Once a day Knihovníček quietly
@@ -308,7 +312,7 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:UH_znak.png"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/UH_znak.png/120px-UH_znak.png" height="20" alt="Uherské Hradiště"></a></td><td>Knihovna BBB, Uherské Hradiště</td><td>Tritius</td><td><code>https://knihovnabbb.tritius.cz</code></td><td align="center"></td></tr>
 </table>
 
-All these libraries are offered right in the menu (by region); for ⬇️ the application shows the address to borrow at instead of searching. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
+All these libraries are offered right in the menu (by region); for ⬇️ the application shows the address to borrow at, with a QR code, instead of searching. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
 or `…/library/<code>`); if one works for you, let us know and we will add it here.
 
 <details>
@@ -409,7 +413,7 @@ an answer the application does not know, it shows that answer; check **My loans*
 
 You can search the libraries marked 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena in Brno, Liberec and Středočeská vědecká knihovna in Kladno) right on the e-reader, but the application cannot borrow there yet:
 
-1. Find the book in Knihovníček. The **Borrow** button shows the address of the catalogue.
+1. Find the book in Knihovníček. The **Borrow** button shows the address of the catalogue and a QR code that opens it on a phone.
 2. On a phone or computer, log in to the catalogue and choose **Požičať si e-knihu / Půjčit si e-knihu** at the book.
 3. In Knihovníček, tap **Download new loans**.
 
@@ -419,7 +423,7 @@ The application does not need the library password here.
 
 The portal [Knihovny.cz](https://www.knihovny.cz) searches all participating Czech libraries at once. The application shows only the Palmknihy e-books that some of them lend. It helps when the catalogue of your Czech library does not work in the application:
 
-1. In Settings, choose **City library – catalogue → Knihovny.cz (all Czech libraries)** and find the book. The **Borrow** button shows the address of its page.
+1. In Settings, choose **City library – catalogue → Knihovny.cz (all Czech libraries)** and find the book. The **Borrow** button shows the address of its page and a QR code for a phone.
 2. Open it on a phone or computer, choose your library and borrow the book in its catalogue. You have to be its reader and it has to offer the book.
 3. In Knihovníček, tap **Download new loans**.
 

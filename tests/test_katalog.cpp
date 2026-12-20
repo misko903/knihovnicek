@@ -403,3 +403,16 @@ TEST(fit_into_box) {
     CHECK_EQ(w, 357);
     CHECK_EQ(h, 357);
 }
+
+TEST(formats_of_a_book_page) {
+    auto page = [](const char* list) {
+        return std::string("<p>epub</p><li data-cy=\"detail-formats\"><ul><li>") + list + "</li></ul></li><li>pdf</li>";
+    };
+    CHECK_EQ(kn::parseFormats(page("pdf, epub, mobi")), std::string("EPUB, PDF"));
+    CHECK_EQ(kn::parseFormats(page("pdf")), std::string("PDF"));
+    CHECK_EQ(kn::parseFormats(page("epub, mobi")), std::string("EPUB"));
+    CHECK_EQ(kn::parseFormats(page("mobi")), std::string("MOBI"));
+    CHECK_EQ(kn::parseFormats(page("mp3")), std::string(""));
+    CHECK_EQ(kn::parseFormats("<li data-cy=\"detail-formats\"><ul></ul></li><li>pdf</li>"), std::string(""));
+    CHECK_EQ(kn::parseFormats("<html>pdf</html>"), std::string(""));
+}

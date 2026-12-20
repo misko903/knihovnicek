@@ -89,3 +89,36 @@ TEST(palm_download) {
     CHECK_EQ(n.calls.back().body, std::string("/d/kniha"));
     CHECK_EQ(name, std::string("kniha.epub"));
 }
+
+namespace {
+const char* const PAGE =
+    "<script type=\"application/ld+json\">{\"@type\": \"BreadcrumbList\"}</script>"
+    "<script type=\"application/ld+json\">{\"name\": \"Pat a Mat\", \"description\": \"D\"}</script>"
+    "<li data-cy=\"detail-formats\">\n<p>Form\xC3\xA1t</p>\n<ul class=\"x\">\n<li>pdf, epub, mobi</li>\n</ul></li>";
+}  // namespace
+
+TEST(palm_formats_from_the_book_page) {
+    kn::Rent r;
+    r.palmId = 408153;
+    r.title = "Pat a Mat";
+    kn::Http http;
+    std::string formats, err;
+    auto& n = kt::resetNet();
+    n.page(PAGE);
+    CHECK(kn::fetchFormats(http, r, formats, err));
+    CHECK_EQ(formats, std::string("EPUB, PDF"));
+    CHECK_EQ(n.calls.back().url, std::string("https://www.palmknihy.cz/kniha/408153"));
+    CHECK_EQ(n.calls.back().headers, std::string(""));  // never the login
+
+    r.title = "Another book";  // the number may mean something else there
+    n.page(PAGE);
+    CHECK(kn::fetchFormats(http, r, formats, err));
+    CHECK_EQ(formats, std::string(kn::NO_FORMATS));
+    n.status(404);
+    CHECK(kn::fetchFormats(http, r, formats, err));
+    CHECK_EQ(formats, std::string(kn::NO_FORMATS));
+    n.status(503);  // asked again next time
+    CHECK(!kn::fetchFormats(http, r, formats, err));
+    n.fail("curl 28: Timeout");
+    CHECK(!kn::fetchFormats(http, r, formats, err));
+}

@@ -12,6 +12,8 @@ namespace kn {
 // New: not downloaded; Ok: downloaded; Deleted: removed by the user, hidden until it expires.
 enum class Status { New, Ok, Deleted };
 
+extern const char* const NO_FORMATS;  // "?"
+
 struct Book {
     long long palmId = 0, variantPalmId = 1;
     std::string title, authors, endTime, filename, dir;
@@ -19,6 +21,8 @@ struct Book {
     // The library record it was borrowed as (Palmknihy numbers loans differently): 0 = not known.
     long long workId = 0;
     std::string catalog;  // address of that library catalogue
+    // What Palmknihy offers the book as: "EPUB, PDF"; "" = not asked yet, NO_FORMATS = its page does not say.
+    std::string formats;
 };
 
 // Titles equal but for ASCII case, spaces and punctuation; an empty title equals nothing.
@@ -30,6 +34,7 @@ struct PendingLoan {
     std::string title;
     std::map<long long, std::string> before;  // loans listed before: palmId -> end time
     bool known = false;                       // before is filled
+    std::string formats;                      // see Book, from the detail of the book
 };
 // The palmId of the pending loan among the listed ones, 0 when it is not there (or not certain) yet.
 // With an unknown "before" the first answer without the loan becomes it.
@@ -38,6 +43,7 @@ long long matchLoan(const std::vector<Rent>& rents, PendingLoan& p, long long no
 struct Fs {
     std::function<bool(const std::string&)> exists;
     std::function<bool(const std::string&)> remove;
+    std::function<long long(const std::string&)> size = nullptr;  // bytes, 0 = not known
 };
 
 class BookStore {
@@ -62,6 +68,10 @@ public:
     bool isExpired(const Book& b, long long now) const;
     bool fileExists(const Book& b) const;
     std::string filePath(const Book& b) const;
+    long long fileSize(const Book& b) const;  // 0 without a file
+    // Loans whose formats need no question: answered already, or the downloaded file tells.
+    std::vector<long long> formatsKnown() const;
+    void setFormats(long long palmId, const std::string& formats);  // nothing new never replaces what is known
     Book* find(long long palmId);
     // Remembers which library record the loan belongs to.
     void link(long long palmId, long long workId, const std::string& catalog);

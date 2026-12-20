@@ -37,7 +37,18 @@ std::string elapsedText(int seconds);
 // moving with the elapsed time but never reaches 100 (so it never looks stuck or finished).
 int busyPercent(long long now, long long total, int elapsedSeconds);
 
-// "downloaded · until 08.12.2026", "not downloaded · expired"...
+// "850 kB", "12,3 MB"; "" when not known (0).
+std::string sizeText(long long bytes);
+// "kniha.epub" -> "EPUB"
+std::string fileFormat(const std::string& filename);
+// Format and size of the downloaded file ("EPUB 1,2 MB"), else what it is offered in ("EPUB, PDF"), "" = not known.
+std::string bookFormat(const BookStore& store, const Book& b);
+// "2× EPUB, 1× PDF"
+std::string formatCounts(const std::vector<std::string>& filenames);
+// "Kniha (PDF)"; the title alone when the formats are not known.
+std::string withFormats(const std::string& title, const std::string& formats);
+
+// "downloaded · until 08.12.2026 · EPUB 1.2 MB", "not downloaded · expired"...
 std::string bookStatus(const BookStore& store, const Book& b, long long now);
 
 // "naposledy 20.12.2026 10:05" (local time); "" when the time is not known (0).

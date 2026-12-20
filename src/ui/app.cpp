@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <map>
 
 #include "cacert.h"
 #include "dawinci.h"
@@ -43,6 +44,8 @@ const int LOAN_WAIT_S = 180;  // a new loan appears in Palmknihy about a minute 
 const int LOAN_PAUSE_S = 10;
 const int OPEN_TRIES = 20;         // with the pauses about a minute
 const int OPEN_PAUSE_MS = 3000;
+const char* const FEEDBACK_URL = "https://github.com/misko903/knihovnicek/issues";
+const int FORMATS_TIME_S = 20;  // asking for the formats of new loans; the rest is asked next time
 const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
 
 App* theApp = nullptr;
@@ -350,7 +353,8 @@ void App::buildRows() {
             rows_.push_back(name);
             rows_.push_back({Tf("about_device", orUnknown(GetDeviceModel())),
                              Tf("about_firmware", orUnknown(GetSoftwareVersion())), nullptr, Icon::Memory});
-            Row feedback{T("about_feedback"), "github.com/misko903/knihovnicek/issues", nullptr, Icon::Books, nullptr};
+            Row feedback{T("about_feedback"), "github.com/misko903/knihovnicek/issues",
+                         [this] { showAddress(Tf("feedback_text", FEEDBACK_URL), FEEDBACK_URL); }, Icon::Books, nullptr};
             feedback.wrap = true;
             rows_.push_back(feedback);
             rows_.push_back({T("check_updates"), "", [this] { checkUpdateNow(); }, Icon::Update});
@@ -396,7 +400,8 @@ void App::buildRows() {
             }
             break;
         case Screen::Detail:
-            break;  // no rows, see drawDetail()
+        case Screen::Address:
+            break;  // no rows, see drawDetail() and drawAddress()
     }
 }
 
@@ -476,6 +481,7 @@ void App::draw() {
                         : screen_ == Screen::Results  ? resultsTitle()
                         : screen_ == Screen::Later    ? T("for_later")
                         : screen_ == Screen::Detail   ? T("book_info")
+                        : screen_ == Screen::Address  ? T("address_title")
                                                       : T("title");
     SetFont(titleFont, BLACK);
     int tx = margin_;
@@ -492,6 +498,7 @@ void App::draw() {
     FillArea(0, headerH_ - 3, width_, 3, BLACK);
 
     if (screen_ == Screen::Detail) drawDetail();
+    if (screen_ == Screen::Address) drawAddress();
     int first = pager_->first();
     for (int r = 0; r < pager_->perPage() && first + r < static_cast<int>(rows_.size()); ++r) {
         const Row& row = rows_[first + r];
@@ -575,6 +582,39 @@ void App::drawDetail() {
         DrawTextRect(margin_, quotaY, width_ - 2 * margin_, quotaH, left.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
     }
     drawDetailButtons();
+}
+
+void App::showAddress(const std::string& text, const std::string& url) {
+    if (!makeQr(url, addressQr_)) {  // too long an address: at least the text
+        draw();
+        info(ICON_INFORMATION, text);
+        return;
+    }
+    addressText_ = text;
+    addressFrom_ = screen_;
+    addressPage_ = pager_ ? pager_->page() : 0;
+    show(Screen::Address);
+}
+
+void App::drawAddress() {
+    const int w = width_ - 2 * margin_, gap = margin_ / 2, top = headerH_ + margin_, bottom = height_ - margin_;
+    const int hintH = rowH_ / 2, cells = addressQr_.size + 2 * QR_QUIET;
+    SetFont(rowFont, BLACK);
+    int textH = TextRectHeight(w, addressText_.c_str(), ALIGN_LEFT);
+    if (textH > (bottom - top) / 2) {  // the code needs its half
+        SetFont(subFont, BLACK);
+        textH = std::min(TextRectHeight(w, addressText_.c_str(), ALIGN_LEFT), (bottom - top) / 2);
+    }
+    DrawTextRect(margin_, top, w, textH, addressText_.c_str(), ALIGN_LEFT | VALIGN_TOP);
+    const int qrTop = top + textH + gap, room = bottom - hintH - qrTop;
+    const int cell = std::max(1, std::min(w * 3 / 4, room) / cells);  // whole pixels: sharp edges
+    const int x0 = (width_ - cell * cells) / 2 + cell * QR_QUIET;
+    const int y0 = qrTop + (room - cell * cells) / 2 + cell * QR_QUIET;
+    for (int y = 0; y < addressQr_.size; ++y)
+        for (int x = 0; x < addressQr_.size; ++x)
+            if (addressQr_.at(x, y)) FillArea(x0 + x * cell, y0 + y * cell, cell, cell, BLACK);
+    SetFont(subFont, DGRAY);
+    DrawTextRect(margin_, bottom - hintH, w, hintH, T("address_hint"), ALIGN_CENTER | VALIGN_MIDDLE);
 }
 
 bool App::hasLaterButton() {
@@ -676,6 +716,8 @@ void App::updateProgress() {
     int elapsed = static_cast<int>(std::time(nullptr) - taskStart_);
     int percent = busyPercent(task_->now.load(), task_->total.load(), elapsed);
     std::string line = task_->cancel.load() ? std::string(T("cancelling")) : text + "\n" + elapsedText(elapsed);
+    const std::string size = sizeText(task_->total.load());
+    if (!task_->cancel.load() && !size.empty()) line += " · " + size;
     if (line == progressShown_ && percent == progressPercent_) return;
     progressShown_ = line;
     progressPercent_ = percent;
@@ -765,6 +807,10 @@ void App::back() {
             break;
         case Screen::Detail:
             closeDetail();
+            break;
+        case Screen::Address:
+            startPage_ = addressPage_;
+            show(addressFrom_);
             break;
         default:
             show(Screen::Main);
@@ -958,8 +1004,10 @@ void App::fetchLoans(std::function<void()> then) {
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
     auto session = palmSession_;
+    auto formats = std::make_shared<std::map<long long, std::string>>();  // of loans not asked about yet
+    const std::vector<long long> known = store_.formatsKnown();
     run(T("loading"),
-        [rents, email, password, session, k, knownLimit, quota](Task& t, std::string& err) {
+        [rents, email, password, session, k, knownLimit, quota, formats, known](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
             PalmClient palm(http, email, password, session, appLog);
@@ -980,6 +1028,21 @@ void App::fetchLoans(std::function<void()> then) {
                 done = true;
             });
             bool ok = palm.login(err) && palm.rents(*rents, err);
+            // only nice to know: a failure or a cancel here keeps the loans
+            const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(FORMATS_TIME_S);
+            for (size_t i = 0; ok && i < rents->size() && std::chrono::steady_clock::now() < end; ++i) {
+                const Rent& r = (*rents)[i];
+                long long until = 0;
+                if (std::find(known.begin(), known.end(), r.palmId) != known.end()) continue;
+                if (parseTime(r.endTime, until) && until < now()) continue;
+                std::string found, ferr;
+                if (!fetchFormats(http, r, found, ferr)) {
+                    appLog("formats %lld: %s", r.palmId, ferr.c_str());
+                    break;
+                }
+                appLog("formats %lld: %s", r.palmId, found.c_str());
+                (*formats)[r.palmId] = found;
+            }
             if (k) {
                 // without the loans the quota is of no use
                 while (!done.load()) {
@@ -990,7 +1053,7 @@ void App::fetchLoans(std::function<void()> then) {
             }
             return ok;
         },
-        [this, rents, then, quota](bool ok, const std::string& err) {
+        [this, rents, then, quota, formats](bool ok, const std::string& err) {
             if (!ok) {
                 draw();
                 if (err != "cancelled") error(err);
@@ -1003,6 +1066,7 @@ void App::fetchLoans(std::function<void()> then) {
                 settings_.catLimitUrl = settings_.catUrl;
             }
             store_.merge(*rents, now());
+            for (const auto& f : *formats) store_.setFormats(f.first, f.second);
             settings_.loansUpdated = now();
             saveSettings();
             loansKnown_ = true;
@@ -1133,7 +1197,7 @@ void App::download(const std::vector<long long>& ids) {
                 t.now = 0;
                 t.total = 0;
                 t.setText(Tf("downloading", static_cast<int>(i + 1), static_cast<int>(books.size()),
-                             books[i].title.c_str()));
+                             withFormats(books[i].title, books[i].formats).c_str()));
                 Result r{books[i].palmId, "", ""};
                 if (!palm.download(books[i], dir, r.filename, r.err)) r.filename.clear();
                 results->push_back(r);
@@ -1142,6 +1206,8 @@ void App::download(const std::vector<long long>& ids) {
         },
         [this, results, books, dir](bool ok, const std::string& err) {
             int done = 0, failedN = 0;
+            std::vector<std::string> files;
+            std::string one;  // format and size of the last one
             std::string failed;
             for (const Result& r : *results) {
                 std::string title;
@@ -1152,21 +1218,25 @@ void App::download(const std::vector<long long>& ids) {
                     BookReady(joinPath(dir, r.filename).c_str());
                     appLog("downloaded %lld -> %s", r.palmId, r.filename.c_str());
                     ++done;
+                    files.push_back(r.filename);
+                    if (Book* b = store_.find(r.palmId)) one = bookFormat(store_, *b);
                 } else if (r.err != "cancelled") {
                     appLog("download %lld failed: %s", r.palmId, r.err.c_str());
                     ++failedN;
                     failed += title + ": " + errorText(r.err) + "\n";
                 }
             }
+            const std::string doneText =
+                withFormats(Tf("downloaded_n", done), done == 1 ? one : formatCounts(files));
             saveBooks();
             screen_ = Screen::Loans;
             draw();
             if (!ok) {
                 if (err != "cancelled") error(err);
-                else if (done > 0) info(ICON_INFORMATION, Tf("downloaded_n", done));
+                else if (done > 0) info(ICON_INFORMATION, doneText);
                 return;
             }
-            std::string text = Tf("downloaded_n", done);
+            std::string text = doneText;
             if (failedN) text += "\n" + Tf("failed_n", failedN, failed.c_str());
             info(failedN ? ICON_WARNING : ICON_INFORMATION, text);
         });
@@ -1895,8 +1965,8 @@ void App::saveCatalog(const std::string& url, bool dawinci) {
     pending_.clear();
     saveSettings();
     appLog("catalog: %s%s", url.c_str(), settings_.dawinci() ? " (DaWinci)" : "");
-    draw();
-    if (settings_.catWebOnly) info(ICON_INFORMATION, Tf("cat_web_only", url.c_str()));
+    if (settings_.catWebOnly) showAddress(Tf("cat_web_only", settings_.catUrl.c_str()), settings_.catUrl);
+    else draw();
 }
 
 // "Výsledkov: 42 · požičané 1 z 10"
@@ -1910,7 +1980,7 @@ void App::openSearch() {
         return;
     }
     if (settings_.catWebOnly) {
-        info(ICON_INFORMATION, Tf("cat_web_only", settings_.catUrl.c_str()));
+        showAddress(Tf("cat_web_only", settings_.catUrl.c_str()), settings_.catUrl);
         return;
     }
     if (settings_.searchHistory.empty()) searchDialog("");
@@ -2015,6 +2085,7 @@ void App::loadBook() {
     std::free(cover_);
     cover_ = nullptr;
     desc_.clear();
+    formats_.clear();
     bookId_ = id;
     descReady_ = id == 0;
     if (descReady_) return;
@@ -2040,8 +2111,10 @@ void App::loadBook() {
         }
         std::string page = bookPageUrl(book), cover = coverUrl(book);
         if (http.request("GET", page, {}, "", 30, r, job->descErr)) {
-            if (r.code == 200) job->desc = parseDescription(r.body);
-            else job->descErr = "HTTP " + std::to_string(r.code);
+            if (r.code == 200) {
+                job->desc = parseDescription(r.body);
+                job->formats = parseFormats(r.body);
+            } else job->descErr = "HTTP " + std::to_string(r.code);
         }
         job->descDone = true;
         if (http.request("GET", cover, {}, "", 30, r, job->coverErr)) {
@@ -2061,7 +2134,9 @@ void App::pollBook() {
     bool done = job->done.load();
     if (!busy && !descReady_ && job->descDone.load()) {
         descReady_ = true;
+        formats_ = job->formats;
         desc_ = job->desc;
+        if (!formats_.empty()) desc_ = Tf("format_line", formats_.c_str()) + (desc_.empty() ? "" : "\n" + desc_);
         appLog("description %lld: %d bytes %s", bookId_, static_cast<int>(desc_.size()), job->descErr.c_str());
         if (screen_ == Screen::Detail) {
             drawDescription();
@@ -2117,11 +2192,9 @@ void App::detailButton() {
     switch (detailAction(&b)) {
         case BookAction::Borrow:
             if (settings_.searchOnly()) {
-                draw();  // the button is inverted
-                if (settings_.portal())
-                    info(ICON_INFORMATION, Tf("borrow_portal", portalRecordUrl(settings_.catalog(), work_.palmId).c_str()));
-                else
-                    info(ICON_INFORMATION, Tf("borrow_on_web", settings_.catUrl.c_str()));
+                const bool portal = settings_.portal();
+                const std::string url = portal ? portalRecordUrl(settings_.catalog(), work_.palmId) : settings_.catUrl;
+                showAddress(Tf(portal ? "borrow_portal" : "borrow_on_web", url.c_str()), url);
                 return;
             }
             if (settings_.hasCatLogin()) {
@@ -2174,6 +2247,7 @@ void App::borrowed(const Work& w) {
     PendingLoan p;
     p.workId = w.workId;
     p.title = w.title;
+    if (w.workId == work_.workId) p.formats = formats_;
     p.known = loansKnown_;
     if (loansKnown_) p.before = store_.endTimes();
     pending_.push_back(p);
@@ -2250,6 +2324,7 @@ void App::linkPending(const std::vector<Rent>& rents) {
         long long id = matchLoan(rents, pending_[i], now());
         if (id) {
             store_.link(id, pending_[i].workId, settings_.catUrl);
+            store_.setFormats(id, pending_[i].formats);
             appLog("loan %lld is record %lld", id, pending_[i].workId);
             pending_.erase(pending_.begin() + static_cast<long>(i));
         } else {
@@ -2306,7 +2381,7 @@ void App::awaitLoan(long long workId) {
                     b.palmId = r.palmId;
                     b.variantPalmId = r.variantPalmId;
                     b.title = r.title;
-                    t.setText(Tf("downloading", 1, 1, b.title.c_str()));
+                    t.setText(Tf("downloading", 1, 1, withFormats(b.title, w->loan.formats).c_str()));
                     http.setProgress(&t.now, &t.total);
                     w->file.palmId = id;
                     w->file.err.clear();
@@ -2345,7 +2420,7 @@ void App::awaitLoan(long long workId) {
             if (!f.filename.empty()) {
                 std::string path = joinPath(dir, f.filename);
                 Book* b = store_.find(f.palmId);
-                dialog(ICON_INFORMATION, Tf("loan_ready", b ? b->title.c_str() : ""), T("open"), T("later"), nullptr,
+                dialog(ICON_INFORMATION, Tf("loan_ready", b ? withFormats(b->title, bookFormat(store_, *b)).c_str() : ""), T("open"), T("later"), nullptr,
                        [this, path](int button) {
                            draw();
                            if (button == 1) openBook(path);

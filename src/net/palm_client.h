@@ -36,4 +36,8 @@ private:
     bool reused_ = false;  // token_ comes from the session
 };
 
+// Formats the loan is offered in, from the public page of the book (no login is sent). NO_FORMATS when there is
+// no such page, it is about another book, or does not say; false when the answer did not come.
+bool fetchFormats(Http& http, const Rent& r, std::string& formats, std::string& err);
+
 }  // namespace kn

@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <map>
 
 #include "i18n.h"
 #include "util.h"
@@ -54,6 +55,42 @@ int busyPercent(long long now, long long total, int elapsedSeconds) {
     return static_cast<int>(95.0 * (1.0 - std::exp(-elapsedSeconds / 40.0)));
 }
 
+std::string sizeText(long long bytes) {
+    if (bytes <= 0) return "";
+    const long long kb = (bytes + 1023) / 1024;
+    if (kb < 1024) return std::to_string(kb) + " kB";
+    const long long tenths = (bytes * 10 + 512 * 1024) / (1024 * 1024);
+    return std::to_string(tenths / 10) + T("decimal_point") + std::to_string(tenths % 10) + " MB";
+}
+
+std::string fileFormat(const std::string& filename) {
+    size_t dot = filename.rfind('.');
+    if (dot == std::string::npos) return "";
+    std::string ext = filename.substr(dot + 1);
+    for (char& c : ext)
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+    return ext;
+}
+
+std::string bookFormat(const BookStore& store, const Book& b) {
+    if (!store.fileExists(b)) return b.formats == NO_FORMATS ? "" : b.formats;
+    std::string format = fileFormat(b.filename), size = sizeText(store.fileSize(b));
+    return format + (format.empty() || size.empty() ? "" : " ") + size;
+}
+
+std::string formatCounts(const std::vector<std::string>& filenames) {
+    std::map<std::string, int> counts;
+    for (const auto& f : filenames) ++counts[fileFormat(f)];
+    std::vector<std::string> parts;
+    for (const auto& c : counts)
+        if (!c.first.empty()) parts.push_back(std::to_string(c.second) + "× " + c.first);
+    return joinList(parts);
+}
+
+std::string withFormats(const std::string& title, const std::string& formats) {
+    return formats.empty() || formats == NO_FORMATS ? title : title + " (" + formats + ")";
+}
+
 std::string bookStatus(const BookStore& store, const Book& b, long long now) {
     std::string s = store.fileExists(b) ? T("downloaded") : T("not_downloaded");
     long long end = 0;
@@ -61,6 +98,8 @@ std::string bookStatus(const BookStore& store, const Book& b, long long now) {
         s += std::string(" · ") + T("expired");
     else if (parseTime(b.endTime, end))
         s += " · " + Tf("expires", formatDate(end).c_str());
+    const std::string format = bookFormat(store, b);
+    if (!format.empty()) s += " · " + format;
     return s;
 }
 
