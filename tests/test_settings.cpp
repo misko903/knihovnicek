@@ -146,3 +146,47 @@ TEST(settings_search_history_saved) {
     t.parse(s.serialize());
     CHECK(t.searchHistory == s.searchHistory);
 }
+
+// What a new list says about the chosen library applies at once, and stays when the library leaves the list.
+TEST(settings_follow_the_list_of_libraries) {
+    const std::vector<kn::KnownCatalog> before = kn::knownCatalogs();
+    kn::KnownCatalog a, b;
+    a.name = "A";
+    a.url = "https://a.example.sk";
+    b.name = "B";
+    b.url = "https://b.example.sk";
+    kn::setKnownCatalogs({a, b});
+    kn::Settings s;
+    CHECK(!s.syncCatalog());  // nothing is chosen
+    s.setCatalog(a.url);
+    s.catCard = "123";
+    CHECK(!s.syncCatalog());
+    CHECK(!s.dawinci() && !s.catWebOnly);
+
+    a.dawinci = a.webOnly = true;
+    kn::setKnownCatalogs({a, b});
+    CHECK(s.syncCatalog());
+    CHECK(s.dawinci() && s.catWebOnly);
+    CHECK_EQ(s.catCard, std::string("123"));
+    CHECK(!s.syncCatalog());
+
+    kn::setKnownCatalogs({b});  // the app must not start to search or log in there
+    CHECK(!s.syncCatalog());
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK_EQ(t.catUrl, a.url);
+    CHECK(t.dawinci() && t.catWebOnly);
+    t.setCatalog(b.url);
+    CHECK(!t.dawinci() && !t.catWebOnly);
+    kn::setKnownCatalogs(before);
+    t.setCatalog("https://katalog.knihmil.cz");
+    CHECK(t.catWebOnly);
+}
+
+TEST(settings_libraries_checked) {
+    kn::Settings s, t;
+    CHECK_EQ(s.librariesChecked, 0LL);
+    s.librariesChecked = 1796119200LL;
+    t.parse(s.serialize());
+    CHECK_EQ(t.librariesChecked, 1796119200LL);
+}

@@ -949,7 +949,7 @@ void App::fetchLoans(std::function<void()> then) {
     auto rents = std::make_shared<std::vector<Rent>>();
     std::string email = settings_.email, password = settings_.password;
     // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
-    bool askCatalog = !settings_.catUrl.empty() && !catalogWebOnly(settings_.catUrl) &&
+    bool askCatalog = !settings_.catUrl.empty() && !settings_.catWebOnly &&
                       !settings_.dawinci() && !settings_.searchOnly() && settings_.hasCatLogin();
     KatalogClient* k = askCatalog ? &katalog() : nullptr;
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
@@ -1355,11 +1355,13 @@ void App::newFolder() {
 // release builds. At start
 // (connect == true) it switches Wi-Fi on quietly when needed; otherwise only when already online.
 void App::maybeCheckUpdate(bool connect) {
-    if (!settings_.autoUpdate || updateThread_.joinable() || !isReleaseVersion(KN_VERSION) ||
-        !updateDue(settings_.updateChecked, now()))
+    const bool version = updateDue(settings_.updateChecked, now());
+    const bool list = updateDue(settings_.librariesChecked, now());
+    if (!settings_.autoUpdate || updateThread_.joinable() || !isReleaseVersion(KN_VERSION) || (!version && !list))
         return;
     if ((QueryNetwork() & NET_CONNECTED) == 0) {
-        if (!connect) return;
+        // a list that failed is tried again only when online: not a reason to switch Wi-Fi on at every start
+        if (!connect || !version) return;
         // NetConnectSilent is looked up at run time: a firmware without it must not stop the start
         using ConnectFn = int (*)(const char*);
         auto silent = reinterpret_cast<ConnectFn>(dlsym(RTLD_DEFAULT, "NetConnectSilent"));
@@ -1371,13 +1373,16 @@ void App::maybeCheckUpdate(bool connect) {
     appLog("update: automatic check");
     updateDone_ = false;
     const long long serial = librariesSerial_;
-    updateThread_ = std::thread([this, serial] {
+    updateAsked_ = version;
+    librariesAsked_ = list;
+    updateThread_ = std::thread([this, serial, version, list] {
         Http http;
         Release rel;
         LibrariesDownload libraries;
         std::string err, librariesErr;
-        bool ok = fetchRelease(http, rel, err);
-        LibrariesCheck check = fetchLibraries(http, serial, updateKeys(), libraries, librariesErr);
+        bool ok = version && fetchRelease(http, rel, err);
+        LibrariesCheck check = LibrariesCheck::Failed;
+        if (list) check = fetchLibraries(http, serial, updateKeys(), libraries, librariesErr);
         {
             std::lock_guard<std::mutex> lock(updateMutex_);
             updateOk_ = ok;
@@ -1405,10 +1410,15 @@ void App::pollUpdateCheck() {
         std::lock_guard<std::mutex> lock(updateMutex_);
         ok = updateOk_;
         rel = updateRelease_;
-        if (!ok) appLog("update: check failed: %s", updateErr_.c_str());
+        if (updateAsked_ && !ok) appLog("update: check failed: %s", updateErr_.c_str());
         if (librariesCheck_ == LibrariesCheck::Updated && librariesNew_.list.serial > librariesSerial_)
             useLibraries(librariesNew_);
-        else if (librariesCheck_ == LibrariesCheck::Failed) appLog("libraries: check failed: %s", librariesErr_.c_str());
+        if (librariesCheck_ != LibrariesCheck::Failed) {
+            settings_.librariesChecked = now();
+            saveSettings();
+        } else if (librariesAsked_) {
+            appLog("libraries: check failed: %s", librariesErr_.c_str());
+        }
         librariesNew_ = LibrariesDownload();
     }
     if (!ok) return;  // try again next time
@@ -1454,6 +1464,7 @@ void App::loadLibraries() {
         librariesSerial_ = list.serial;
         setKnownCatalogs(std::move(list.catalogs));
     }
+    followLibraries();
     appLog("libraries: list %lld, %d libraries", librariesSerial_, static_cast<int>(knownCatalogs().size()));
 }
 
@@ -1463,7 +1474,14 @@ void App::useLibraries(const LibrariesDownload& d) {
         appLog("libraries: cannot save %s", LIBRARIES_PATH);  // used until the application exits
     librariesSerial_ = d.list.serial;
     setKnownCatalogs(d.list.catalogs);
+    followLibraries();
     appLog("libraries: new list %lld, %d libraries", librariesSerial_, static_cast<int>(d.list.catalogs.size()));
+}
+
+void App::followLibraries() {
+    if (!settings_.syncCatalog()) return;
+    katalog_.reset();  // the system may be another one
+    saveSettings();
 }
 
 void App::refreshLibraries() {
@@ -1482,6 +1500,10 @@ void App::refreshLibraries() {
             // the automatic check may have brought the same list meanwhile
             const bool updated = ok && *check == LibrariesCheck::Updated && found->list.serial > librariesSerial_;
             if (updated) useLibraries(*found);
+            if (ok) {
+                settings_.librariesChecked = now();
+                saveSettings();
+            }
             draw();
             if (!ok) {
                 if (err != "cancelled") error(err);
@@ -1858,7 +1880,7 @@ void App::saveCatalog(const std::string& url, bool dawinci) {
     saveSettings();
     appLog("catalog: %s%s", url.c_str(), settings_.dawinci() ? " (DaWinci)" : "");
     draw();
-    if (catalogWebOnly(url)) info(ICON_INFORMATION, Tf("cat_web_only", url.c_str()));
+    if (settings_.catWebOnly) info(ICON_INFORMATION, Tf("cat_web_only", url.c_str()));
 }
 
 // "Výsledkov: 42 · požičané 1 z 10"
@@ -1871,7 +1893,7 @@ void App::openSearch() {
         info(ICON_INFORMATION, T("no_cat_url"));
         return;
     }
-    if (catalogWebOnly(settings_.catUrl)) {
+    if (settings_.catWebOnly) {
         info(ICON_INFORMATION, Tf("cat_web_only", settings_.catUrl.c_str()));
         return;
     }

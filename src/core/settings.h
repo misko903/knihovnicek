@@ -19,12 +19,14 @@ struct Settings {
     std::string email, password, dir = DEFAULT_DIR;
     bool autoUpdate = true;         // check for a new version once a day
     long long updateChecked = 0;    // time of the last automatic check
+    long long librariesChecked = 0;  // the same for the list of libraries, only when it succeeded
     std::string updateSkip;         // version that did not start: not offered automatically
     bool autoDownload = false;      // download new loans when the application starts
     bool autoClean = false;         // delete files of expired loans when the application starts
     std::string catUrl, catPassword;  // library catalogue; Tritius logs in with the same e-mail,
     std::string catCard;              // DaWinci with the number of the library card
-    bool catDawinci = false;          // catUrl was typed and its page is a DaWinci one
+    bool catDawinci = false;          // catUrl is a DaWinci one: by the list of libraries or by its page
+    bool catWebOnly = false;          // KnownCatalog::webOnly of catUrl, also after it left the list
     int catLimit = -1;                // e-loans allowed at once, read from catalogue catLimitUrl; -1 unknown
     std::string catLimitUrl;
     std::vector<std::string> searchHistory;  // searches in the library, the newest first
@@ -32,6 +34,8 @@ struct Settings {
     std::string catLogin() const;
     // Another catalogue: the card number belongs to the former library and must not be sent to this one.
     void setCatalog(const std::string& url, bool dawinci = false);
+    // Takes over what a new list of libraries says about the chosen one; true when something changed.
+    bool syncCatalog();
     bool dawinci() const { return isDawinci(catalog()); }
     bool portal() const { return isPortal(catalog()); }
     // The app searches there, but cannot log in or borrow.

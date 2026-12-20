@@ -28,8 +28,9 @@ $published = 0
 if (git -C $root ls-tree --name-only origin/main "assets/$name") {
     $published = [long](git -C $root show "origin/main:assets/$name" | Out-String | ConvertFrom-Json).serial
 }
-$signed = [bool](git -C $root ls-tree --name-only origin/main "assets/$name.minisig")
-if ($serial -lt $published -or ($signed -and $serial -eq $published)) {
+# the same number only for the same content: readers with this number would not ask for the changed list
+$changed = $published -and [bool](git -C $root diff --name-only origin/main -- "assets/$name")
+if ($serial -lt $published -or ($changed -and $serial -eq $published)) {
     Stop-Signing "serial je $serial, zverejnený je $published; zvýšte ho"
 }
 

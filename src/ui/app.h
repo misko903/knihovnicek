@@ -153,6 +153,7 @@ private:
     // the list of libraries: the built-in one, or a newer one kept in the reader
     void loadLibraries();
     void useLibraries(const LibrariesDownload& d);  // keeps it and offers it from now on
+    void followLibraries();  // the chosen library may have changed in the list
     void refreshLibraries();                        // from Settings; the automatic check is silent
     void offerUpdate(const Release& rel);
     void installUpdate(const Release& rel);
@@ -217,6 +218,7 @@ private:
     std::thread updateThread_;
     std::atomic<bool> updateDone_{false};
     std::mutex updateMutex_;
+    bool updateAsked_ = false, librariesAsked_ = false;  // what the thread was started for
     bool updateOk_ = false;
     Release updateRelease_;
     std::string updateErr_;
