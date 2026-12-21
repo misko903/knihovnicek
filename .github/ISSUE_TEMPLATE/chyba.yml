@@ -1,0 +1,31 @@
+name: Chyba / Bug
+description: Niečo nefunguje / Něco nefunguje / Something does not work
+labels: [bug]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Model čítačky / Model čtečky / Reader model
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmvér / Firmware
+  - type: input
+    id: version
+    attributes:
+      label: Verzia Knihovníčka / Verze Knihovníčku / Knihovníček version
+  - type: input
+    id: library
+    attributes:
+      label: Knižnica / Knihovna / Library
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Čo sa stalo? / Co se stalo? / What happened?
+      description: Čo ste urobili, čo ste čakali a čo sa ukázalo. Pomôže aj súbor system/knihovnicek.log z čítačky; pred priložením si ho prezrite.
+    validations:
+      required: true

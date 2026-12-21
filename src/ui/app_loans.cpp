@@ -34,7 +34,7 @@ void App::fetchLoans(std::function<void()> then) {
     int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
     auto session = palmSession_;
-    auto formats = std::make_shared<std::map<long long, std::string>>();  // of loans not asked about yet
+    auto formats = std::make_shared<std::map<long long, std::string>>();  // of loans that do not say
     const std::vector<long long> known = store_.formatsKnown();
     run(T("loading"),
         [rents, email, password, session, k, knownLimit, quota, formats, known](Task& t, std::string& err) {
@@ -63,6 +63,7 @@ void App::fetchLoans(std::function<void()> then) {
             for (size_t i = 0; ok && i < rents->size() && std::chrono::steady_clock::now() < end; ++i) {
                 const Rent& r = (*rents)[i];
                 long long until = 0;
+                if (!r.formats.empty()) continue;  // the loan says it itself
                 if (std::find(known.begin(), known.end(), r.palmId) != known.end()) continue;
                 if (parseTime(r.endTime, until) && until < now()) continue;
                 std::string found, ferr;

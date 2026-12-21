@@ -11,6 +11,8 @@ struct Rent {
     long long palmId = 0;
     long long variantPalmId = 1;
     std::string title, authors, endTime;
+    std::string formats;  // of the files lent: "EPUB", "EPUB, PDF"; "" = the answer does not say
+    long long size = 0;   // bytes of the file when there is just one, 0 = not known
 };
 
 // Authors for display: each person once, even when Palmknihy lists several spellings of the name

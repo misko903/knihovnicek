@@ -53,6 +53,44 @@ TEST(update_parse_release) {
     CHECK_EQ(r.url, std::string("https://x/app"));
 }
 
+TEST(update_release_notes) {
+    // the description of v0.5.0, shortened
+    const std::string body =
+        "## Čo je nové\r\n\r\n"
+        "- **83 knižníc vo výbere:** 39 slovenských a 44 českých.\r\n"
+        "- **Opravy:** znova požičaná kniha sa stiahne.\r\n"
+        "- Formát `EPUB` aj vo výsledkoch\r\n"
+        "\r\nAktualizujete v aplikácii cez **O aplikácii**.\r\n\r\n"
+        "- nie je to prvý zoznam\r\n\r\n"
+        "**Full Changelog**: https://github.com/misko903/knihovnicek/compare/v0.4.0...v0.5.0";
+    auto notes = kn::releaseNotes(body);
+    CHECK_EQ(notes.size(), size_t(3));
+    CHECK_EQ(notes[0], std::string("83 knižníc vo výbere"));
+    CHECK_EQ(notes[1], std::string("Opravy"));
+    CHECK_EQ(notes[2], std::string("Formát EPUB aj vo výsledkoch"));
+
+    // the notes GitHub generates are no list for the reader
+    CHECK(kn::releaseNotes("## What's Changed in v0.6.0\n* Commit by @someone in https://x/pull/1\n").empty());
+    CHECK(kn::releaseNotes("").empty());
+
+    // a long item is cut after a word, a long list after RELEASE_NOTES_MAX items
+    std::string list;
+    for (int i = 0; i < 10; ++i) list += "* položka " + std::to_string(i) + "\n";
+    list += "- " + std::string(30, 'a') + " " + std::string(30, 'b') + " " + std::string(40, 'c') + "\n";
+    notes = kn::releaseNotes(list);
+    CHECK_EQ(notes.size(), kn::RELEASE_NOTES_MAX + 1);
+    CHECK_EQ(notes.back(), std::string("…"));
+    notes = kn::releaseNotes("- " + std::string(30, 'a') + " " + std::string(30, 'b') + " " + std::string(40, 'c'));
+    CHECK_EQ(notes.size(), size_t(1));
+    CHECK_EQ(notes[0], std::string(30, 'a') + " " + std::string(30, 'b') + "…");
+
+    kn::Release r;
+    std::string err;
+    CHECK(kn::parseRelease(R"({"tag_name":"v0.6.0","body":"- **Nov\u00e9:** x\r\n- **Opravy**"})", r, err));
+    CHECK_EQ(r.notes.size(), size_t(2));
+    CHECK_EQ(r.notes[1], std::string("Opravy"));
+}
+
 TEST(update_release_without_app_asset) {
     kn::Release r;
     std::string err;

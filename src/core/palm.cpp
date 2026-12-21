@@ -53,6 +53,23 @@ std::string authorsOf(const cJSON* book) {
     return joinAuthors(names);
 }
 
+// Formats and size from "files" of a loan: [{"mime": "application/pdf", "size": 20294828, ...}].
+void readFiles(const cJSON* book, Rent& r) {
+    const cJSON* files = cJSON_GetObjectItemCaseSensitive(book, "files");
+    bool epub = false, pdf = false;
+    const cJSON* f = nullptr;
+    cJSON_ArrayForEach(f, files) {
+        const std::string mime = toLower(str(f, "mime"));
+        if (mime.find("/epub") != std::string::npos) epub = true;
+        else if (mime.find("/pdf") != std::string::npos) pdf = true;
+    }
+    if (epub) r.formats = "EPUB";
+    if (pdf) r.formats += epub ? ", PDF" : "PDF";
+    long long size = 0;
+    if (!r.formats.empty() && cJSON_GetArraySize(files) == 1 && num(cJSON_GetArrayItem(files, 0), "size", size) && size > 0)
+        r.size = size;
+}
+
 // Words of a name, lower case (ASCII), without titles such as "Sir"; spaces, no-break spaces and
 // invisible characters separate words.
 std::vector<std::string> nameWords(const std::string& name) {
@@ -175,6 +192,7 @@ bool parseRents(const std::string& body, std::vector<Rent>& out, std::string& er
         if (r.title.empty()) r.title = "?";
         r.authors = authorsOf(b);
         r.endTime = str(b, "end_time");
+        readFiles(b, r);
         out.push_back(r);
     }
     return true;

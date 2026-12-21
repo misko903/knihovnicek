@@ -1,0 +1,29 @@
+name: Funguje mi / Funguje mi / It works for me
+description: Knihovníček mi ide s touto čítačkou a knižnicou / Knihovníček mi jde s touto čtečkou a knihovnou / Knihovníček works with this reader and library
+title: Funguje mi / It works
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Model čítačky / Model čtečky / Reader model
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmvér / Firmware
+  - type: input
+    id: version
+    attributes:
+      label: Verzia Knihovníčka / Verze Knihovníčku / Knihovníček version
+  - type: input
+    id: library
+    attributes:
+      label: Knižnica / Knihovna / Library
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Poznámka / Note
+      description: Nepovinné, napríklad čo ste skúšali (požičanie, stiahnutie, vrátenie). / Optional.

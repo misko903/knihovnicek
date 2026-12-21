@@ -123,6 +123,34 @@ TEST(palm_formats_from_the_book_page) {
     CHECK(!kn::fetchFormats(http, r, formats, err));
 }
 
+TEST(palm_formats_of_a_catalogue_book) {
+    const std::string record = "https://kniznica.sk/zaznam/5";
+    kn::Http http;
+    std::string formats, err;
+    auto& n = kt::resetNet();
+    n.page(PAGE);
+    CHECK(kn::fetchFormats(http, 408153, "", formats, err));
+    CHECK_EQ(formats, std::string("EPUB, PDF"));
+    CHECK_EQ(n.calls.back().url, std::string("https://www.palmknihy.cz/kniha/408153"));
+    CHECK_EQ(n.calls.back().headers, std::string(""));
+
+    n.page("<a href=\"https://www.palmknihy.cz/kniha/77\">x</a>");  // the number from the record
+    n.page(PAGE);
+    CHECK(kn::fetchFormats(http, 0, record, formats, err));
+    CHECK_EQ(formats, std::string("EPUB, PDF"));
+    CHECK_EQ(n.calls.back().url, std::string("https://www.palmknihy.cz/kniha/77"));
+
+    n.page("<html></html>");  // a record without it: no more is asked
+    CHECK(kn::fetchFormats(http, 0, record, formats, err));
+    CHECK_EQ(formats, std::string(kn::NO_FORMATS));
+    CHECK_EQ(n.calls.back().url, record);
+    n.status(404);
+    CHECK(kn::fetchFormats(http, 5, "", formats, err));
+    CHECK_EQ(formats, std::string(kn::NO_FORMATS));
+    n.status(503);
+    CHECK(!kn::fetchFormats(http, 5, "", formats, err));
+}
+
 TEST(palm_download_again_after_a_lost_connection) {
     const char* const info = "{\"status\": true, \"file\": \"https://x.cz/f?filename=k&url=https%3A%2F%2Fcdn.palmknihy.cz%2Fk\"}";
     kn::Book b;

@@ -43,5 +43,8 @@ private:
 // Formats the loan is offered in, from the public page of the book (no login is sent). NO_FORMATS when there is
 // no such page, it is about another book, or does not say; false when the answer did not come.
 bool fetchFormats(Http& http, const Rent& r, std::string& formats, std::string& err);
+// The same for a book of a library catalogue. recordUrl: where its Palmknihy number is found when palmId is 0
+// (DaWinci).
+bool fetchFormats(Http& http, long long palmId, const std::string& recordUrl, std::string& formats, std::string& err);
 
 }  // namespace kn

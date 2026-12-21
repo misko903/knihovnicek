@@ -94,6 +94,7 @@ bool BookStore::load(const std::string& json) {
         b.workId = number(item, "work_id", 0);
         b.catalog = str(item, "catalog");
         b.formats = str(item, "formats");
+        b.size = number(item, "size", 0);
         books_[b.palmId] = b;
     }
     return true;
@@ -113,6 +114,7 @@ std::string BookStore::save() const {
         cJSON_AddStringToObject(o, "dir", b.dir.c_str());
         cJSON_AddStringToObject(o, "status", statusName(b.status));
         if (!b.formats.empty()) cJSON_AddStringToObject(o, "formats", b.formats.c_str());
+        if (b.size > 0) cJSON_AddNumberToObject(o, "size", static_cast<double>(b.size));
         if (b.workId) {
             cJSON_AddNumberToObject(o, "work_id", static_cast<double>(b.workId));
             cJSON_AddStringToObject(o, "catalog", b.catalog.c_str());
@@ -150,6 +152,10 @@ void BookStore::merge(const std::vector<Rent>& rents, long long now) {
         b.title = r.title.empty() ? (b.title.empty() ? "?" : b.title) : r.title;
         b.authors = r.authors;
         if (!r.endTime.empty()) b.endTime = r.endTime;
+        if (!r.formats.empty()) {
+            b.formats = r.formats;
+            b.size = r.size;
+        }
     }
 }
 
@@ -214,7 +220,7 @@ std::vector<long long> BookStore::formatsKnown() const {
 
 void BookStore::setFormats(long long palmId, const std::string& formats) {
     Book* b = find(palmId);
-    if (!b || formats.empty() || (formats == NO_FORMATS && !b->formats.empty())) return;
+    if (!b || formats.empty() || !(b->formats.empty() || b->formats == NO_FORMATS)) return;
     b->formats = formats;
 }
 

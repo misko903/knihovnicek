@@ -4,6 +4,7 @@
 #include <atomic>
 #include <chrono>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -37,6 +38,7 @@ public:
     void pollUpdateCheck();  // timer: result of the automatic update check
     void tryOpen();          // timer: opens openPath_ after a restart, again when refused
     void pollBook();         // timer: description and cover of the book detail
+    void pollFormats();      // timer: formats of the books in a list
 
     // State shared with the background task.
     struct Task {
@@ -61,6 +63,8 @@ private:
         std::function<void()> hold;  // long press; none -> the same as a tap
         bool bold = false;           // title in bold (only drawn for rows with a subtitle)
         bool wrap = false;           // a long title on two lines (only for rows with a subtitle)
+        long long palmId = 0;        // a book of the library whose formats are looked for: its number,
+        std::string record{};        // or the page of the record that has it
     };
     struct Result {
         long long palmId;
@@ -72,6 +76,7 @@ private:
     void buildRows();
     void buildFolderRows();
     void draw();
+    void drawRow(int index);  // of rows_, on the current page
     void drawMessage(const char* text, const char* button = nullptr);  // the only thing on the screen
     void drawButton(const char* text);  // the wide button at the bottom
     bool onButton(int x, int y) const;
@@ -153,6 +158,9 @@ private:
     void openDetail(const Work& w);
     void closeDetail();  // back to the same page of the list it was opened from
     Row workRow(const Work& w);  // a book of the library in a list
+    // Formats of the books on the screen, one after another in the background; the rows are completed as they come.
+    void loadFormats();
+    bool takeFormats();  // what has come so far; true when there is something new
     void toggleLater(const Work& w);  // on the list for later / off it; the caller draws, a message comes after
     bool saveLater();
     void loadBook();     // description and cover in the background; without them the rest still works
@@ -165,6 +173,8 @@ private:
     void borrow(const Work& w);
     void askDawinci(const Work& w);  // shows what the library charges, then borrowDawinci
     void borrowDawinci(const Work& w, const std::string& agreed);
+    void askTerms(const Work& w, const std::string& terms);  // of the library, then orders the book
+    void dawinciAnswered(const Work& w, bool ok, bool posted, const std::string& message, const std::string& err);
     void borrowed(const Work& w);    // after the library has lent the book
     void borrowFailed(bool posted, const std::string& err);
     void maybeCheckUpdate(bool connect);
@@ -215,6 +225,15 @@ private:
         std::string cover, coverErr;  // written by the thread before done
     };
     std::shared_ptr<BookJob> bookJob_;
+    // Formats of the books in a list, read like BookJob.
+    struct FormatsJob {
+        std::atomic<bool> cancel{false}, done{false};
+        std::vector<std::pair<long long, std::string>> books;  // Row::palmId, Row::record
+        std::mutex mutex;
+        std::map<std::string, std::string> found;  // under the mutex; keys as in formatsOf_
+    };
+    std::shared_ptr<FormatsJob> formatsJob_;
+    std::map<std::string, std::string> formatsOf_;  // formatsKey -> formats or NO_FORMATS, for this session
     long long bookId_ = 0;  // palmId (or -workId) of the data below or of the running job; 0 = load again
     ibitmap_s* cover_ = nullptr;
     std::string desc_;     // starts with the formats

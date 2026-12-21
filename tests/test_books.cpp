@@ -342,3 +342,24 @@ TEST(formats_are_kept) {
     t.setFormats(2, "PDF");  // known from elsewhere after all
     CHECK_EQ(t.find(2)->formats, std::string("PDF"));
 }
+
+TEST(format_and_size_of_the_loan_win) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    kn::Rent r;
+    r.palmId = 1;
+    r.title = "A";
+    s.merge({r});
+    s.setFormats(1, "EPUB, PDF");  // from the page of the book
+    r.formats = "PDF";
+    r.size = 20294828;
+    s.merge({r});
+    s.setFormats(1, "EPUB, PDF");
+    r.formats.clear();
+    r.size = 0;
+    s.merge({r});  // an answer without them keeps them
+    kn::BookStore t(f.fs());
+    CHECK(t.load(s.save()));
+    CHECK_EQ(t.find(1)->formats, std::string("PDF"));
+    CHECK_EQ(t.find(1)->size, 20294828LL);
+}

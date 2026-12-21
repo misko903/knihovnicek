@@ -9,6 +9,7 @@
 #include <map>
 
 #include "i18n.h"
+#include "qr.h"
 #include "util.h"
 
 namespace kn {
@@ -73,8 +74,9 @@ std::string fileFormat(const std::string& filename) {
 }
 
 std::string bookFormat(const BookStore& store, const Book& b) {
-    if (!store.fileExists(b)) return b.formats == NO_FORMATS ? "" : b.formats;
-    std::string format = fileFormat(b.filename), size = sizeText(store.fileSize(b));
+    const bool file = store.fileExists(b);
+    std::string format = file ? fileFormat(b.filename) : b.formats == NO_FORMATS ? "" : b.formats;
+    std::string size = sizeText(file ? store.fileSize(b) : b.size);
     return format + (format.empty() || size.empty() ? "" : " ") + size;
 }
 
@@ -89,6 +91,13 @@ std::string formatCounts(const std::vector<std::string>& filenames) {
 
 std::string withFormats(const std::string& title, const std::string& formats) {
     return formats.empty() || formats == NO_FORMATS ? title : title + " (" + formats + ")";
+}
+
+std::string workSubtitle(bool borrowed, const std::string& formats, const std::string& authors) {
+    std::string s = borrowed ? T("borrowed_mark") : "";
+    for (const std::string& part : {formats == NO_FORMATS ? std::string() : formats, authors})
+        if (!part.empty()) s += (s.empty() ? "" : " · ") + part;
+    return s;
 }
 
 std::string bookStatus(const BookStore& store, const Book& b, long long now) {
@@ -164,6 +173,7 @@ std::string catalogErrorText(const std::string& err) {
     if (err == "cat_captcha") return T("err_captcha");
     if (err == "cat_borrow") return T("err_borrow");
     if (err == "cat_notice") return T("err_notice");
+    if (err == "cat_session") return T("err_session");
     if (err == "cat_no_csrf" || startsWith(err, "Katalog: ")) return T("err_catalog");
     if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_catalog");
     return errorText(err);
@@ -217,6 +227,25 @@ std::string quotaQuestion(const LoanQuota& q) {
 std::string withQuota(const std::string& title, const LoanQuota& q) {
     std::string left = quotaText(q);
     return left.empty() ? title : title + " · " + left;
+}
+
+std::string feedbackUrl(Feedback kind, const std::string& model, const std::string& firmware,
+                        const std::string& version) {
+    const std::string form = std::string("https://github.com/misko903/knihovnicek/issues/new?template=") +
+                             (kind == Feedback::Bug ? "chyba.yml" : kind == Feedback::Works ? "funguje.yml" : "napad.yml");
+    auto withDetails = [&](bool withFirmware) {
+        std::string url = form;
+        auto add = [&url](const char* field, const std::string& value) {
+            if (!value.empty()) url += std::string("&") + field + "=" + urlEncode(value);
+        };
+        add("model", model);
+        if (kind != Feedback::Idea && withFirmware) add("firmware", firmware);
+        add("version", version);
+        return url;
+    };
+    std::string url = withDetails(true);
+    if (url.size() > QR_MAX_BYTES) url = withDetails(false);
+    return url.size() > QR_MAX_BYTES ? form : url;
 }
 
 }  // namespace kn

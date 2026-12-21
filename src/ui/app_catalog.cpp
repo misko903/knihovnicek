@@ -9,6 +9,7 @@
 #include "i18n.h"
 #include "katalog_client.h"
 #include "library_find.h"
+#include "palm_client.h"
 #include "portal.h"
 #include "util.h"
 
@@ -20,6 +21,14 @@ const char* const COVER_PATH = "/tmp/knihovnicek-cover.jpg";  // LoadJPEG reads 
 
 void bookTimer() {
     if (theApp) theApp->pollBook();
+}
+
+void formatsTimer() {
+    if (theApp) theApp->pollFormats();
+}
+
+std::string formatsKey(long long palmId, const std::string& record) {
+    return palmId > 0 ? std::to_string(palmId) : record;
 }
 
 }  // namespace
@@ -290,11 +299,90 @@ void App::closeDetail() {
 }
 
 App::Row App::workRow(const Work& w) {
-    std::string sub = joinAuthors(w.authors);
     bool borrowed = isBorrowed(w);
-    if (borrowed) sub = T("borrowed_mark") + (sub.empty() ? "" : " · " + sub);
-    return Row{w.title.empty() ? std::string("?") : w.title, sub, [this, w] { openDetail(w); },
-               borrowed ? Icon::BookFull : Icon::BookEmpty, nullptr};
+    Row row{w.title.empty() ? std::string("?") : w.title, "", [this, w] { openDetail(w); },
+            borrowed ? Icon::BookFull : Icon::BookEmpty, nullptr};
+    row.palmId = w.palmId;
+    if (w.palmId <= 0 && settings_.dawinci()) row.record = dwRecordUrl(settings_.catalog(), w.workId);
+    auto known = formatsOf_.find(formatsKey(row.palmId, row.record));
+    row.subtitle = workSubtitle(borrowed, known == formatsOf_.end() ? "" : known->second, joinAuthors(w.authors));
+    return row;
+}
+
+bool App::takeFormats() {
+    if (!formatsJob_) return false;
+    std::lock_guard<std::mutex> lock(formatsJob_->mutex);
+    const bool any = !formatsJob_->found.empty();
+    for (const auto& f : formatsJob_->found) formatsOf_[f.first] = f.second;
+    formatsJob_->found.clear();
+    return any;
+}
+
+// Called after each drawing, so it always asks for the page on the screen only.
+void App::loadFormats() {
+    std::vector<std::pair<long long, std::string>> books;
+    if ((screen_ == Screen::Results || screen_ == Screen::Later) && pager_) {
+        for (int i = pager_->first(); i < pager_->first() + pager_->perPage() && i < static_cast<int>(rows_.size()); ++i) {
+            const std::string key = formatsKey(rows_[i].palmId, rows_[i].record);
+            if (!key.empty() && !formatsOf_.count(key)) books.emplace_back(rows_[i].palmId, rows_[i].record);
+        }
+    }
+    if (formatsJob_) {
+        const auto& asked = formatsJob_->books;
+        if (!books.empty() && std::all_of(books.begin(), books.end(), [&asked](const std::pair<long long, std::string>& b) {
+                return std::find(asked.begin(), asked.end(), b) != asked.end();
+            }))
+            return;  // they are on the way
+        formatsJob_->cancel = true;
+        formatsJob_.reset();
+    }
+    // Wi-Fi is never switched on for this: the list for later opens without it
+    if (books.empty() || (QueryNetwork() & NET_CONNECTED) == 0) return;
+    auto job = std::make_shared<FormatsJob>();
+    job->books = books;
+    formatsJob_ = job;
+    std::thread([job] {
+        Http http;
+        http.setCancel(&job->cancel);
+        for (const auto& b : job->books) {
+            std::string formats, err;
+            if (job->cancel) break;
+            if (!fetchFormats(http, b.first, b.second, formats, err)) {
+                if (job->cancel) break;
+                appLog("formats %s: %s", formatsKey(b.first, b.second).c_str(), err.c_str());
+                if (isConnectionError(err)) break;
+                continue;
+            }
+            std::lock_guard<std::mutex> lock(job->mutex);
+            job->found[formatsKey(b.first, b.second)] = formats;
+        }
+        job->done = true;
+    }).detach();
+    SetHardTimer("kn_formats", formatsTimer, 500);
+}
+
+void App::pollFormats() {
+    if (!formatsJob_) return;
+    // nothing may be drawn over a progress window, a dialog, a keyboard or a menu
+    if (!task_ && openPath_.empty() && !windowOpen()) {
+        const bool done = formatsJob_->done.load();  // before the results are taken
+        if (takeFormats() && (screen_ == Screen::Results || screen_ == Screen::Later) && pager_) {
+            const std::vector<Row> before = rows_;
+            buildRows();
+            for (int i = pager_->first(); i < pager_->first() + pager_->perPage() && i < static_cast<int>(rows_.size()); ++i) {
+                if (i < static_cast<int>(before.size()) && before[i].subtitle == rows_[i].subtitle) continue;
+                const int y = headerH_ + (i - pager_->first()) * rowH_;
+                FillArea(0, y, width_, rowH_, WHITE);
+                drawRow(i);
+                PartialUpdate(0, y, width_, rowH_);
+            }
+        }
+        if (done) {
+            formatsJob_.reset();
+            return;
+        }
+    }
+    SetHardTimer("kn_formats", formatsTimer, 500);
 }
 
 void App::toggleLater(const Work& w) {
@@ -376,6 +464,7 @@ void App::pollBook() {
     if (!busy && !descReady_ && job->descDone.load()) {
         descReady_ = true;
         formats_ = job->formats;
+        if (!formats_.empty() && work_.palmId > 0 && work_.palmId == bookId_) formatsOf_[formatsKey(bookId_, "")] = formats_;
         desc_ = job->desc;
         if (!formats_.empty()) desc_ = Tf("format_line", formats_.c_str()) + (desc_.empty() ? "" : "\n" + desc_);
         appLog("description %lld: %d bytes %s", bookId_, static_cast<int>(desc_.size()), job->descErr.c_str());

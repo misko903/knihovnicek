@@ -41,12 +41,16 @@ int busyPercent(long long now, long long total, int elapsedSeconds);
 std::string sizeText(long long bytes);
 // "kniha.epub" -> "EPUB"
 std::string fileFormat(const std::string& filename);
-// Format and size of the downloaded file ("EPUB 1,2 MB"), else what it is offered in ("EPUB, PDF"), "" = not known.
+// Format and size of the downloaded file, else of the loan ("EPUB 1,2 MB"), else what the book is offered in
+// ("EPUB, PDF"), "" = not known.
 std::string bookFormat(const BookStore& store, const Book& b);
 // "2× EPUB, 1× PDF"
 std::string formatCounts(const std::vector<std::string>& filenames);
 // "Kniha (PDF)"; the title alone when the formats are not known.
 std::string withFormats(const std::string& title, const std::string& formats);
+
+// Under the title of a book of the library: "borrowed · EPUB, PDF · Author"; long author lists get cut, so they are last.
+std::string workSubtitle(bool borrowed, const std::string& formats, const std::string& authors);
 
 // "downloaded · until 08.12.2026 · EPUB 1.2 MB", "not downloaded · expired"...
 std::string bookStatus(const BookStore& store, const Book& b, long long now);
@@ -72,6 +76,12 @@ std::vector<std::string> splitPages(const std::string& text, const std::function
 
 // "a, b, c" (empty items skipped).
 std::string joinList(const std::vector<std::string>& items);
+
+enum class Feedback { Bug, Works, Idea };  // forms chyba.yml, funguje.yml, napad.yml in .github/ISSUE_TEMPLATE
+// Address of a new GitHub issue with the reader's details filled in; empty values are left out, and so is
+// everything that would not fit in a QR code.
+std::string feedbackUrl(Feedback kind, const std::string& model, const std::string& firmware,
+                        const std::string& version);
 
 // "1 kniha", "3 knihy", "5 kníh".
 std::string bookCount(int n);

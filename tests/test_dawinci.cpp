@@ -1,3 +1,5 @@
+#include <cstdarg>
+#include <cstdio>
 #include <fstream>
 #include <sstream>
 
@@ -10,6 +12,17 @@ namespace {
 
 const char* const MKB = "https://opac.mestskakniznica.sk";
 const char* const FOUND = "<script>window.location.assign(\"?fn=resultform&rankfield=true&prequelF=\");</script>";
+
+std::string logged;  // what the client wrote to the log
+void logLine(const char* fmt, ...) {
+    char buf[1024];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    logged += buf;
+    logged += '\n';
+}
 
 // Saved pages of the catalogue, cut to a few records (tests run from the repository root).
 std::string page(const char* name) {
@@ -61,6 +74,22 @@ const char* const LOGIN_DONE = "<script>window.location.assign(\"?fn=*borrows\")
 const char* const LOGIN_WINDOW = "$('#divLogin').replaceWith('<div id=\"divLogin\" ><script>x();</script>Prihlásenie"
                                  "<input type=\"password\" name=\"fmRFframeDiv11__edPassword\" /></div>');centerWindow();";
 const char* const LENT = "$('#w').replaceWith('<div class=\\\"m\\\"><script>x();</script>E-kniha bola úspešne požičaná.</div>');";
+
+// The window of Mestská knižnica v Bratislave, seen 2026-12-20 (shortened): the terms, what the agreement adds,
+// and the refusal after the order.
+#define DW_WINDOW(INFO, CHECKED)                                                                                       \
+    "$('#divRecordEbook').replaceWith('<div class=\"windowContainer\"><div class=\"divpopisEBK\">Objednávka knihy "      \
+    "<label id=\"fmRFframeDiv51__lblInfo\" class=\"infoEmail\">" INFO "</label></div>"                                \
+    "<textarea id=\"fmRFframeDiv51__txtAreaTerms\" name=\"fmRFframeDiv51__txtAreaTerms\" rows=\"15\">Súhlasím s "      \
+    "podmienkami: https://example.cz/podminky</textarea><input type=\"checkbox\" name=\"fmRFframeDiv51__checkTerms\" "  \
+    "id=\"fmRFframeDiv51__checkTerms0\" value=\"\"" CHECKED " onchange=\"javascript:ae(&#39;fmRFframeDiv51__checkTerms"   \
+    "&#39;,&#39;checkTermsChangeAjax&#39;);\"> Súhlasím<span id=\"fmRFframeDiv51__btnSend\">&#160;</span></div>');"
+const char* const TERMS = DW_WINDOW("", "");
+const char* const REFUSED = DW_WINDOW("Ľutujeme, ale objednávku e-knihy nie je možné uskutočniť z dôvodu blokovania vašej karty.",
+                                      " checked=\"checked\"");
+const char* const AGREED = "$('#fmRFframeDiv51__btnSend').replaceWith('<input type=\"button\" id=\"fmRFframeDiv51__btnSend\" "
+                           "value=\"Odoslať\" onclick=\"javascript:ae(&#39;fmRFframeDiv51__btnSend&#39;,"
+                           "&#39;btnSendClickNFAjax&#39;);\"  />');";
 
 }  // namespace
 
@@ -264,6 +293,119 @@ TEST(client_dawinci_borrow) {
     CHECK_EQ(n.count("POST", "recview"), 1);
     CHECK(n.calls.back().body.find("fo=anRecordEbooks&fc=00000470&") != std::string::npos);
     CHECK_EQ(n.count("POST", "login_userPswd"), 1);
+}
+
+TEST(dawinci_terms) {
+    kn::DwTerms t = kn::parseDwTerms(TERMS);
+    CHECK(t.found);
+    CHECK_EQ(t.prefix, std::string("fmRFframeDiv51__"));
+    CHECK_EQ(t.text, std::string("Súhlasím s podmienkami: https://example.cz/podminky"));
+    CHECK(!kn::dwCanSend(TERMS, t));  // only after the agreement
+    CHECK(kn::dwCanSend(AGREED, t));
+    CHECK(!kn::dwCanSend("$('#a').replaceWith('<input id=\"fmRFframeDiv51__btnSend\" onclick=\"ae(&#39;fmRFframeDiv51__btnSend"
+                         "&#39;,&#39;other&#39;);\">');", t));
+    CHECK(!kn::parseDwTerms(LOGIN_WINDOW).found);
+    CHECK(!kn::parseDwTerms(LENT).found);
+    CHECK(!kn::parseDwTerms("").found);
+    std::string m;
+    CHECK(kn::classifyDwLoan(REFUSED, m) == kn::DwLoan::Refused);
+    CHECK_EQ(m, std::string("Ľutujeme, ale objednávku e-knihy nie je možné uskutočniť z dôvodu blokovania vašej karty."));
+    // words of the terms are not an answer
+    CHECK(kn::classifyDwLoan("$('#a').replaceWith('<textarea>Po úspešnom vypožičaní</textarea>');", m) ==
+          kn::DwLoan::Unknown);
+}
+
+TEST(client_dawinci_terms) {
+    // what the last request answers: lent, refused, HTTP 504, a lost connection, the login window, nothing known
+    const char* const errors[] = {"", "cat_refused", "cat_answer", "curl 28: timeout", "cat_session", "cat_answer"};
+    for (int i = 0; i < 6; ++i) {
+        auto& n = kt::resetNet();
+        n.page(LOGIN_PAGE);
+        n.page(LOGIN_DONE);
+        n.page(record(""));
+        n.page(TERMS);
+        kn::KatalogClient k(mkb(), "12345", "x", nullptr);
+        std::string message, err;
+        bool posted = true;
+        CHECK(!k.borrowDawinci(77, "", posted, message, err));
+        CHECK_EQ(err, std::string("cat_terms"));
+        CHECK(!posted);
+        CHECK_EQ(message, std::string("Súhlasím s podmienkami: https://example.cz/podminky"));
+        CHECK_EQ(n.count("POST", "recview"), 1);  // the reader has not agreed yet
+        n.page(AGREED);
+        if (i == 0) n.page(LENT);
+        else if (i == 1) n.page(REFUSED);
+        else if (i == 2) n.status(504);
+        else if (i == 3) n.fail("curl 28: timeout");
+        else if (i == 4) n.page(LOGIN_WINDOW);
+        else n.page("");
+        err.clear();
+        CHECK_EQ(k.acceptDawinciTerms(77, posted, message, err), i == 0);
+        CHECK_EQ(err, std::string(errors[i]));
+        CHECK_EQ(posted, i != 1 && i != 4);
+        CHECK_EQ(n.count("POST", "recview"), 3);
+        const std::string& tick = n.calls[n.calls.size() - 2].body;
+        CHECK(tick.find("fo=fmRFframeDiv51__checkTerms&fc=00000470&") != std::string::npos);
+        CHECK(tick.find("aa=checkTermsChangeAjax&") != std::string::npos);
+        const std::string& send = n.calls.back().body;
+        CHECK(send.find("fo=fmRFframeDiv51__btnSend&fc=00000470&") != std::string::npos);
+        CHECK(send.find("aa=btnSendClickNFAjax&") != std::string::npos);
+        CHECK(send.find("&fmRFframeDiv51__checkTerms=&") != std::string::npos);
+        // an agreement is good for one order
+        CHECK(!k.acceptDawinciTerms(77, posted, message, err));
+        CHECK(!posted);
+        CHECK_EQ(n.count("POST", "recview"), 3);
+    }
+}
+
+TEST(client_dawinci_terms_logged) {
+    auto& n = kt::resetNet();
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_DONE);
+    n.page(record(""));
+    n.page(TERMS);
+    logged.clear();
+    kn::KatalogClient k(mkb(), "12345", "x", logLine);
+    std::string message, err;
+    bool posted = true;
+    CHECK(!k.borrowDawinci(77, "", posted, message, err));
+    CHECK_EQ(err, std::string("cat_terms"));
+    CHECK(logged.find("catalog borrow 77: HTTP 200, ") != std::string::npos);
+    CHECK(logged.find(" bytes, terms: ") != std::string::npos);
+    CHECK(logged.find("unknown") == std::string::npos);
+}
+
+TEST(client_dawinci_terms_without_send) {
+    for (int i = 0; i < 4; ++i) {
+        auto& n = kt::resetNet();
+        n.page(LOGIN_PAGE);
+        n.page(LOGIN_DONE);
+        n.page(record(""));
+        n.page(TERMS);
+        kn::KatalogClient k(mkb(), "12345", "x", nullptr);
+        std::string message, err;
+        bool posted = false;
+        CHECK(!k.borrowDawinci(77, "", posted, message, err));
+        CHECK(!k.acceptDawinciTerms(78, posted, message, err));  // another book
+        CHECK_EQ(n.count("POST", "recview"), 1);
+        CHECK(!k.borrowDawinci(77, "", posted, message, err) && err != "cat_terms");  // no more answers
+        n.answers.clear();
+        n.page(record(""));
+        n.page(TERMS);
+        CHECK(!k.borrowDawinci(77, "", posted, message, err));
+        CHECK_EQ(err, std::string("cat_terms"));
+        const int before = n.count("POST", "recview");
+        if (i == 0) n.page("alert('Zadajte e-mail');");
+        else if (i == 1) n.status(504);
+        else if (i == 2) n.fail("curl 28: timeout");
+        else n.page(LOGIN_WINDOW);
+        CHECK(!k.acceptDawinciTerms(77, posted, message, err));
+        CHECK(!posted);
+        CHECK_EQ(n.count("POST", "recview"), before + 1);  // agreed, not ordered
+        const char* const errors[] = {"cat_refused", "Katalog: HTTP 504", "curl 28: timeout", "cat_session"};
+        CHECK_EQ(err, std::string(errors[i]));
+        if (i == 0) CHECK_EQ(message, std::string("Zadajte e-mail"));
+    }
 }
 
 TEST(client_dawinci_borrow_only_as_agreed) {

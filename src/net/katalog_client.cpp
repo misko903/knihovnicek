@@ -287,10 +287,58 @@ bool KatalogClient::dawinciNotice(long long workId, std::string& notice, std::st
     return (loggedIn_ || login(err)) && dawinciRecord(workId, html, notice, err);
 }
 
+DwLoan KatalogClient::dawinciAnswer(long long workId, const HttpResponse& r, std::string& message) {
+    message.clear();
+    DwLoan result = r.code == 200 ? classifyDwLoan(r.body, message) : DwLoan::Unknown;
+    const char* name = result == DwLoan::Ok ? "ok" : result == DwLoan::NeedLogin ? "login"
+                       : result == DwLoan::Refused ? "refused"
+                       : r.code == 200 && parseDwTerms(r.body).found ? "terms" : "unknown";
+    if (log_)
+        log_("catalog borrow %lld: HTTP %ld, %d bytes, %s: %s", workId, r.code, static_cast<int>(r.body.size()), name,
+             message.c_str());
+    return result;
+}
+
+bool KatalogClient::acceptDawinciTerms(long long workId, bool& posted, std::string& message, std::string& err) {
+    posted = false;
+    message.clear();
+    const OpenTerms open = terms_;
+    terms_ = OpenTerms();  // an agreement is good for one order
+    if (!loggedIn_ || !open.terms.found || open.workId != workId) {
+        err = "cat_session";
+        return false;
+    }
+    HttpResponse r;
+    if (!post(dwLoanUrl(url_), dwAgreeBody(open.record, open.terms), r, err)) return false;
+    if (r.code != 200) {
+        err = httpError(r.code);
+        return false;
+    }
+    DwLoan result;
+    if (dwCanSend(r.body, open.terms)) {
+        posted = true;
+        if (!post(dwLoanUrl(url_), dwSendBody(open.record, open.terms), r, err)) return false;
+        result = dawinciAnswer(workId, r, message);
+    } else {
+        result = dawinciAnswer(workId, r, message);
+        if (result != DwLoan::NeedLogin) result = DwLoan::Refused;  // not ordered, whatever it says
+    }
+    if (result == DwLoan::Ok) return true;
+    if (result == DwLoan::Unknown) {
+        err = "cat_answer";
+        return false;
+    }
+    posted = false;
+    if (result == DwLoan::NeedLogin) loggedIn_ = false;
+    err = result == DwLoan::NeedLogin ? "cat_session" : "cat_refused";
+    return false;
+}
+
 bool KatalogClient::borrowDawinci(long long workId, const std::string& agreed, bool& posted, std::string& message,
                                   std::string& err) {
     posted = false;
     message.clear();
+    terms_ = OpenTerms();
     for (int attempt = 0; attempt < 2; ++attempt) {
         if (!loggedIn_ && !login(err)) return false;
         std::string html, notice;
@@ -302,11 +350,23 @@ bool KatalogClient::borrowDawinci(long long workId, const std::string& agreed, b
         HttpResponse r;
         posted = true;
         if (!post(dwLoanUrl(url_), dwLoanBody(html), r, err)) return false;
-        DwLoan result = r.code == 200 ? classifyDwLoan(r.body, message) : DwLoan::Unknown;
-        if (log_)
-            log_("catalog borrow %lld: HTTP %ld, %d bytes, %s: %s", workId, r.code, static_cast<int>(r.body.size()),
-                 result == DwLoan::Ok ? "ok" : result == DwLoan::NeedLogin ? "login" : "unknown", message.c_str());
+        DwLoan result = dawinciAnswer(workId, r, message);
+        DwTerms terms = r.code == 200 ? parseDwTerms(r.body) : DwTerms();
+        if (terms.found && result != DwLoan::NeedLogin && result != DwLoan::Refused) {
+            posted = false;  // the click has only opened the window
+            message = terms.text;
+            terms_.workId = workId;
+            terms_.record = html;
+            terms_.terms = terms;
+            err = "cat_terms";
+            return false;
+        }
         if (result == DwLoan::Ok) return true;
+        if (result == DwLoan::Refused) {
+            posted = false;
+            err = "cat_refused";
+            return false;
+        }
         if (result == DwLoan::Unknown) {
             err = "cat_answer";
             return false;

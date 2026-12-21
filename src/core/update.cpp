@@ -89,6 +89,78 @@ bool isNewer(const std::string& latest, const std::string& current) {
     return false;
 }
 
+namespace {
+
+const size_t NOTE_CHARS = 90;  // characters (not bytes) of an item without a bold lead
+
+std::string trimmed(const std::string& s) {
+    size_t a = s.find_first_not_of(" \t\r"), b = s.find_last_not_of(" \t\r");
+    return a == std::string::npos ? std::string() : s.substr(a, b - a + 1);
+}
+
+// Markdown marks and control characters out, whitespace collapsed.
+std::string plainText(const std::string& s) {
+    std::string out;
+    for (size_t i = 0; i < s.size(); ++i) {
+        unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c == '`' || (c == '*' && i + 1 < s.size() && s[i + 1] == '*')) {
+            if (c == '*') ++i;
+            continue;
+        }
+        if (c < 0x20 || c == ' ') {
+            if (!out.empty() && out.back() != ' ') out += ' ';
+            continue;
+        }
+        out += static_cast<char>(c);
+    }
+    return trimmed(out);
+}
+
+// At most max UTF-8 characters, cut after a whole word, "…" added when cut.
+std::string shortened(const std::string& s, size_t max) {
+    size_t chars = 0, i = 0;
+    for (; i < s.size(); ++i)
+        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80 && ++chars > max) break;
+    if (i >= s.size()) return s;
+    size_t space = s.rfind(' ', i);
+    std::string cut = trimmed(s.substr(0, space != std::string::npos && space > 0 ? space : i));
+    while (!cut.empty() && (cut.back() == ',' || cut.back() == ':' || cut.back() == ';')) cut.pop_back();
+    return cut + "\xE2\x80\xA6";
+}
+
+}  // namespace
+
+std::vector<std::string> releaseNotes(const std::string& body) {
+    std::vector<std::string> notes;
+    bool inList = false, more = false;
+    size_t start = 0;
+    while (start <= body.size()) {
+        size_t end = body.find('\n', start);
+        if (end == std::string::npos) end = body.size();
+        const std::string line = trimmed(body.substr(start, end - start));
+        start = end + 1;
+        if (line.rfind("## What's Changed", 0) == 0 || line.rfind("**Full Changelog**", 0) == 0) break;
+        const bool item = line.size() > 2 && (line[0] == '-' || line[0] == '*') && line[1] == ' ';
+        if (!item) {
+            if (inList && !line.empty()) break;  // the first list is over
+            continue;
+        }
+        inList = true;
+        if (notes.size() == RELEASE_NOTES_MAX) {
+            more = true;
+            break;
+        }
+        std::string text = trimmed(line.substr(2)), note;
+        size_t close = text.compare(0, 2, "**") == 0 ? text.find("**", 2) : std::string::npos;
+        if (close != std::string::npos) note = plainText(text.substr(2, close - 2));
+        while (!note.empty() && (note.back() == ':' || note.back() == '.')) note.pop_back();
+        if (note.empty()) note = shortened(plainText(text), NOTE_CHARS);
+        if (!note.empty()) notes.push_back(note);
+    }
+    if (more) notes.push_back("\xE2\x80\xA6");
+    return notes;
+}
+
 bool parseRelease(const std::string& json, Release& out, std::string& err) {
     std::unique_ptr<cJSON, void (*)(cJSON*)> root(cJSON_Parse(json.c_str()), cJSON_Delete);
     const cJSON* tag = root ? cJSON_GetObjectItemCaseSensitive(root.get(), "tag_name") : nullptr;
@@ -98,6 +170,8 @@ bool parseRelease(const std::string& json, Release& out, std::string& err) {
     }
     out = Release();
     out.version = tag->valuestring;
+    const cJSON* body = cJSON_GetObjectItemCaseSensitive(root.get(), "body");
+    if (cJSON_IsString(body) && body->valuestring) out.notes = releaseNotes(body->valuestring);
     const cJSON* a = nullptr;
     cJSON_ArrayForEach(a, cJSON_GetObjectItemCaseSensitive(root.get(), "assets")) {
         const cJSON* name = cJSON_GetObjectItemCaseSensitive(a, "name");

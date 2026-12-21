@@ -2,6 +2,7 @@
 
 #include "books.h"
 #include "i18n.h"
+#include "qr.h"
 #include "test.h"
 #include "view.h"
 
@@ -279,4 +280,39 @@ TEST(connection_errors) {
         CHECK(!kn::isConnectionError(e));
     CHECK_EQ(kn::errorText("curl 18: x"), std::string(kn::T("err_no_server")));
     CHECK_EQ(kn::errorText("curl 35: x"), std::string(kn::T("err_tls")));
+}
+
+TEST(work_subtitle) {
+    kn::setLang("sk");
+    CHECK_EQ(kn::workSubtitle(false, "", ""), std::string(""));
+    CHECK_EQ(kn::workSubtitle(false, "", "A. Autor"), std::string("A. Autor"));
+    CHECK_EQ(kn::workSubtitle(false, kn::NO_FORMATS, "A. Autor"), std::string("A. Autor"));
+    CHECK_EQ(kn::workSubtitle(false, "EPUB, PDF", "A. Autor"), std::string("EPUB, PDF · A. Autor"));
+    CHECK_EQ(kn::workSubtitle(false, "PDF", ""), std::string("PDF"));
+    CHECK_EQ(kn::workSubtitle(true, "PDF", "A. Autor"), kn::T("borrowed_mark") + std::string(" · PDF · A. Autor"));
+}
+
+TEST(book_format_with_the_size_of_the_loan) {
+    kn::setLang("sk");
+    kn::Book b;
+    b.formats = "PDF";
+    b.size = 20294828;
+    CHECK_EQ(kn::bookFormat(kn::BookStore(noFiles()), b), std::string("PDF 19,4 MB"));
+}
+
+TEST(feedback_url) {
+    const std::string issues = "https://github.com/misko903/knihovnicek/issues/new?template=";
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Bug, "PB634", "U634.6.10.3425", "dev-f5fc8ea"),
+             issues + "chyba.yml&model=PB634&firmware=U634.6.10.3425&version=dev-f5fc8ea");
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Idea, "PB634", "U634.6.10.3425", "1.2"),
+             issues + "napad.yml&model=PB634&version=1.2");
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Works, "PB634", "U634.6.10.3425", "1.2"),
+             issues + "funguje.yml&model=PB634&firmware=U634.6.10.3425&version=1.2");
+    // odd characters are encoded, unknown values left out
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Bug, "Verse Pro & co", "", "1.2"),
+             issues + "chyba.yml&model=Verse%20Pro%20%26%20co&version=1.2");
+    // never longer than a QR code holds: the reader's details give way to the form itself
+    const std::string longer(300, 'x');
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Bug, longer, longer, "1.2"), issues + "chyba.yml");
+    CHECK(kn::feedbackUrl(kn::Feedback::Bug, "PB634", longer.substr(0, 60), "dev-f5fc8ea").size() <= kn::QR_MAX_BYTES);
 }

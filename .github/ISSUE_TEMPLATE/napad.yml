@@ -1,0 +1,18 @@
+name: Návrh na vylepšenie / Suggestion
+description: Čo by Knihovníček mohol vedieť / Co by Knihovníček mohl umět / What Knihovníček could do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Čo by ste chceli? / Co byste chtěli? / What would you like?
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model čítačky / Model čtečky / Reader model
+  - type: input
+    id: version
+    attributes:
+      label: Verzia Knihovníčka / Verze Knihovníčku / Knihovníček version

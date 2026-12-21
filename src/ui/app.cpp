@@ -255,6 +255,7 @@ int App::onEvent(int type, int par1, int par2) {
         case EVT_EXIT:
             appLog("exit");
             if (bookJob_) bookJob_->cancel = true;  // its thread is detached
+            if (formatsJob_) formatsJob_->cancel = true;
             if (updateThread_.joinable()) updateThread_.detach();  // never wait for GitHub here
             if (task_) {
                 task_->cancel = true;

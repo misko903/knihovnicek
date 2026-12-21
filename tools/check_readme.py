@@ -12,9 +12,9 @@ import sys
 READMES = ("README.md", "README.cs.md", "README.en.md")
 SYSTEMS = {"tritius": "Tritius", "dawinci": "DaWinci", "arl": "ARL", "vufind": "Koha"}  # portal is translated
 MARKS = "✅⬇🔍🌐❔"
-ROW = re.compile(r'<tr><td(?: align="center")?>.*?</td><td>(.*?)</td><td>(.*?)</td><td><code>(.*?)</code></td>'
+ROW = re.compile(r'<tr><td(?: align="center")?>.*?</td><td><a href="(.*?)">(.*?)</a></td><td>(.*?)</td>'
                  r'<td align="center">(.*?)</td></tr>')
-REGION = re.compile(r'<tr><td colspan="5".*?><b>(.*?)</b></td></tr>')
+REGION = re.compile(r'<tr><td colspan="4".*?><b>(.*?)</b></td></tr>')
 OTHER = re.compile(r"\| (.+?) \| `(https://.+?)` \|")  # the catalogues without e-books
 
 
@@ -34,7 +34,7 @@ def read_readme(text):
         elif inside and REGION.fullmatch(line):
             region = REGION.fullmatch(line).group(1)
         elif inside and ROW.fullmatch(line):
-            name, system, url, tested = ROW.fullmatch(line).groups()
+            url, name, system, tested = ROW.fullmatch(line).groups()
             mark = "".join(c for c in tested if c in MARKS)
             libraries.append((country, region, url, name, system, mark))
             link = re.search(r'href="(.*?)"', tested)
