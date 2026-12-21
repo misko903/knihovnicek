@@ -1,3 +1,5 @@
+#include <cstdarg>
+#include <cstdio>
 #include <fstream>
 #include <sstream>
 
@@ -10,6 +12,17 @@ namespace {
 
 const char* const MKB = "https://opac.mestskakniznica.sk";
 const char* const FOUND = "<script>window.location.assign(\"?fn=resultform&rankfield=true&prequelF=\");</script>";
+
+std::string logged;  // what the client wrote to the log
+void logLine(const char* fmt, ...) {
+    char buf[1024];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof buf, fmt, ap);
+    va_end(ap);
+    logged += buf;
+    logged += '\n';
+}
 
 // Saved pages of the catalogue, cut to a few records (tests run from the repository root).
 std::string page(const char* name) {
@@ -343,6 +356,23 @@ TEST(client_dawinci_terms) {
         CHECK(!posted);
         CHECK_EQ(n.count("POST", "recview"), 3);
     }
+}
+
+TEST(client_dawinci_terms_logged) {
+    auto& n = kt::resetNet();
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_DONE);
+    n.page(record(""));
+    n.page(TERMS);
+    logged.clear();
+    kn::KatalogClient k(mkb(), "12345", "x", logLine);
+    std::string message, err;
+    bool posted = true;
+    CHECK(!k.borrowDawinci(77, "", posted, message, err));
+    CHECK_EQ(err, std::string("cat_terms"));
+    CHECK(logged.find("catalog borrow 77: HTTP 200, ") != std::string::npos);
+    CHECK(logged.find(" bytes, terms: ") != std::string::npos);
+    CHECK(logged.find("unknown") == std::string::npos);
 }
 
 TEST(client_dawinci_terms_without_send) {

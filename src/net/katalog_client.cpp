@@ -291,7 +291,8 @@ DwLoan KatalogClient::dawinciAnswer(long long workId, const HttpResponse& r, std
     message.clear();
     DwLoan result = r.code == 200 ? classifyDwLoan(r.body, message) : DwLoan::Unknown;
     const char* name = result == DwLoan::Ok ? "ok" : result == DwLoan::NeedLogin ? "login"
-                       : result == DwLoan::Refused ? "refused" : "unknown";
+                       : result == DwLoan::Refused ? "refused"
+                       : r.code == 200 && parseDwTerms(r.body).found ? "terms" : "unknown";
     if (log_)
         log_("catalog borrow %lld: HTTP %ld, %d bytes, %s: %s", workId, r.code, static_cast<int>(r.body.size()), name,
              message.c_str());

@@ -327,17 +327,17 @@ void App::draw() {
                         : screen_ == Screen::Libraries ? T("my_libraries")
                                                       : T("title");
     SetFont(titleFont, BLACK);
-    int tx = margin_;
     if (screen_ != Screen::Main) {
         int s = headerH_ / 2;
         drawIcon(Icon::Back, margin_ - s / 4, (headerH_ - s) / 2, s, BLACK);
-        tx = margin_ + s;
-    } else {  // aligned with the icons and texts of the menu below
+        const int tx = margin_ + s;
+        DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
+    } else {  // the icon aligned with the icons of the menu below, the name in the middle of the screen
         int s = rowH_ / 2;
         drawIcon(Icon::App, margin_, (headerH_ - s) / 2, s, BLACK);
-        tx = margin_ + s + margin_;
+        const int side = margin_ + s + margin_;
+        DrawTextRect(side, 0, width_ - 2 * side, headerH_, title.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
     }
-    DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
     FillArea(0, headerH_ - 3, width_, 3, BLACK);
 
     if (screen_ == Screen::Detail) drawDetail();
