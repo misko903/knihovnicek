@@ -13,7 +13,6 @@ namespace kn {
 
 namespace {
 
-const char* const FEEDBACK_URL = "https://github.com/misko903/knihovnicek/issues";
 const int EXPIRING_DAYS = 3;  // the main screen warns about loans ending this soon
 
 }  // namespace
@@ -131,10 +130,22 @@ void App::buildRows() {
             rows_.push_back(name);
             rows_.push_back({Tf("about_device", orUnknown(GetDeviceModel())),
                              Tf("about_firmware", orUnknown(GetSoftwareVersion())), nullptr, Icon::Memory});
-            Row feedback{T("about_feedback"), "github.com/misko903/knihovnicek/issues",
-                         [this] { showAddress(Tf("feedback_text", FEEDBACK_URL), FEEDBACK_URL); }, Icon::Books, nullptr};
-            feedback.wrap = true;
-            rows_.push_back(feedback);
+            struct FeedbackRow {
+                Feedback kind;
+                const char *title, *text;
+                Icon icon;
+            };
+            const FeedbackRow feedback[] = {{Feedback::Works, "works_question", "works_text", Icon::Check},
+                                            {Feedback::Bug, "report_bug", "bug_text", Icon::Mail},
+                                            {Feedback::Idea, "suggest_idea", "idea_text", Icon::Plus}};
+            for (const FeedbackRow& f : feedback) {
+                rows_.push_back({T(f.title), T("feedback_tap"),
+                                 [this, f] {
+                                     showAddress(T(f.text), feedbackUrl(f.kind, orEmpty(GetDeviceModel()),
+                                                                        orEmpty(GetSoftwareVersion()), KN_VERSION));
+                                 },
+                                 f.icon});
+            }
             rows_.push_back({T("check_updates"), "", [this] { checkUpdateNow(); }, Icon::Update});
             break;
         }
@@ -332,11 +343,13 @@ void App::draw() {
         drawIcon(Icon::Back, margin_ - s / 4, (headerH_ - s) / 2, s, BLACK);
         const int tx = margin_ + s;
         DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
-    } else {  // the icon aligned with the icons of the menu below, the name in the middle of the screen
-        int s = rowH_ / 2;
-        drawIcon(Icon::App, margin_, (headerH_ - s) / 2, s, BLACK);
-        const int side = margin_ + s + margin_;
-        DrawTextRect(side, 0, width_ - 2 * side, headerH_, title.c_str(), ALIGN_CENTER | VALIGN_MIDDLE | DOTS);
+    } else {  // the icon and the name together in the middle of the screen
+        const int s = rowH_ / 2, gap = margin_ / 2;
+        const int textW = std::min(StringWidth(title.c_str()), width_ - 2 * margin_ - s - gap);
+        const int x = (width_ - s - gap - textW) / 2;
+        drawIcon(Icon::App, x, (headerH_ - s) / 2, s, BLACK);
+        const int tx = x + s + gap;  // the box reaches the margin, so the text is not cut by rounding
+        DrawTextRect(tx, 0, width_ - tx - margin_, headerH_, title.c_str(), ALIGN_LEFT | VALIGN_MIDDLE | DOTS);
     }
     FillArea(0, headerH_ - 3, width_, 3, BLACK);
 

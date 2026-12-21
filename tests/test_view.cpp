@@ -2,6 +2,7 @@
 
 #include "books.h"
 #include "i18n.h"
+#include "qr.h"
 #include "test.h"
 #include "view.h"
 
@@ -297,4 +298,21 @@ TEST(book_format_with_the_size_of_the_loan) {
     b.formats = "PDF";
     b.size = 20294828;
     CHECK_EQ(kn::bookFormat(kn::BookStore(noFiles()), b), std::string("PDF 19,4 MB"));
+}
+
+TEST(feedback_url) {
+    const std::string issues = "https://github.com/misko903/knihovnicek/issues/new?template=";
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Bug, "PB634", "U634.6.10.3425", "dev-f5fc8ea"),
+             issues + "chyba.yml&model=PB634&firmware=U634.6.10.3425&version=dev-f5fc8ea");
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Idea, "PB634", "U634.6.10.3425", "1.2"),
+             issues + "napad.yml&model=PB634&version=1.2");
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Works, "PB634", "U634.6.10.3425", "1.2"),
+             issues + "funguje.yml&model=PB634&firmware=U634.6.10.3425&version=1.2");
+    // odd characters are encoded, unknown values left out
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Bug, "Verse Pro & co", "", "1.2"),
+             issues + "chyba.yml&model=Verse%20Pro%20%26%20co&version=1.2");
+    // never longer than a QR code holds: the reader's details give way to the form itself
+    const std::string longer(300, 'x');
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Bug, longer, longer, "1.2"), issues + "chyba.yml");
+    CHECK(kn::feedbackUrl(kn::Feedback::Bug, "PB634", longer.substr(0, 60), "dev-f5fc8ea").size() <= kn::QR_MAX_BYTES);
 }

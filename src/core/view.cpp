@@ -9,6 +9,7 @@
 #include <map>
 
 #include "i18n.h"
+#include "qr.h"
 #include "util.h"
 
 namespace kn {
@@ -226,6 +227,25 @@ std::string quotaQuestion(const LoanQuota& q) {
 std::string withQuota(const std::string& title, const LoanQuota& q) {
     std::string left = quotaText(q);
     return left.empty() ? title : title + " · " + left;
+}
+
+std::string feedbackUrl(Feedback kind, const std::string& model, const std::string& firmware,
+                        const std::string& version) {
+    const std::string form = std::string("https://github.com/misko903/knihovnicek/issues/new?template=") +
+                             (kind == Feedback::Bug ? "chyba.yml" : kind == Feedback::Works ? "funguje.yml" : "napad.yml");
+    auto withDetails = [&](bool withFirmware) {
+        std::string url = form;
+        auto add = [&url](const char* field, const std::string& value) {
+            if (!value.empty()) url += std::string("&") + field + "=" + urlEncode(value);
+        };
+        add("model", model);
+        if (kind != Feedback::Idea && withFirmware) add("firmware", firmware);
+        add("version", version);
+        return url;
+    };
+    std::string url = withDetails(true);
+    if (url.size() > QR_MAX_BYTES) url = withDetails(false);
+    return url.size() > QR_MAX_BYTES ? form : url;
 }
 
 }  // namespace kn

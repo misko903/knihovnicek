@@ -77,6 +77,12 @@ std::vector<std::string> splitPages(const std::string& text, const std::function
 // "a, b, c" (empty items skipped).
 std::string joinList(const std::vector<std::string>& items);
 
+enum class Feedback { Bug, Works, Idea };  // forms chyba.yml, funguje.yml, napad.yml in .github/ISSUE_TEMPLATE
+// Address of a new GitHub issue with the reader's details filled in; empty values are left out, and so is
+// everything that would not fit in a QR code.
+std::string feedbackUrl(Feedback kind, const std::string& model, const std::string& firmware,
+                        const std::string& version);
+
 // "1 kniha", "3 knihy", "5 kníh".
 std::string bookCount(int n);
 

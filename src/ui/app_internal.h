@@ -23,6 +23,7 @@ extern ifont* boldFont;
 extern ifont* subFont;
 
 inline const char* orUnknown(const char* s) { return s && *s ? s : "?"; }
+inline std::string orEmpty(const char* s) { return s ? s : ""; }
 
 long long now();
 void fonts(int h);  // opens the fonts for a screen of this height, once
