@@ -922,6 +922,10 @@ Several of them charge a **fee** for an e-book and a loan cannot be returned ear
 therefore shows the library's notice first and borrows only after you confirm. When the library gives
 an answer the application does not know, it shows that answer; check **My loans** first then.
 
+Mestská knižnica v Bratislave also asks you to agree with the terms of Palmknihy for every e-book. The application
+shows them and orders the book only after you tap **Agree and borrow**. When the library refuses the loan (for
+example because your card is blocked), you see its reason.
+
 ### Borrowing from ARL libraries
 
 You can search the libraries marked 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena in Brno, Liberec, Středočeská vědecká knihovna in Kladno, Oldřichov v Hájích, Svijany and Slavkov u Brna) right on the e-reader, but the application cannot borrow there yet:

@@ -20,6 +20,11 @@ namespace {
 const int LOAN_WAIT_S = 180;  // a new loan appears in Palmknihy about a minute after borrowing
 const int LOAN_PAUSE_S = 10;
 
+struct DawinciAnswer {  // written by the task, read after it has finished
+    bool posted = false;
+    std::string message;
+};
+
 }  // namespace
 
 bool App::isBorrowed(const Work& w) {
@@ -155,28 +160,49 @@ void App::askDawinci(const Work& w) {
 void App::borrowDawinci(const Work& w, const std::string& agreed) {
     if (!online()) return;
     KatalogClient* k = &katalog();
-    struct Answer {
-        bool posted = false;
-        std::string message;
-    };
-    auto a = std::make_shared<Answer>();  // written by the task, read after it has finished
+    auto a = std::make_shared<DawinciAnswer>();
     long long workId = w.workId;
     run(T("borrowing"),
         [k, workId, agreed, a](Task& t, std::string& err) {
             k->setCancel(&t.cancel);
             return k->borrowDawinci(workId, agreed, a->posted, a->message, err);
         },
-        [this, w, a](bool ok, const std::string& err) {
-            if (ok) {
-                borrowed(w);
-            } else if (err == "cat_answer") {
-                draw();
-                info(ICON_WARNING, a->message.empty() ? std::string(T("borrow_unknown"))
-                                                      : Tf("borrow_answer", a->message.c_str()) + "\n\n" + T("borrow_unknown"));
-            } else {
-                borrowFailed(a->posted, err);
-            }
-        });
+        [this, w, a](bool ok, const std::string& err) { dawinciAnswered(w, ok, a->posted, a->message, err); });
+}
+
+void App::askTerms(const Work& w, const std::string& terms) {
+    dialog(ICON_QUESTION, Tf("borrow_terms", terms.c_str()), T("borrow_agree"), T("cancel"), nullptr,
+           [this, w](int button) {
+               draw();
+               if (button != 1 || !online()) return;
+               KatalogClient* k = &katalog();
+               auto a = std::make_shared<DawinciAnswer>();
+               long long workId = w.workId;
+               run(T("borrowing"),
+                   [k, workId, a](Task& t, std::string& err) {
+                       k->setCancel(&t.cancel);
+                       return k->acceptDawinciTerms(workId, a->posted, a->message, err);
+                   },
+                   [this, w, a](bool ok, const std::string& err) {
+                       dawinciAnswered(w, ok, a->posted, a->message, err);
+                   });
+           });
+}
+
+void App::dawinciAnswered(const Work& w, bool ok, bool posted, const std::string& message, const std::string& err) {
+    if (ok) {
+        borrowed(w);
+    } else if (err == "cat_terms") {
+        draw();
+        askTerms(w, message);
+    } else if (err == "cat_answer" || err == "cat_refused") {
+        const char* result = T(err == "cat_refused" ? "not_borrowed" : "borrow_unknown");
+        draw();
+        info(ICON_WARNING, message.empty() ? std::string(result)
+                                           : Tf("borrow_answer", message.c_str()) + "\n\n" + result);
+    } else {
+        borrowFailed(posted, err);
+    }
 }
 
 void App::linkPending(const std::vector<Rent>& rents) {

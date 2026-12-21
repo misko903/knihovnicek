@@ -100,12 +100,37 @@ std::string scriptString(const std::string& s, size_t pos) {
     return out;
 }
 
-std::string withoutScripts(std::string html) {
-    for (size_t pos = html.find("<script"); pos != std::string::npos; pos = html.find("<script", pos)) {
-        size_t end = html.find("</script>", pos);
-        html.erase(pos, end == std::string::npos ? end : end + 9 - pos);
+std::string without(std::string html, const std::string& tag) {
+    const std::string close = "</" + tag + ">";
+    for (size_t pos = html.find("<" + tag); pos != std::string::npos; pos = html.find("<" + tag, pos)) {
+        size_t end = html.find(close, pos);
+        html.erase(pos, end == std::string::npos ? end : end + close.size() - pos);
     }
     return html;
+}
+
+std::string plainQuotes(std::string s) {
+    for (size_t q = s.find("&#39;"); q != std::string::npos; q = s.find("&#39;", q + 1)) s.replace(q, 5, "'");
+    return s;
+}
+
+// The html that the script in an answer puts in the page: $('#id').replaceWith('<html>').
+std::string replacedHtml(const std::string& body) {
+    std::string html;
+    const std::string call = "replaceWith(";
+    for (size_t pos = body.find(call); pos != std::string::npos; pos = body.find(call, pos + 1)) {
+        size_t quote = pos + call.size();
+        if (quote < body.size() && (body[quote] == '\'' || body[quote] == '"')) html += scriptString(body, quote);
+    }
+    return plainQuotes(html);
+}
+
+// Text of the element whose tag has the attribute (id="..." or name="...").
+std::string elementText(const std::string& html, const std::string& attribute, const char* close) {
+    size_t pos = html.find(attribute);
+    size_t open = pos == std::string::npos ? pos : html.find('>', pos);
+    size_t end = open == std::string::npos ? open : html.find(close, open);
+    return end == std::string::npos ? std::string() : htmlText(html.substr(open + 1, end - open - 1));
 }
 
 Work parseRecord(const std::string& block) {
@@ -239,9 +264,7 @@ DwLoanButton parseDwLoanButton(const std::string& html) {
     size_t click = html.find("onclick=\"", pos), end = html.find("</a>", pos);
     if (click == std::string::npos || end == std::string::npos || click > end) return b;
     click += 9;
-    std::string script = html.substr(click, html.find('"', click) - click);
-    for (size_t q = script.find("&#39;"); q != std::string::npos; q = script.find("&#39;", q + 1))
-        script.replace(q, 5, "'");
+    std::string script = plainQuotes(html.substr(click, html.find('"', click) - click));
     if (!contains(script, "'imgRecordEbooksClickAjax'")) return b;  // not the click this code knows
     b.found = true;
     const std::string notice = "createCustomAlertPosCallFnc('anRecordEbooks',";
@@ -259,6 +282,40 @@ std::string dwLoanBody(const std::string& recordPage) {
                        {"aa", "imgRecordEbooksClickAjax"}, {"dwcall", "ajax"}});
 }
 
+DwTerms parseDwTerms(const std::string& answer) {
+    DwTerms t;
+    const std::string html = replacedHtml(answer), field = "checkTerms','checkTermsChangeAjax'";
+    size_t end = html.find(field);
+    size_t quote = end == std::string::npos ? end : html.rfind('\'', end);
+    if (quote == std::string::npos) return t;
+    t.prefix = html.substr(quote + 1, end - quote - 1);
+    t.text = elementText(html, "name=\"" + t.prefix + "txtAreaTerms\"", "</textarea>");
+    t.found = !t.prefix.empty() && !t.text.empty();
+    return t;
+}
+
+namespace {
+
+std::string termsBody(const std::string& recordPage, const DwTerms& t, const char* field, const char* action) {
+    return formEncode({{"fn", "recview"}, {"fo", t.prefix + field}, {"fc", pageNumber(recordPage)}, {"fa", ""},
+                       {"aa", action}, {t.prefix + "txtAreaTerms", t.text}, {t.prefix + "checkTerms", ""},
+                       {"dwcall", "ajax"}});
+}
+
+}  // namespace
+
+std::string dwAgreeBody(const std::string& recordPage, const DwTerms& t) {
+    return termsBody(recordPage, t, "checkTerms", "checkTermsChangeAjax");
+}
+
+bool dwCanSend(const std::string& answer, const DwTerms& t) {
+    return contains(replacedHtml(answer), ("ae('" + t.prefix + "btnSend','btnSendClickNFAjax')").c_str());
+}
+
+std::string dwSendBody(const std::string& recordPage, const DwTerms& t) {
+    return termsBody(recordPage, t, "btnSend", "btnSendClickNFAjax");
+}
+
 DwLoan classifyDwLoan(const std::string& body, std::string& message) {
     message.clear();
     if (contains(body, "edPassword") || contains(body, "fn=*login_user")) return DwLoan::NeedLogin;
@@ -267,7 +324,7 @@ DwLoan classifyDwLoan(const std::string& body, std::string& message) {
         for (size_t pos = body.find(call); pos != std::string::npos; pos = body.find(call, pos + 1)) {
             size_t quote = pos + std::string(call).size();
             if (quote >= body.size() || (body[quote] != '\'' && body[quote] != '"')) continue;
-            std::string text = htmlText(withoutScripts(scriptString(body, quote)));
+            std::string text = htmlText(without(without(scriptString(body, quote), "script"), "textarea"));
             if (text.empty() || contains(message, text.c_str())) continue;
             message += (message.empty() ? "" : " ") + text;
         }
@@ -276,7 +333,15 @@ DwLoan classifyDwLoan(const std::string& body, std::string& message) {
     bool good = contains(low, "úspešne ") || contains(low, "Úspešne ") || contains(low, "úspešnom vypožičaní") || contains(low, "úspešná");
     bool bad = contains(low, "neúspešn") || contains(low, "nepodaril") || contains(low, "chyb") ||
                contains(low, "nie je") || contains(low, "nemôže");
-    return good && !bad ? DwLoan::Ok : DwLoan::Unknown;
+    if (good) return bad ? DwLoan::Unknown : DwLoan::Ok;
+    const char* const refusal = "nie je možné uskutočniť";
+    if (!contains(low, refusal)) return DwLoan::Unknown;
+    // only the reason, without the rest of the window with the terms
+    const std::string html = replacedHtml(body);
+    size_t label = html.find("<label id=\"");
+    std::string reason = label == std::string::npos ? "" : elementText(html.substr(label), "lblInfo\"", "</label>");
+    if (contains(reason, refusal)) message = reason;
+    return DwLoan::Refused;
 }
 
 }  // namespace kn

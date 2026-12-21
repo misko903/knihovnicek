@@ -172,6 +172,7 @@ std::string catalogErrorText(const std::string& err) {
     if (err == "cat_captcha") return T("err_captcha");
     if (err == "cat_borrow") return T("err_borrow");
     if (err == "cat_notice") return T("err_notice");
+    if (err == "cat_session") return T("err_session");
     if (err == "cat_no_csrf" || startsWith(err, "Katalog: ")) return T("err_catalog");
     if (curl == 5 || curl == 6 || curl == 7 || curl == 56) return T("err_no_catalog");
     return errorText(err);

@@ -925,6 +925,10 @@ Viaceré z nich si za e-knihu účtujú **poplatok** a výpožička sa nedá vr�
 pred požičaním ukáže upozornenie knižnice a požičia až po potvrdení. Ak knižnica odpovie inak,
 než aplikácia pozná, ukáže jej odpoveď; vtedy si najprv pozrite **Moje výpožičky**.
 
+Mestská knižnica v Bratislave žiada pri každej e-knihe aj súhlas s podmienkami Palmknihy. Aplikácia ich ukáže
+a knihu objedná až po ťuknutí na **Súhlasím a požičať**. Ak knižnica požičanie odmietne (napríklad pre blokovaný
+preukaz), uvidíte jej dôvod.
+
 ### Požičanie v knižniciach s ARL
 
 V knižniciach so značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Brne, Liberec, Středočeská vědecká knihovna v Kladne, Oldřichov v Hájích, Svijany a Slavkov u Brna) nájdete e-knihy priamo v čítačke, požičať ich však aplikácia zatiaľ nevie:

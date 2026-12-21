@@ -925,6 +925,10 @@ v Nastavení přibude řádek **Číslo průkazu do knihovny**; zadejte ho tak, 
 před půjčením ukáže upozornění knihovny a půjčí až po potvrzení. Pokud knihovna odpoví jinak,
 než aplikace zná, ukáže její odpověď; pak se nejdřív podívejte do **Mých výpůjček**.
 
+Mestská knižnica v Bratislavě žádá u každé e-knihy i souhlas s podmínkami Palmknih. Aplikace je ukáže
+a knihu objedná až po ťuknutí na **Souhlasím a půjčit**. Když knihovna půjčení odmítne (třeba kvůli blokovanému
+průkazu), uvidíte její důvod.
+
 ### Půjčení v knihovnách s ARL
 
 V knihovnách se značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Brně, Liberec, Středočeská vědecká knihovna v Kladně, Oldřichov v Hájích, Svijany a Slavkov u Brna) najdete e-knihy přímo ve čtečce, půjčit je však aplikace zatím neumí:

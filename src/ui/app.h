@@ -173,6 +173,8 @@ private:
     void borrow(const Work& w);
     void askDawinci(const Work& w);  // shows what the library charges, then borrowDawinci
     void borrowDawinci(const Work& w, const std::string& agreed);
+    void askTerms(const Work& w, const std::string& terms);  // of the library, then orders the book
+    void dawinciAnswered(const Work& w, bool ok, bool posted, const std::string& message, const std::string& err);
     void borrowed(const Work& w);    // after the library has lent the book
     void borrowFailed(bool posted, const std::string& err);
     void maybeCheckUpdate(bool connect);

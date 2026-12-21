@@ -5,6 +5,7 @@
 #include <atomic>
 #include <string>
 
+#include "dawinci.h"
 #include "http.h"
 #include "katalog.h"
 
@@ -34,9 +35,14 @@ public:
     bool dawinciNotice(long long workId, std::string& notice, std::string& err);
     // agreed is the notice the reader has confirmed; "cat_notice" when the library shows another one now.
     // "cat_answer" when the request was sent and the answer does not say that the book is lent: message is
-    // the library's text ("" if none) and the book may be lent.
+    // the library's text ("" if none) and the book may be lent. "cat_refused": it is not lent, message says why.
+    // "cat_terms": nothing is lent yet, the reader has to agree with message first: acceptDawinciTerms.
     bool borrowDawinci(long long workId, const std::string& agreed, bool& posted, std::string& message,
                        std::string& err);
+    // The reader agrees with the terms that borrowDawinci has just returned for the book: orders it, once.
+    // posted and the errors as borrowDawinci, plus "cat_session" when nothing was ordered and the reader has to
+    // start again.
+    bool acceptDawinciTerms(long long workId, bool& posted, std::string& message, std::string& err);
     // Active e-loans of the reader and, when knownLimit < 0, the library's limit (stays -1 when the e-loan
     // page does not state it). Errors as borrow, plus "cat_quota" when the list of e-loans cannot be read.
     bool loanQuota(int knownLimit, LoanQuota& out, std::string& err);
@@ -51,6 +57,7 @@ private:
     // Catalogues of the DaWinci system (core/dawinci.h).
     bool loginDawinci(std::string& err);
     bool dawinciRecord(long long workId, std::string& html, std::string& notice, std::string& err);
+    DwLoan dawinciAnswer(long long workId, const HttpResponse& r, std::string& message);  // also logs it
     bool searchDawinci(const std::string& query, int page, SearchResult& out, std::string& err);
     // The portal Knihovny.cz (core/portal.h), only searching.
     bool searchPortal(const std::string& query, int page, SearchResult& out, std::string& err);
@@ -62,6 +69,12 @@ private:
     Log log_;
     Http http_;
     bool loggedIn_ = false;
+    // The open window with the library's terms, for acceptDawinciTerms.
+    struct OpenTerms {
+        long long workId = 0;
+        std::string record;  // the page of the book
+        DwTerms terms;
+    } terms_;
     long timeout_ = 60;  // seconds per request
 };
 

@@ -53,8 +53,20 @@ DwLoanButton parseDwLoanButton(const std::string& html);
 std::string dwLoanUrl(const CatalogUrl& u);
 std::string dwLoanBody(const std::string& recordPage);
 
-enum class DwLoan { Ok, NeedLogin, Unknown };
-// Answer to dwLoanBody. Only words about success are Ok; message is the text for the reader, "" if none.
+// Mestská knižnica v Bratislave does not lend by the click: it opens a window with the terms of Palmknihy. Ticking
+// the agreement adds the button that orders the book. Recognized by its contents, so any library may have it.
+struct DwTerms {
+    bool found = false;
+    std::string prefix;  // of the names of its fields, "fmRFframeDiv51__"
+    std::string text;
+};
+DwTerms parseDwTerms(const std::string& answer);  // answer to dwLoanBody
+std::string dwAgreeBody(const std::string& recordPage, const DwTerms& t);
+bool dwCanSend(const std::string& answer, const DwTerms& t);  // answer to dwAgreeBody: the known button is there
+std::string dwSendBody(const std::string& recordPage, const DwTerms& t);  // orders the book, never repeated
+
+enum class DwLoan { Ok, NeedLogin, Refused, Unknown };
+// Answer to dwLoanBody or dwSendBody. Only words about success are Ok and only the known refusal is Refused; message is the text for the reader, "" if none.
 DwLoan classifyDwLoan(const std::string& body, std::string& message);
 
 }  // namespace kn
