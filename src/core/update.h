@@ -32,7 +32,14 @@ struct Release {
     std::string url;      // download of the application; empty when the release has none
     std::string signatureUrl;  // its minisign signature; empty when the release is not signed
     std::string sha256;   // its SHA-256 (lower-case hex); empty when GitHub does not state it
+    std::vector<std::string> notes;  // what is new (releaseNotes of its description)
 };
+
+const size_t RELEASE_NOTES_MAX = 8;  // items; one more says that the list goes on
+// The items of the first list in the description of a release (Markdown, "- **Lead:** text"): the bold lead
+// alone where an item has one, else the item without formatting, shortened. Stops at the notes GitHub
+// generates ("## What's Changed", "**Full Changelog**").
+std::vector<std::string> releaseNotes(const std::string& body);
 
 // "v0.1.0" / "0.1" style version (a development build such as "dev" is not one).
 bool isReleaseVersion(const std::string& v);

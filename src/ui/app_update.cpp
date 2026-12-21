@@ -202,7 +202,12 @@ void App::refreshLibraries() {
 }
 
 void App::offerUpdate(const Release& rel) {
-    dialog(ICON_QUESTION, Tf("update_available", rel.version.c_str(), KN_VERSION), T("update_install"), T("later"),
+    std::string text = Tf("update_available", rel.version.c_str(), KN_VERSION);
+    if (!rel.notes.empty()) {
+        text += std::string("\n\n") + T("update_news");
+        for (const auto& note : rel.notes) text += note == "\xE2\x80\xA6" ? "\n" + note : "\n\xE2\x80\xA2 " + note;
+    }
+    dialog(ICON_QUESTION, text, T("update_install"), T("later"),
            nullptr, [this, rel](int button) {
                draw();
                if (button == 1) installUpdate(rel);

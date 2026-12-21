@@ -77,6 +77,7 @@
 {"update_checking", "Checking for updates…", "Kontroluji aktualizace…", "Kontrolujem aktualizácie…"},
 {"update_installing", "Installing update…", "Instaluji aktualizaci…", "Inštalujem aktualizáciu…"},
 {"update_available", "Version %s is available (installed: %s).\nInstall it?", "Je dostupná verze %s (nainstalovaná: %s).\nNainstalovat ji?", "Je dostupná verzia %s (nainštalovaná: %s).\nNainštalovať ju?"},
+{"update_news", "What is new:", "Co je nového:", "Čo je nové:"},
 {"update_install", "Update", "Aktualizovat", "Aktualizovať"},
 {"up_to_date", "Knihovníček is up to date (%s).", "Knihovníček je aktuální (%s).", "Knihovníček je aktuálny (%s)."},
 {"update_no_file", "Version %s has no PocketBook package yet.", "Verze %s zatím nemá balíček pro PocketBook.", "Verzia %s zatiaľ nemá balíček pre PocketBook."},
