@@ -29,9 +29,12 @@ void App::fetchLoans(std::function<void()> then) {
     std::string email = settings_.email, password = settings_.password;
     // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
     bool askCatalog = !settings_.catUrl.empty() && !settings_.catWebOnly &&
-                      !settings_.dawinci() && !settings_.searchOnly() && settings_.hasCatLogin();
+                      !settings_.searchOnly() && settings_.hasCatLogin();
     KatalogClient* k = askCatalog ? &katalog() : nullptr;
-    int knownLimit = settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
+    // DaWinci does not state the limit, it is in the list of libraries; for the others the one found last time
+    const bool dawinci = settings_.dawinci();
+    int knownLimit = dawinci ? catalogEloanLimit(settings_.catUrl)
+                     : settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
     auto session = palmSession_;
     auto formats = std::make_shared<std::map<long long, std::string>>();  // of loans that do not say
@@ -84,7 +87,7 @@ void App::fetchLoans(std::function<void()> then) {
             }
             return ok;
         },
-        [this, rents, then, quota, formats](bool ok, const std::string& err) {
+        [this, rents, then, quota, formats, dawinci](bool ok, const std::string& err) {
             if (!ok) {
                 draw();
                 if (err != "cancelled") error(err);
@@ -92,7 +95,8 @@ void App::fetchLoans(std::function<void()> then) {
             }
             appLog("loans: %d", static_cast<int>(rents->size()));
             quota_ = *quota;
-            if (quota_.limit >= 0 && (quota_.limit != settings_.catLimit || settings_.catLimitUrl != settings_.catUrl)) {
+            if (!dawinci && quota_.limit >= 0 &&
+                (quota_.limit != settings_.catLimit || settings_.catLimitUrl != settings_.catUrl)) {
                 settings_.catLimit = quota_.limit;
                 settings_.catLimitUrl = settings_.catUrl;
             }

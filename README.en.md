@@ -91,6 +91,8 @@ Only e-books that can be borrowed are shown (no audiobooks or printed books).
 At **My loans**, in the search results and before borrowing, the application shows how many
 e-books you have borrowed out of the library's limit (e.g. “borrowed 1 of 10”). It reads the limit and your loans from the catalogue when
 it downloads loans, so it needs the library password.
+DaWinci libraries do not state the limit in the account; the app knows it where the library has published it on its
+website, otherwise only the number is shown (“borrowed: 1”).
 
 **My loans** opens at once, even without the internet: it shows the list kept in the e-reader, so downloaded books
 can be opened at any time. With Wi-Fi on, the list is refreshed the first time you open it after starting the application; otherwise
@@ -134,7 +136,7 @@ If you have it on another e-reader, let us know in [Issues](../../issues) whethe
 Verified addresses (November and December 2026). The name of a library opens its catalogue. ✅ = also tested with the application on an e-reader; for the others we only
 checked that the catalogue lists e-books to borrow. ⬇️ = the library lends Palmknihy e-books (according to its website or the
 [Palmknihy map](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu)), but the application cannot search its catalogue (protected by a CAPTCHA or another check; Vyškov does not show what can be borrowed until you log in): Knihovníček can **only download** the loans, borrow on the website ([how to](#libraries-with-a-captcha)).
-🔍 = DaWinci system: searching is verified, **nobody has tried borrowing in the application yet** (tell us in [Issues](../../issues)). See [Borrowing from DaWinci libraries](#borrowing-from-dawinci-libraries).
+🔍 = DaWinci system: searching is verified, **borrowing in the application has so far been tried only in the Bratislava City Library**, not in this one yet (tell us in [Issues](../../issues)). See [Borrowing from DaWinci libraries](#borrowing-from-dawinci-libraries).
 🌐 = ARL system: the application **searches the catalogue, but cannot borrow yet**. Borrow on the library's website, then download the book on the e-reader ([how to](#borrowing-from-arl-libraries)).
 🌐 at **Knihovny.cz** = the common portal of Czech libraries: the application **only searches** it, you borrow from your own library ([how to](#searching-knihovnycz)).
 ❔ = the catalogue is connected to Palmknihy, but nobody has tried searching and borrowing in the application yet (tell us in [Issues](../../issues)):
@@ -148,7 +150,7 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 <table>
 <tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Library</th><th align="left">System</th><th>Tested</th></tr>
 <tr><td colspan="4" align="left" height="40"><b>Bratislavský kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://opac.mestskakniznica.sk">Mestská knižnica v Bratislave</a></td><td>DaWinci</td><td align="center">🔍 search</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://opac.mestskakniznica.sk">Mestská knižnica v Bratislave</a></td><td>DaWinci</td><td align="center">✅</td></tr>
 <tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/120px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="20" alt="Petržalka"></a></td><td><a href="https://petrzalka.tritius.sk">Knižnica Petržalka, Bratislava</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>

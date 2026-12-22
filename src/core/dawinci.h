@@ -44,6 +44,10 @@ bool isDwLoginPage(const std::string& html);
 std::string dwLoginBody(const std::string& loginPage, const std::string& card, const std::string& password);
 bool dwLoginRefused(const std::string& html);  // answer to dwLoginBody: back to the form
 
+// The reader's account; it opens on the printed books, but the names of its tabs have the counts.
+std::string dwAccountUrl(const CatalogUrl& u);
+int parseDwEloans(const std::string& html);  // from the tab of e-loans "Výpožičky ... (1)"; -1 when it is not there
+
 // The button "borrow the e-book" on the record's page.
 struct DwLoanButton {
     bool found = false;

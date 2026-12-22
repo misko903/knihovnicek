@@ -1,12 +1,12 @@
 {
-  "serial": 2,
+  "serial": 3,
   "slovak": [
     {"region": "Bratislavský kraj", "libraries": [
-      {"name": "Mestská knižnica v Bratislave", "town": "Bratislava", "url": "https://opac.mestskakniznica.sk", "system": "dawinci"},
+      {"name": "Mestská knižnica v Bratislave", "town": "Bratislava", "url": "https://opac.mestskakniznica.sk", "system": "dawinci", "eloanLimit": 3},
       {"name": "Knižnica Petržalka, Bratislava", "url": "https://petrzalka.tritius.sk", "system": "tritius"},
       {"name": "Knižnica Ružinov, Bratislava", "url": "https://www.library.sk/arl-ruz", "system": "arl"},
       {"name": "Staromestská knižnica, Bratislava", "url": "https://starlib.tritius.sk", "system": "tritius"},
-      {"name": "Knižnica Bratislava-Nové Mesto", "url": "https://opac.kbnm.sk", "system": "dawinci"},
+      {"name": "Knižnica Bratislava-Nové Mesto", "url": "https://opac.kbnm.sk", "system": "dawinci", "eloanLimit": 4},
       {"name": "Knižnica MCK, Malacky", "url": "https://arl4.library.sk/arl-mal", "system": "arl"},
       {"name": "Malokarpatská knižnica, Pezinok", "url": "https://pezinok.tritius.sk", "system": "tritius"}
     ]},
@@ -35,24 +35,24 @@
     {"region": "Banskobystrický kraj", "libraries": [
       {"name": "Verejná knižnica M. Kováča, Banská Bystrica", "url": "https://vkmk.dawinci.sk", "system": "dawinci"},
       {"name": "Krajská knižnica Ľ. Štúra, Zvolen", "url": "https://catalog.kskls.sk", "system": "dawinci"},
-      {"name": "Novohradská knižnica, Lučenec", "url": "https://nklc.dawinci.sk", "system": "dawinci"},
+      {"name": "Novohradská knižnica, Lučenec", "url": "https://nklc.dawinci.sk", "system": "dawinci", "eloanLimit": 4},
       {"name": "Knižnica M. Hrebendu, Rimavská Sobota", "url": "https://opac.kmh.sk", "system": "dawinci"},
       {"name": "Knižnica A. H. Škultétyho, Veľký Krtíš", "url": "https://katalog.hnk-vk.sk", "system": "dawinci"},
       {"name": "Knižnica Jána Kollára, Kremnica", "url": "https://katalog.kjkk.sk", "system": "dawinci"}
     ]},
     {"region": "Prešovský kraj", "libraries": [
-      {"name": "Krajská knižnica P. O. Hviezdoslava, Prešov", "url": "https://kpoh.dawinci.sk", "system": "dawinci"},
-      {"name": "Podtatranská knižnica, Poprad", "url": "https://pppk.dawinci.sk", "system": "dawinci"},
+      {"name": "Krajská knižnica P. O. Hviezdoslava, Prešov", "url": "https://kpoh.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
+      {"name": "Podtatranská knižnica, Poprad", "url": "https://pppk.dawinci.sk", "system": "dawinci", "eloanLimit": 4},
       {"name": "Okresná knižnica D. Gutgesela, Bardejov", "url": "https://bjkdg.dawinci.sk", "system": "dawinci"},
-      {"name": "Knižnica Jána Henkela, Levoča", "url": "https://levoca.dawinci.sk", "system": "dawinci"},
+      {"name": "Knižnica Jána Henkela, Levoča", "url": "https://levoca.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
       {"name": "Vihorlatská knižnica, Humenné", "url": "https://hevk.dawinci.sk", "system": "dawinci"},
       {"name": "Ľubovnianska knižnica, Stará Ľubovňa", "url": "https://sllk.dawinci.sk", "system": "dawinci"},
-      {"name": "Podduklianska knižnica, Svidník", "url": "https://skpk.dawinci.sk", "system": "dawinci"},
-      {"name": "Hornozemplínska knižnica, Vranov n. Topľou", "town": "Vranov nad Topľou", "url": "https://vthk.dawinci.sk", "system": "dawinci"}
+      {"name": "Podduklianska knižnica, Svidník", "url": "https://skpk.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
+      {"name": "Hornozemplínska knižnica, Vranov n. Topľou", "town": "Vranov nad Topľou", "url": "https://vthk.dawinci.sk", "system": "dawinci", "eloanLimit": 3}
     ]},
     {"region": "Košický kraj", "libraries": [
       {"name": "Spišská knižnica, Spišská Nová Ves", "url": "https://snv.tritius.sk", "system": "tritius"},
-      {"name": "Zemplínska knižnica, Michalovce", "url": "https://michalovce.dawinci.sk", "system": "dawinci"},
+      {"name": "Zemplínska knižnica, Michalovce", "url": "https://michalovce.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
       {"name": "Zemplínska knižnica, Trebišov", "url": "https://trebisov.dawinci.sk", "system": "dawinci"},
       {"name": "Gemerská knižnica P. Dobšinského, Rožňava", "url": "https://roznava.dawinci.sk", "system": "dawinci"}
     ]}

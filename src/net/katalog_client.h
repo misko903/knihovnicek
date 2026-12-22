@@ -44,7 +44,8 @@ public:
     // start again.
     bool acceptDawinciTerms(long long workId, bool& posted, std::string& message, std::string& err);
     // Active e-loans of the reader and, when knownLimit < 0, the library's limit (stays -1 when the e-loan
-    // page does not state it). Errors as borrow, plus "cat_quota" when the list of e-loans cannot be read.
+    // page does not state it; DaWinci never does). Errors as borrow, plus "cat_quota" when the list of e-loans
+    // cannot be read.
     bool loanQuota(int knownLimit, LoanQuota& out, std::string& err);
 
 private:
