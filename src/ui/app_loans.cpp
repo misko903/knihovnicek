@@ -210,8 +210,7 @@ void App::download(const std::vector<long long>& ids) {
         return;
     }
     if (!dirWritable(settings_.dir)) {
-        draw();
-        info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
+        askOtherFolder();
         return;
     }
     auto batch = std::make_shared<Batch>();
@@ -489,6 +488,17 @@ void App::cleanExpired() {
         draw();
         info(ICON_INFORMATION, n > 0 ? Tf("deleted_n", n) : T("nothing_expired"));
     });
+}
+
+// The folder for books cannot be written to, for example the SD card is out: offer to choose another one.
+void App::askOtherFolder() {
+    appLog("download folder not writable: %s", settings_.dir.c_str());
+    draw();
+    dialog(ICON_WARNING, Tf("download_folder_bad", settings_.dir.c_str()), T("choose_folder"), T("close"), nullptr,
+           [this](int button) {
+               if (button == 1) openFolderBrowser();
+               else draw();
+           });
 }
 
 void App::openFolderBrowser() {

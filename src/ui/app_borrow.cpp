@@ -227,8 +227,7 @@ void App::awaitLoan(long long workId) {
         return;
     }
     if (!dirWritable(settings_.dir)) {
-        draw();
-        info(ICON_WARNING, Tf("folder_not_writable", settings_.dir.c_str()));
+        askOtherFolder();
         return;
     }
     PendingLoan* found = pending(workId);
