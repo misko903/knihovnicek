@@ -136,7 +136,7 @@ nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../is
 Ověřené adresy (listopad a prosinec 2026). Název knihovny otevře její katalog. ✅ = otestováno i s aplikací ve čtečce; u ostatních je ověřeno jen to,
 že se v katalogu dají najít e-knihy k vypůjčení. ⬇️ = knihovna e-knihy z Palmknihy půjčuje (podle jejího webu nebo
 [mapy Palmknihy](https://www.google.com/maps/d/viewer?mid=1YKFK_m4r5N07AlbNmHoPjcTBkanUOqFu)), ale v jejím katalogu aplikace neumí hledat (chrání ho CAPTCHA nebo jiná kontrola; Vyškov bez přihlášení neukáže, co se dá půjčit): v Knihovníčku funguje **jen stahování**, půjčit je třeba na webu ([návod](#knihovny-s-captcha)).
-🔍 = systém DaWinci: hledání je ověřené, **půjčení v aplikaci zatím nikdo nevyzkoušel** (dejte nám vědět v [Issues](../../issues)). Viz [Půjčení v knihovnách s DaWinci](#půjčení-v-knihovnách-s-dawinci).
+🔍 = systém DaWinci: hledání je ověřené, **půjčení v aplikaci je zatím vyzkoušené jen v Městské knihovně v Bratislavě**, v této knihovně ještě ne (dejte nám vědět v [Issues](../../issues)). Viz [Půjčení v knihovnách s DaWinci](#půjčení-v-knihovnách-s-dawinci).
 🌐 = systém ARL: aplikace v katalogu **hledá, ale půjčit zatím neumí**. Knihu si půjčte na webu knihovny, potom ji ve čtečce stáhnete ([postup](#půjčení-v-knihovnách-s-arl)).
 🌐 u **Knihovny.cz** = společný portál českých knihoven: aplikace v něm **jen hledá**, půjčuje vám vaše knihovna ([postup](#hledání-na-knihovnycz)).
 ❔ = katalog je napojený na Palmknihy, ale hledání a půjčení v aplikaci zatím nikdo nevyzkoušel (dejte nám vědět v [Issues](../../issues)):
@@ -150,7 +150,7 @@ Ověřené adresy (listopad a prosinec 2026). Název knihovny otevře její kata
 <table>
 <tr><th>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th><th align="left">Knihovna</th><th align="left">Systém</th><th>Otestováno</th></tr>
 <tr><td colspan="4" align="left" height="40"><b>Bratislavský kraj</b></td></tr>
-<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://opac.mestskakniznica.sk">Mestská knižnica v Bratislave</a></td><td>DaWinci</td><td align="center">🔍 hledání</td></tr>
+<tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Bratislava.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Coat_of_Arms_of_Bratislava.svg/120px-Coat_of_Arms_of_Bratislava.svg.png" height="20" alt="Bratislava"></a></td><td><a href="https://opac.mestskakniznica.sk">Mestská knižnica v Bratislave</a></td><td>DaWinci</td><td align="center">✅</td></tr>
 <tr></tr>
 <tr><td align="center"><a href="https://commons.wikimedia.org/wiki/File:Coat_of_Arms_of_Petr%C5%BEalka.svg"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Coat_of_Arms_of_Petr%C5%BEalka.svg/120px-Coat_of_Arms_of_Petr%C5%BEalka.svg.png" height="20" alt="Petržalka"></a></td><td><a href="https://petrzalka.tritius.sk">Knižnica Petržalka, Bratislava</a></td><td>Tritius</td><td align="center"></td></tr>
 <tr></tr>
