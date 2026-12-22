@@ -12,6 +12,24 @@ Knižnice, ktoré ponúkajú Nastavenia, sú v `assets/kniznice.json`. Kópia je
 | `system` | `tritius`, `dawinci`, `arl` alebo `portal`; musí sedieť s adresou |
 | `town` | nepovinné mesto, keď ho názov nemá v základnom tvare („v Žiline“); slúži na hľadanie |
 | `webOnly` | nepovinné `true`: na webe knižnice treba požičať, aplikácia len sťahuje |
+| `eloanLimit` | nepovinné, len pri `dawinci`: koľko e-kníh môže mať čitateľ požičaných **naraz** (1 až 99) |
+
+`eloanLimit` je len informácia pre čitateľa („požičané 1 z 3“), nič neblokuje. Zapíšte ho, iba keď ho knižnica uvádza
+na svojom webe. Mesačný limit ani počet výpožičiek zadarmo sem nepatria. Ostatné systémy uvádzajú limit v katalógu.
+
+Limity zistené 22. 12. 2026:
+
+| Knižnica | Naraz | Zdroj |
+| --- | --- | --- |
+| Mestská knižnica v Bratislave | 3 | [mestskakniznica.sk](https://www.mestskakniznica.sk/sluzby/citanie/e-knihy-a-e-casopisy/palmknihy) |
+| Bratislava-Nové Mesto | 4 | [kbnm.sk](https://kbnm.sk/e-knihy-a-audioknihy/) |
+| Lučenec | 4 | [nklc.sk](https://www.nklc.sk/e-knihy.html) |
+| Prešov | 3 e-knihy (a 3 audioknihy) | [kniznica-poh.sk](https://www.kniznica-poh.sk/index.php/o-nas/sluzby-kniznice/e-knihy) |
+| Poprad | 4 | [kniznicapp.sk](https://www.kniznicapp.sk/index.php/zbierky-a-katalogy/e-knihy) |
+| Levoča | 3 | [kniznicalevoca.sk](https://www.kniznicalevoca.sk/e-knihy) |
+| Svidník | 3 (stránka je z roku 2020) | [podduklianskakniznica.sk](https://podduklianskakniznica.sk/index.php/e-knihy) |
+| Vranov nad Topľou | 3 e-knihy (audioknihy 5) | [kniznicavranov.sk](https://kniznicavranov.sk/e-knihy) |
+| Michalovce | 3 | [zkgz.sk](https://www.zkgz.sk/page.html?p=a681487c9584177b192f49d60f28504a) |
 
 V kraji sú najprv mestské a väčšie knižnice, potom obecné, obe skupiny podľa abecedy miest: menu ukazuje 10 knižníc
 naraz, ďalšie cez **Ďalšie knižnice…**.

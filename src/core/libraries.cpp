@@ -31,6 +31,14 @@ std::string text(const cJSON* object, const char* key) {
     return cJSON_IsString(v) && v->valuestring ? v->valuestring : std::string();
 }
 
+// Only a note for the reader: a wrong value is left out, it does not spoil the list.
+int eloanLimit(const cJSON* item) {
+    const cJSON* v = member(item, "eloanLimit");
+    if (!cJSON_IsNumber(v) || !(v->valuedouble >= 1 && v->valuedouble <= 99)) return -1;
+    const int limit = static_cast<int>(v->valuedouble);
+    return limit == v->valuedouble ? limit : -1;
+}
+
 // The system has to agree with what the address makes the app do (KatalogClient).
 bool systemFits(const std::string& system, const CatalogUrl& u) {
     if (isArl(u) != (system == "arl") || isPortal(u) != (system == "portal")) return false;
@@ -44,6 +52,7 @@ Entry parseEntry(const cJSON* item, KnownCatalog& c) {
     c.url = text(item, "url");
     c.town = text(item, "town");
     c.webOnly = cJSON_IsTrue(member(item, "webOnly"));
+    c.eloanLimit = eloanLimit(item);
     const std::string system = text(item, "system");
     CatalogUrl u;
     if (c.name.empty() || system.empty() || !parseCatalogUrl(c.url, u) || u.text() != c.url) return Entry::Bad;

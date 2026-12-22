@@ -425,19 +425,19 @@ bool KatalogClient::loanQuota(int knownLimit, LoanQuota& out, std::string& err) 
         ~ShortTimeout() { t = TIMEOUT; }
     } shortTimeout(timeout_);
     out = LoanQuota();
-    if (isDawinci(url_)) {  // its page of loans is not known to the app
-        err = "cat_quota";
-        return false;
-    }
+    const bool dawinci = isDawinci(url_);  // its account states only the count
     for (int attempt = 0; attempt < 2 && out.active < 0; ++attempt) {
         if (!loggedIn_ && !login(err)) return false;
         HttpResponse r;
-        if (!get(url_.text() + "/profile/borrowings/eborrowings?s=timeStart&sd=DESC&pageSize=100", r, err)) return false;
+        if (!get(dawinci ? dwAccountUrl(url_)
+                         : url_.text() + "/profile/borrowings/eborrowings?s=timeStart&sd=DESC&pageSize=100", r, err))
+            return false;
         if (r.code >= 300) {
             err = httpError(r.code);
             return false;
         }
-        out.active = parseActiveEloans(r.body, &out.works);
+        out.active = dawinci ? parseDwEloans(r.body) : parseActiveEloans(r.body, &out.works);
+        if (dawinci && out.active < 0 && !isDwLoginPage(r.body)) break;  // no such tab: a new login would not help
         if (out.active < 0) loggedIn_ = false;  // probably the login page: the session has expired
     }
     if (out.active < 0) {
@@ -445,7 +445,7 @@ bool KatalogClient::loanQuota(int knownLimit, LoanQuota& out, std::string& err) 
         return false;
     }
     out.limit = knownLimit;
-    if (out.limit < 0) {
+    if (out.limit < 0 && !dawinci) {
         // the limit is written on the e-loan page of any e-book
         HttpResponse r;
         if (!get(searchUrl(url_, "*", 1), r, err)) return false;

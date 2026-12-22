@@ -92,6 +92,8 @@ Zobrazují se jen e-knihy, které lze vypůjčit (audioknihy a tištěné knihy 
 U **Moje výpůjčky**, ve výsledcích hledání a před půjčením aplikace ukáže, kolik e-knih máte
 vypůjčeno z limitu knihovny (např. „vypůjčeno 1 z 10“). Limit i počet výpůjček zjišťuje z katalogu při stahování
 výpůjček, proto potřebuje heslo do knihovny.
+Knihovny s DaWinci limit v kontě neuvádějí; aplikace ho zná tam, kde ho knihovna zveřejnila na svém webu, jinak
+ukáže jen počet („vypůjčeno: 1“).
 
 **Moje výpůjčky** se otevřou hned, i bez internetu: ukážou seznam uložený ve čtečce, takže stažené knihy
 otevřete kdykoli. Pokud je Wi-Fi zapnutá, seznam se při prvním otevření po spuštění aplikace obnoví; jinak ťukněte na

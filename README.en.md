@@ -91,6 +91,8 @@ Only e-books that can be borrowed are shown (no audiobooks or printed books).
 At **My loans**, in the search results and before borrowing, the application shows how many
 e-books you have borrowed out of the library's limit (e.g. “borrowed 1 of 10”). It reads the limit and your loans from the catalogue when
 it downloads loans, so it needs the library password.
+DaWinci libraries do not state the limit in the account; the app knows it where the library has published it on its
+website, otherwise only the number is shown (“borrowed: 1”).
 
 **My loans** opens at once, even without the internet: it shows the list kept in the e-reader, so downloaded books
 can be opened at any time. With Wi-Fi on, the list is refreshed the first time you open it after starting the application; otherwise

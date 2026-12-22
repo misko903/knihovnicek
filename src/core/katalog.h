@@ -31,6 +31,7 @@ struct KnownCatalog {
     bool czech = false;
     bool dawinci = false;  // the system DaWinci, also where the address does not say so
     std::string town;      // where the name has it inflected, shortened or not at all; else ""
+    int eloanLimit = -1;   // e-books a reader may have at once, from the library's web page; -1 when not known
 };
 // The built-in list until setKnownCatalogs gives a newer one. Only for the main thread.
 const std::vector<KnownCatalog>& knownCatalogs();
@@ -43,6 +44,8 @@ bool catalogWebOnly(const std::string& url);
 bool catalogCzech(const std::string& url);
 // A known catalogue with the system DaWinci.
 bool catalogDawinci(const std::string& url);
+// KnownCatalog::eloanLimit of a known catalogue; -1 for any other address.
+int catalogEloanLimit(const std::string& url);
 // Regions of the known Slovak or Czech catalogues, in the order of the list.
 std::vector<std::string> catalogRegions(bool czech);
 // Region of a known catalogue; "" for any other address.

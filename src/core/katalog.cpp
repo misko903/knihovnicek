@@ -147,6 +147,11 @@ bool catalogDawinci(const std::string& url) {
     return c && c->dawinci;
 }
 
+int catalogEloanLimit(const std::string& url) {
+    const KnownCatalog* c = findCatalog(url);
+    return c ? c->eloanLimit : -1;
+}
+
 bool catalogCzech(const std::string& url) {
     if (const KnownCatalog* c = findCatalog(url)) return c->czech;
     CatalogUrl u;

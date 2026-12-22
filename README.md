@@ -92,6 +92,8 @@ Zobrazujú sa len e-knihy, ktoré sa dajú požičať (audioknihy a tlačené kn
 Pri **Moje výpožičky**, vo výsledkoch hľadania a pred požičaním aplikácia ukáže, koľko e-kníh máte
 požičaných z limitu knižnice (napr. „požičané 1 z 10“). Limit aj počet výpožičiek zisťuje z katalógu pri sťahovaní
 výpožičiek, preto potrebuje heslo do knižnice.
+Knižnice s DaWinci limit v konte neuvádzajú; aplikácia ho pozná tam, kde ho knižnica zverejnila na svojom webe, inak
+ukáže len počet („požičané: 1“).
 
 **Moje výpožičky** sa otvoria hneď, aj bez internetu: ukážu zoznam uložený v čítačke, takže stiahnuté knihy
 otvoríte kedykoľvek. Ak je Wi-Fi zapnutá, zoznam sa pri prvom otvorení po spustení aplikácie obnoví; inak ťuknite na

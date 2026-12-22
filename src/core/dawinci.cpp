@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <iterator>
 
 #include "util.h"
@@ -255,6 +256,23 @@ std::string dwLoginBody(const std::string& loginPage, const std::string& card, c
 
 bool dwLoginRefused(const std::string& html) {
     return contains(html, "location.assign(\"?fn=login_userPswd") || isDwLoginPage(html);
+}
+
+std::string dwAccountUrl(const CatalogUrl& u) { return u.host + "/?fn=*borrows"; }
+
+int parseDwEloans(const std::string& html) {
+    size_t tab = html.find("id=\"page8_link\"");
+    size_t gt = tab == std::string::npos ? tab : html.find('>', tab);
+    if (gt == std::string::npos) return -1;
+    // the first tab is "Požičané / Upomienky (0 / 0)": only one number in the brackets is a count of e-loans
+    const std::string text = htmlText(html.substr(gt + 1, html.find("</", gt) - gt - 1));
+    size_t open = text.rfind('(');
+    if (text.find("Výpožičky") != 0 || open == std::string::npos) return -1;
+    size_t p = text.find_first_not_of(' ', open + 1), end = p;
+    while (end < text.size() && text[end] >= '0' && text[end] <= '9') ++end;
+    const size_t close = text.find_first_not_of(' ', end);
+    if (end == p || end - p > 4 || close == std::string::npos || text[close] != ')') return -1;
+    return std::atoi(text.c_str() + p);
 }
 
 DwLoanButton parseDwLoanButton(const std::string& html) {

@@ -465,17 +465,62 @@ TEST(client_dawinci_bad_login) {
     CHECK(!posted);
 }
 
-// Without the reader's agreement nothing is sent, and no loans are read there.
+namespace {
+// Tabs of the account in Mestská knižnica v Bratislave, structure seen 2026-12-22.
+std::string account(const std::string& eloans) {
+    return "<ul class=\"notebook_pod\"><li><label id=\"page1_link\" class=\"notebook_active\">Požičané / Upomienky (3 / 0)"
+           "</label></li><li><a id=\"page8_link\" class=\"notebook_inactive\" href=\"#\">" + eloans +
+           "</a></li><li><a id=\"page3_link\" class=\"notebook_inactive\" href=\"#\">História (7)</a></li></ul>";
+}
+}  // namespace
+
+TEST(dawinci_eloans) {
+    CHECK_EQ(kn::parseDwEloans(account("Výpožičky e-kníh (1)")), 1);
+    CHECK_EQ(kn::parseDwEloans(account("\n V&#253;po&#382;i&#269;ky e-kníh&#160;( 12 ) \n")), 12);
+    CHECK_EQ(kn::parseDwEloans(account("Výpožičky e-kníh (0)")), 0);
+    for (const char* other : {"Výpožičky e-kníh", "Výpožičky (1 / 0)", "Výpožičky ()", "Výpožičky (x)", "Výpožičky (1",
+                              "Kredit (5)", ""})
+        CHECK_EQ(kn::parseDwEloans(account(other)), -1);
+    CHECK_EQ(kn::parseDwEloans("<html>Výpožičky (1)</html>"), -1);
+    CHECK_EQ(kn::parseDwEloans("<a id=\"page8_link\""), -1);
+}
+
+TEST(client_dawinci_quota) {
+    auto& n = kt::resetNet();
+    kn::KatalogClient k(mkb(), "12345", "secret", nullptr);
+    std::string err;
+    kn::LoanQuota q;
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_DONE);
+    n.page(account("Výpožičky e-kníh (2)"));
+    CHECK(k.loanQuota(3, q, err));  // the limit from the list of libraries
+    CHECK(q.active == 2 && q.limit == 3 && q.works.empty());
+    CHECK_EQ(n.calls.back().url, std::string(MKB) + "/?fn=*borrows");
+    CHECK(n.calls.size() == 3);
+
+    n.page(LOGIN_PAGE);  // the session has expired: one new login
+    n.page(LOGIN_PAGE);
+    n.page(LOGIN_DONE);
+    n.page(account("Výpožičky e-kníh (1)"));
+    CHECK(k.loanQuota(-1, q, err));
+    CHECK(q.active == 1 && q.limit == -1);  // not known, and not looked for in the catalogue
+    CHECK_EQ(n.count("POST", "login_userPswd"), 2);
+
+    n.page("<html>iný katalóg</html>");  // no tab: no other login
+    CHECK(!k.loanQuota(-1, q, err));
+    CHECK_EQ(err, std::string("cat_quota"));
+    CHECK_EQ(n.count("POST", "login_userPswd"), 2);
+}
+
+// Without the reader's agreement nothing is sent.
 TEST(client_dawinci_plain_borrow_is_refused) {
     auto& n = kt::resetNet();
     kn::KatalogClient k(mkb(), "12345", "secret", nullptr);
     bool posted = true;
     std::string err;
-    kn::LoanQuota q;
     CHECK(!k.borrow(1, posted, err));
     CHECK(!posted);
     CHECK_EQ(err, std::string("cat_borrow"));
-    CHECK(!k.loanQuota(-1, q, err));
     CHECK(n.calls.empty());
 }
 

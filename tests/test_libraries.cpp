@@ -46,6 +46,22 @@ TEST(libraries_parse) {
     CHECK(l.catalogs[0].czech && l.catalogs[0].webOnly && !l.catalogs[0].dawinci);
 }
 
+TEST(libraries_eloan_limit) {
+    auto limit = [](const std::string& more) {
+        kn::LibraryList l;
+        CHECK(kn::parseLibraries(list(entry("A", "https://a.example.sk", "dawinci", more)), l));
+        return l.catalogs.empty() ? -2 : l.catalogs[0].eloanLimit;
+    };
+    CHECK_EQ(limit(""), -1);
+    CHECK_EQ(limit(",\"eloanLimit\":3"), 3);
+    // a wrong one is only left out, the library stays
+    for (const char* bad : {"0", "-1", "2.5", "100", "1e300", "\"3\"", "true", "null"})
+        CHECK_EQ(limit(std::string(",\"eloanLimit\":") + bad), -1);
+    CHECK_EQ(kn::catalogEloanLimit("https://opac.mestskakniznica.sk"), 3);
+    CHECK_EQ(kn::catalogEloanLimit("https://ttkjf.dawinci.sk"), -1);
+    CHECK_EQ(kn::catalogEloanLimit("https://unknown.example.sk"), -1);
+}
+
 TEST(libraries_unknown_system_is_skipped) {
     const std::string known = entry("A", "https://a.example.sk", "tritius");
     kn::LibraryList l;
