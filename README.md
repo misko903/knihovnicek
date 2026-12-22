@@ -16,7 +16,7 @@ Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://gi
 Čo vie:
 
 - **Moje výpožičky** – zoznam aktuálnych výpožičiek z Palmknihy (s dátumom
-  vypršania; výpožičky, ktoré končia do 3 dní, ukáže už na hlavnej obrazovke); ťuknutím knihu stiahnete alebo otvoríte, podržaním prsta na knihe sa ukáže menu (aj zmazanie),
+  vypršania; ak niektorá končí do 3 dní, jej názov a dátum ukáže už hlavná obrazovka, „+1“ znamená jednu ďalšiu); ťuknutím knihu stiahnete alebo otvoríte, podržaním prsta na knihe sa ukáže menu (aj zmazanie),
 - **Vyhľadať v knižnici** – nájde e-knihy v katalógu vašej knižnice (systém Tritius, DaWinci alebo ARL) alebo na českom portáli Knihovny.cz
   a ťuknutím si knihu požičiate; potom ju stiahnete ako ostatné výpožičky,
 - **Stiahnuť nové výpožičky** – stiahne všetky e-knihy, ktoré ešte nemáte,
@@ -98,6 +98,9 @@ ukáže len počet („požičané: 1“).
 **Moje výpožičky** sa otvoria hneď, aj bez internetu: ukážu zoznam uložený v čítačke, takže stiahnuté knihy
 otvoríte kedykoľvek. Ak je Wi-Fi zapnutá, zoznam sa pri prvom otvorení po spustení aplikácie obnoví; inak ťuknite na
 **Obnoviť výpožičky** (je pri tom aj čas poslednej aktualizácie).
+
+Prepadnutú knihu si môžete **požičať znova**: podržte na nej prst a zvoľte **Požičať znova**. Aplikácia ju vyhľadá podľa názvu
+vo vybranej knižnici a požičiate si ju ako každú inú. Ak sa nenájde, hľadaný text môžete hneď upraviť.
 
 Pri knihe vidíte aj **formát** (EPUB alebo PDF). Pred požičaním, aj vo výsledkoch hľadania, je to ponuka
 Palmknihy, pri viacerých formátoch napríklad „EPUB, PDF“; veľkosť súboru vtedy Palmknihy neuvádzajú. Po požičaní ukazuje zoznam výpožičiek formát a **veľkosť súboru**, ktorý dostanete, ešte pred stiahnutím,
@@ -930,6 +933,9 @@ než aplikácia pozná, ukáže jej odpoveď; vtedy si najprv pozrite **Moje vý
 Mestská knižnica v Bratislave žiada pri každej e-knihe aj súhlas s podmienkami Palmknihy. Aplikácia ich ukáže
 a knihu objedná až po ťuknutí na **Súhlasím a požičať**. Ak knižnica požičanie odmietne (napríklad pre blokovaný
 preukaz), uvidíte jej dôvod.
+
+V ostatných knižniciach s DaWinci sa aplikácia po prvej požičanej a stiahnutej knihe raz opýta, či nám dáte vedieť, že to funguje.
+**Dať vedieť** ukáže QR kód na formulár s vyplnenou knižnicou a čítačkou; sama aplikácia nič neodosiela.
 
 ### Požičanie v knižniciach s ARL
 

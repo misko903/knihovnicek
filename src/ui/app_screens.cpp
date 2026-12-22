@@ -27,10 +27,10 @@ void App::buildRows() {
     rows_.clear();
     switch (screen_) {
         case Screen::Main: {
-            int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
+            const std::string soon = expiringText(store_, now(), EXPIRING_DAYS);
             rows_.push_back({T("search"), catalogLabel(settings_.catUrl), [this] { openSearch(); }, Icon::Search});
             std::string loansNote = quotaText(quota_);
-            if (soon > 0) loansNote += (loansNote.empty() ? "" : " · ") + Tf("expiring_n", soon);
+            if (!soon.empty()) loansNote += (loansNote.empty() ? "" : " · ") + soon;
             if (!settings_.savedLibraries.empty())
                 rows_.push_back({T("my_libraries"), "", [this] { showLibraries(); }, Icon::Key});
             rows_.push_back({T("my_loans"), loansNote,

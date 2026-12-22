@@ -60,6 +60,9 @@ std::string loansUpdatedText(long long updated);
 
 // Visible loans that are not expired yet but end within the given number of days.
 int expiringSoon(BookStore& store, long long now, int days);
+// "Končí 24.12. (+1): Názov": the first of them and how many more there are; "" when there is none. The title
+// is last, a narrow screen cuts only that.
+std::string expiringText(BookStore& store, long long now, int days);
 
 // Text for the user instead of a technical error ("curl 6: ...", "HTTP 502", "bad_login"...).
 std::string errorText(const std::string& err);
@@ -81,7 +84,7 @@ enum class Feedback { Bug, Works, Idea };  // forms chyba.yml, funguje.yml, napa
 // Address of a new GitHub issue with the reader's details filled in; empty values are left out, and so is
 // everything that would not fit in a QR code.
 std::string feedbackUrl(Feedback kind, const std::string& model, const std::string& firmware,
-                        const std::string& version);
+                        const std::string& version, const std::string& library = "");
 
 // "1 kniha", "3 knihy", "5 kníh".
 std::string bookCount(int n);

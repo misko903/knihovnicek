@@ -130,6 +130,17 @@ int expiringSoon(BookStore& store, long long now, int days) {
     return n;
 }
 
+std::string expiringText(BookStore& store, long long now, int days) {
+    const int n = expiringSoon(store, now, days);
+    long long end = 0;
+    if (n == 0) return "";
+    const Book* b = store.visible(now).front();  // the active loan that ends first
+    if (!parseTime(b->endTime, end)) return "";
+    const std::string day = formatDate(end).substr(0, 6);  // "24.12.", the year is clear
+    return n == 1 ? Tf("expiring_one", day.c_str(), b->title.c_str())
+                  : Tf("expiring_more", day.c_str(), n - 1, b->title.c_str());
+}
+
 namespace {
 bool startsWith(const std::string& s, const char* prefix) { return s.compare(0, std::strlen(prefix), prefix) == 0; }
 int curlCode(const std::string& err) { return startsWith(err, "curl ") ? std::atoi(err.c_str() + 5) : -1; }
@@ -230,7 +241,7 @@ std::string withQuota(const std::string& title, const LoanQuota& q) {
 }
 
 std::string feedbackUrl(Feedback kind, const std::string& model, const std::string& firmware,
-                        const std::string& version) {
+                        const std::string& version, const std::string& library) {
     const std::string form = std::string("https://github.com/misko903/knihovnicek/issues/new?template=") +
                              (kind == Feedback::Bug ? "chyba.yml" : kind == Feedback::Works ? "funguje.yml" : "napad.yml");
     auto withDetails = [&](bool withFirmware) {
@@ -241,6 +252,7 @@ std::string feedbackUrl(Feedback kind, const std::string& model, const std::stri
         add("model", model);
         if (kind != Feedback::Idea && withFirmware) add("firmware", firmware);
         add("version", version);
+        add("library", library);
         return url;
     };
     std::string url = withDetails(true);

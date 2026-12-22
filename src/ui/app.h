@@ -112,6 +112,7 @@ private:
     void openLoans();  // the stored list at once; refreshed when online, once per session
     void refreshLoans();  // asks Palmknihy; a failure leaves the stored list on the screen
     void downloadNew();
+    void loanWorks();  // QR code of the form saying that borrowing in this library works
     // Waits until the book just borrowed in the catalogue appears in Palmknihy, and downloads it.
     void awaitLoan(long long workId);
     void linkPending(const std::vector<Rent>& rents);  // after the answer was merged into store_
@@ -129,6 +130,7 @@ private:
     void bookTap(long long palmId);   // the main action: open, download, or the info of an expired one
     void bookMenu(long long palmId);  // long press: every action for the book
     void bookInfo(long long palmId);
+    void borrowAgain(long long palmId);
     void removeBook(long long palmId);
     void confirmLogout();
     void openBook(const std::string& path);
@@ -153,6 +155,7 @@ private:
     void saveKnownCatalog(const std::string& url);  // its system is known from the list or from the address
     void saveCatalog(const std::string& url, bool dawinci);
     void leaveCatalog();  // forgets what was read from the catalogue used so far
+    bool canSearch();   // else says why: no library is chosen, or it has to be searched on the web
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
     void runSearch(const std::string& query, int page, int step = 1);  // step: see KatalogClient::search

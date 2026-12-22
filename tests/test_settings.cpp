@@ -250,3 +250,19 @@ TEST(settings_saved_libraries_limit_and_logout) {
     CHECK(!s.hasLogin() && s.catPassword.empty());
     CHECK_EQ(s.catUrl, std::string("https://k11.example.sk"));
 }
+
+TEST(settings_feedback_asked_once_for_each_library) {
+    kn::Settings s;
+    CHECK(!s.askFeedback(""));
+    CHECK(s.askFeedback("https://a.dawinci.sk"));
+    CHECK(!s.askFeedback("https://a.dawinci.sk"));
+    CHECK(s.askFeedback("https://b.dawinci.sk"));
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK(t.feedbackAsked == s.feedbackAsked);
+    CHECK(!t.askFeedback("https://a.dawinci.sk"));
+    for (int i = 0; i < 30; ++i) t.askFeedback("https://k" + std::to_string(i) + ".dawinci.sk");
+    CHECK_EQ(t.feedbackAsked.size(), kn::FEEDBACK_ASKED_SIZE);
+    t.forgetLogins();
+    CHECK(t.serialize().find("feedback_asked") == std::string::npos);
+}

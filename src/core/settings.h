@@ -11,6 +11,7 @@ namespace kn {
 
 const size_t SEARCH_HISTORY_SIZE = 8;
 const size_t SAVED_LIBRARIES_SIZE = 8;
+const size_t FEEDBACK_ASKED_SIZE = 20;
 
 extern const char* const DEFAULT_DIR;     // "/mnt/ext1/Knihovnicek"
 extern const char* const SETTINGS_PATH;   // "/mnt/ext1/system/config/knihovnicek.cfg"
@@ -39,6 +40,7 @@ struct Settings {
     std::string catLimitUrl;
     std::vector<SavedLibrary> savedLibraries;  // without the chosen one, the last used first
     std::vector<std::string> searchHistory;  // searches in the library, the newest first
+    std::vector<std::string> feedbackAsked;  // catalogues where the reader was asked whether borrowing works
     bool hasLogin() const { return !email.empty() && !password.empty(); }
     std::string catLogin() const;
     // Another catalogue: the card number and the password (often the birth number) belong to the former library
@@ -56,6 +58,8 @@ struct Settings {
     bool hasCatLogin() const { return !catLogin().empty() && !catPassword.empty(); }
     // Puts the query first (once, whatever its case) and drops the oldest ones.
     void rememberSearch(const std::string& query);
+    // True only the first time for this catalogue.
+    bool askFeedback(const std::string& url);
     bool parse(const std::string& text);
     std::string serialize() const;
 };

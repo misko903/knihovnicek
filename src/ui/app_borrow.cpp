@@ -6,6 +6,7 @@
 #include <algorithm>
 
 #include "arl.h"
+#include "dawinci.h"
 #include "fsutil.h"
 #include "i18n.h"
 #include "katalog_client.h"
@@ -219,6 +220,14 @@ void App::linkPending(const std::vector<Rent>& rents) {
     }
 }
 
+// The form "It works for me" with this library filled in; the reader sends it from a phone.
+void App::loanWorks() {
+    const std::string name = catalogName(settings_.catUrl);
+    showAddress(T("loan_works_text"),
+                feedbackUrl(Feedback::Works, orEmpty(GetDeviceModel()), orEmpty(GetSoftwareVersion()), KN_VERSION,
+                            name.empty() ? settings_.catUrl : name));
+}
+
 // Palmknihy lists a new loan about a minute after the library lent it. The loan itself is safe
 // whatever happens here: after a cancel or a failure it can be downloaded later as any other.
 void App::awaitLoan(long long workId) {
@@ -305,8 +314,19 @@ void App::awaitLoan(long long workId) {
             if (!f.filename.empty()) {
                 std::string path = joinPath(dir, f.filename);
                 Book* b = store_.find(f.palmId);
-                dialog(ICON_INFORMATION, Tf("loan_ready", b ? withFormats(b->title, bookFormat(store_, *b)).c_str() : ""), T("open"), T("later"), nullptr,
+                std::string text = Tf("loan_ready", b ? withFormats(b->title, bookFormat(store_, *b)).c_str() : "");
+                // once for each library: the whole way from the library to the file has just worked
+                const bool ask = dwLoanUntested(settings_.catalog()) && settings_.askFeedback(settings_.catUrl);
+                if (ask) {
+                    saveSettings();
+                    text += std::string("\n\n") + T("loan_feedback");
+                }
+                dialog(ICON_INFORMATION, text, T("open"), T("later"), ask ? T("let_know") : nullptr,
                        [this, path](int button) {
+                           if (button == 3) {
+                               loanWorks();
+                               return;
+                           }
                            draw();
                            if (button == 1) openBook(path);
                        });

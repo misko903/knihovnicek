@@ -16,7 +16,7 @@ Pokud používáte KOReader, existuje i [plugin Knihovníček pro KOReader](http
 Co umí:
 
 - **Moje výpůjčky** – seznam aktuálních výpůjček z Palmknihy (s datem
-  vypršení; výpůjčky, které končí do 3 dnů, ukáže už na hlavní obrazovce); ťuknutím knihu stáhnete nebo otevřete, podržením prstu na knize se ukáže nabídka (i smazání),
+  vypršení; pokud některá končí do 3 dnů, její název a datum ukáže už hlavní obrazovka, „+1“ znamená jednu další); ťuknutím knihu stáhnete nebo otevřete, podržením prstu na knize se ukáže nabídka (i smazání),
 - **Hledat v knihovně** – najde e-knihy v katalogu vaší knihovny (systém Tritius, DaWinci nebo ARL) nebo na portálu Knihovny.cz
   a ťuknutím si knihu vypůjčíte; pak ji stáhnete jako ostatní výpůjčky,
 - **Stáhnout nové výpůjčky** – stáhne všechny e-knihy, které ještě nemáte,
@@ -98,6 +98,9 @@ ukáže jen počet („vypůjčeno: 1“).
 **Moje výpůjčky** se otevřou hned, i bez internetu: ukážou seznam uložený ve čtečce, takže stažené knihy
 otevřete kdykoli. Pokud je Wi-Fi zapnutá, seznam se při prvním otevření po spuštění aplikace obnoví; jinak ťukněte na
 **Obnovit výpůjčky** (je u toho i čas poslední aktualizace).
+
+Prošlou knihu si můžete **půjčit znovu**: podržte na ní prst a zvolte **Půjčit znovu**. Aplikace ji vyhledá podle názvu
+ve vybrané knihovně a půjčíte si ji jako každou jinou. Pokud se nenajde, hledaný text můžete hned upravit.
 
 U knihy vidíte i **formát** (EPUB nebo PDF). Před půjčením, i ve výsledcích hledání, je to nabídka
 Palmknihy, u více formátů například „EPUB, PDF“; velikost souboru tehdy Palmknihy neuvádějí.
@@ -930,6 +933,9 @@ než aplikace zná, ukáže její odpověď; pak se nejdřív podívejte do **M�
 Mestská knižnica v Bratislavě žádá u každé e-knihy i souhlas s podmínkami Palmknih. Aplikace je ukáže
 a knihu objedná až po ťuknutí na **Souhlasím a půjčit**. Když knihovna půjčení odmítne (třeba kvůli blokovanému
 průkazu), uvidíte její důvod.
+
+V ostatních knihovnách s DaWinci se aplikace po první půjčené a stažené knize jednou zeptá, zda nám dáte vědět, že to funguje.
+**Dát vědět** ukáže QR kód na formulář s vyplněnou knihovnou a čtečkou; sama aplikace nic neodesílá.
 
 ### Půjčení v knihovnách s ARL
 

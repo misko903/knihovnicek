@@ -224,15 +224,20 @@ std::string App::resultsTitle() const {
     return withQuota(Tf("results", results_.total), quota_);
 }
 
-void App::openSearch() {
+bool App::canSearch() {
     if (settings_.catUrl.empty()) {
         info(ICON_INFORMATION, T("no_cat_url"));
-        return;
+        return false;
     }
     if (settings_.catWebOnly) {
         showAddress(Tf("cat_web_only", settings_.catUrl.c_str()), settings_.catUrl);
-        return;
+        return false;
     }
+    return true;
+}
+
+void App::openSearch() {
+    if (!canSearch()) return;
     if (settings_.searchHistory.empty()) searchDialog("");
     else show(Screen::Search);
 }
@@ -270,7 +275,12 @@ void App::runSearch(const std::string& query, int page, int step) {
                    result->pages);
             if (result->works.empty() && result->first == 1 && result->last >= result->pages) {
                 draw();
-                info(ICON_INFORMATION, T("no_results"));
+                const std::string query = result->query;
+                dialog(ICON_INFORMATION, T("no_results"), T("search_edit"), T("close"), nullptr,
+                       [this, query](int button) {
+                           draw();
+                           if (button == 1) searchDialog(query);
+                       });
                 return;
             }
             results_ = *result;

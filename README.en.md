@@ -15,7 +15,7 @@ If you use KOReader, there is also the [Knihovníček plugin for KOReader](https
 
 What it does:
 
-- **My loans** – your current Palmknihy loans (with their expiry date; loans ending within 3 days are shown on the main screen); tap a
+- **My loans** – your current Palmknihy loans (with their expiry date; when one ends within 3 days, the main screen shows its title and date, “+1” means one more); tap a
   book to download or open it, hold your finger on it for a menu (including delete),
 - **Search the library** – finds e-books in your library's catalogue (Tritius, DaWinci or ARL) or in the Czech portal Knihovny.cz
   and borrows one with a tap; you then download it like your other loans,
@@ -97,6 +97,9 @@ website, otherwise only the number is shown (“borrowed: 1”).
 **My loans** opens at once, even without the internet: it shows the list kept in the e-reader, so downloaded books
 can be opened at any time. With Wi-Fi on, the list is refreshed the first time you open it after starting the application; otherwise
 tap **Refresh loans** (the time of the last update is shown there).
+
+An expired book can be **borrowed again**: hold your finger on it and choose **Borrow again**. The application searches for its title
+in the chosen library and you borrow it like any other. When nothing is found, you can edit the search right away.
 
 The **format** (EPUB or PDF) is shown too. Before borrowing, also in the search results, it is what
 Palmknihy offers, with more formats for example “EPUB, PDF”; Palmknihy does not state the file size then. Once borrowed, the list of loans shows the format and **size of the file** you will get even before the download,
@@ -927,6 +930,9 @@ an answer the application does not know, it shows that answer; check **My loans*
 Mestská knižnica v Bratislave also asks you to agree with the terms of Palmknihy for every e-book. The application
 shows them and orders the book only after you tap **Agree and borrow**. When the library refuses the loan (for
 example because your card is blocked), you see its reason.
+
+In the other DaWinci libraries the application asks once, after the first book is borrowed and downloaded, whether you will let us know that it works.
+**Let us know** shows a QR code of a form with the library and reader filled in; the application itself sends nothing.
 
 ### Borrowing from ARL libraries
 
