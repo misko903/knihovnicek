@@ -128,6 +128,7 @@ podpísané aj aktualizácie aplikácie.
 | --- | --- | --- |
 | PocketBook Verse Pro | PB634 | 6.10 |
 | PocketBook Touch HD 3 | PB632 | 6.11 |
+| PocketBook InkPad Color 3 | PB743K3 | 6.10 |
 
 Na iných PocketBookoch s firmvérom 6.x by mal Knihovníček fungovať tiež, len to zatiaľ nikto
 nepotvrdil. Ak ho máte na inej čítačke, napíšte nám do [Issues](../../issues), či funguje.

@@ -127,6 +127,7 @@ the application are signed in the same way.
 | --- | --- | --- |
 | PocketBook Verse Pro | PB634 | 6.10 |
 | PocketBook Touch HD 3 | PB632 | 6.11 |
+| PocketBook InkPad Color 3 | PB743K3 | 6.10 |
 
 Knihovníček should also work on other PocketBooks with firmware 6.x, but nobody has confirmed it yet.
 If you have it on another e-reader, let us know in [Issues](../../issues) whether it works.
