@@ -31,6 +31,17 @@ Limity zistené 22. 12. 2026:
 | Vranov nad Topľou | 3 e-knihy (audioknihy 5) | [kniznicavranov.sk](https://kniznicavranov.sk/e-knihy) |
 | Michalovce | 3 | [zkgz.sk](https://www.zkgz.sk/page.html?p=a681487c9584177b192f49d60f28504a) |
 
+Limity zistené 24. 12. 2026:
+
+| Knižnica | Naraz | Zdroj |
+| --- | --- | --- |
+| Trnava | 2 | [kniznicatrnava.sk](https://www.kniznicatrnava.sk/sk/kniznicny-a-vypozicny-poriadok) (poriadok od 1. 1. 2026, čl. 19) |
+| Nitra | 2 | [krajskakniznicanitra.sk](https://www.krajskakniznicanitra.sk/images/Dokumenty/2025-KaV_poriadok.pdf) (poriadok od 1. 7. 2025, čl. X) |
+| Nové Zámky | 2 | [abkniznica.sk](https://abkniznica.sk/manual-k-e-kniham-a-audiokniham/) |
+| Levice | 3 | [kniznicalevice.sk](https://www.kniznicalevice.sk/o-nas/novinky/clanok-sluzba-elektronicke-knihy-e-knihy) |
+| Stará Ľubovňa | 4 e-knihy a audioknihy spolu („na 31 dní“) | [kniznicasl.sk](https://www.kniznicasl.sk/sluzby-2/sluzby/e-knihy/) |
+| Trebišov | 3 (stránka je z roku 2022) | [kniznicatv.sk](https://kniznicatv.sk/palmknihy-e-knihy/) |
+
 V kraji sú najprv mestské a väčšie knižnice, potom obecné, obe skupiny podľa abecedy miest: menu ukazuje 10 knižníc
 naraz, ďalšie cez **Ďalšie knižnice…**.
 

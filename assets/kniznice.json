@@ -1,5 +1,5 @@
 {
-  "serial": 3,
+  "serial": 4,
   "slovak": [
     {"region": "Bratislavský kraj", "libraries": [
       {"name": "Mestská knižnica v Bratislave", "town": "Bratislava", "url": "https://opac.mestskakniznica.sk", "system": "dawinci", "eloanLimit": 3},
@@ -11,7 +11,7 @@
       {"name": "Malokarpatská knižnica, Pezinok", "url": "https://pezinok.tritius.sk", "system": "tritius"}
     ]},
     {"region": "Trnavský kraj", "libraries": [
-      {"name": "Knižnica Juraja Fándlyho, Trnava", "url": "https://ttkjf.dawinci.sk", "system": "dawinci"},
+      {"name": "Knižnica Juraja Fándlyho, Trnava", "url": "https://ttkjf.dawinci.sk", "system": "dawinci", "eloanLimit": 2},
       {"name": "Záhorská knižnica, Senica", "url": "https://sezk.dawinci.sk", "system": "dawinci"}
     ]},
     {"region": "Trenčiansky kraj", "libraries": [
@@ -21,9 +21,9 @@
       {"name": "Knižnica Ľ. V. Riznera, Nové Mesto n. Váhom", "town": "Nové Mesto nad Váhom", "url": "https://nmnv.dawinci.sk", "system": "dawinci"}
     ]},
     {"region": "Nitriansky kraj", "libraries": [
-      {"name": "Krajská knižnica K. Kmeťka, Nitra", "url": "https://kkk.dawinci.sk", "system": "dawinci"},
-      {"name": "Knižnica A. Bernoláka, Nové Zámky", "url": "https://nzkab.dawinci.sk", "system": "dawinci"},
-      {"name": "Tekovská knižnica, Levice", "url": "https://tklv.dawinci.sk", "system": "dawinci"},
+      {"name": "Krajská knižnica K. Kmeťka, Nitra", "url": "https://kkk.dawinci.sk", "system": "dawinci", "eloanLimit": 2},
+      {"name": "Knižnica A. Bernoláka, Nové Zámky", "url": "https://nzkab.dawinci.sk", "system": "dawinci", "eloanLimit": 2},
+      {"name": "Tekovská knižnica, Levice", "url": "https://tklv.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
       {"name": "Tribečská knižnica, Topoľčany", "url": "https://topolcany.dawinci.sk", "system": "dawinci"}
     ]},
     {"region": "Žilinský kraj", "libraries": [
@@ -46,14 +46,14 @@
       {"name": "Okresná knižnica D. Gutgesela, Bardejov", "url": "https://bjkdg.dawinci.sk", "system": "dawinci"},
       {"name": "Knižnica Jána Henkela, Levoča", "url": "https://levoca.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
       {"name": "Vihorlatská knižnica, Humenné", "url": "https://hevk.dawinci.sk", "system": "dawinci"},
-      {"name": "Ľubovnianska knižnica, Stará Ľubovňa", "url": "https://sllk.dawinci.sk", "system": "dawinci"},
+      {"name": "Ľubovnianska knižnica, Stará Ľubovňa", "url": "https://sllk.dawinci.sk", "system": "dawinci", "eloanLimit": 4},
       {"name": "Podduklianska knižnica, Svidník", "url": "https://skpk.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
       {"name": "Hornozemplínska knižnica, Vranov n. Topľou", "town": "Vranov nad Topľou", "url": "https://vthk.dawinci.sk", "system": "dawinci", "eloanLimit": 3}
     ]},
     {"region": "Košický kraj", "libraries": [
       {"name": "Spišská knižnica, Spišská Nová Ves", "url": "https://snv.tritius.sk", "system": "tritius"},
       {"name": "Zemplínska knižnica, Michalovce", "url": "https://michalovce.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
-      {"name": "Zemplínska knižnica, Trebišov", "url": "https://trebisov.dawinci.sk", "system": "dawinci"},
+      {"name": "Zemplínska knižnica, Trebišov", "url": "https://trebisov.dawinci.sk", "system": "dawinci", "eloanLimit": 3},
       {"name": "Gemerská knižnica P. Dobšinského, Rožňava", "url": "https://roznava.dawinci.sk", "system": "dawinci"}
     ]}
   ],

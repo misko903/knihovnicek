@@ -58,7 +58,7 @@ TEST(libraries_eloan_limit) {
     for (const char* bad : {"0", "-1", "2.5", "100", "1e300", "\"3\"", "true", "null"})
         CHECK_EQ(limit(std::string(",\"eloanLimit\":") + bad), -1);
     CHECK_EQ(kn::catalogEloanLimit("https://opac.mestskakniznica.sk"), 3);
-    CHECK_EQ(kn::catalogEloanLimit("https://ttkjf.dawinci.sk"), -1);
+    CHECK_EQ(kn::catalogEloanLimit("https://hevk.dawinci.sk"), -1);
     CHECK_EQ(kn::catalogEloanLimit("https://unknown.example.sk"), -1);
 }
 
