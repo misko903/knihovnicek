@@ -58,9 +58,12 @@ jazykoch; či sedia so zoznamom, skontroluje `python tools/check_readme.py` (be�
 
 - **2026-11-30** (Dobruška, Nový Bor a Vimperk 2026-12-19): hľadanie bez prihlásenia nájde e-knihy,
   ktoré sa dajú požičať.
-- **Hľadanie nevyskúšané:** Staromestská, Pezinok, Žilina, Čadca a Dolný Kubín. Ich katalógy ponúkajú
-  zdroj „Palmknihy“, ale 2026-11-30 sa v posledných troch nenašla žiadna e-kniha. To isté platí pre české
-  knižnice pridané 2026-12-19 z mapy Palmknihy: Bílina, Český Krumlov, Český Těšín, Horní Bříza, Jilemnice,
+- **2026-12-24:** Staromestská, Pezinok, Žilina, Čadca a Dolný Kubín: hľadanie „palmknihy“ v prehliadači bez prihlásenia
+  ukáže tlačidlo „Požičať e-knihu“ (2026-11-30 sa v posledných troch nenašla žiadna e-kniha). V aplikácii ani samotné
+  požičanie nikto neskúšal. Katalógy púšťajú len pripojenia z Česka, Slovenska, Poľska, Rakúska a Nemecka, inde
+  odpovedia HTTP 403.
+- **Hľadanie nevyskúšané:** české knižnice pridané 2026-12-19 z mapy Palmknihy. Ich katalógy ponúkajú zdroj
+  „Palmknihy“, ale e-knihy na požičanie v nich overené nie sú: Bílina, Český Krumlov, Český Těšín, Horní Bříza, Jilemnice,
   Jílové, Kladno, Litovel, Mělník, Moravský Krumlov, Nymburk, Opava, Poděbrady, Sedlčany, Teplice a Volyně.
 - **Pridané 2026-12-20:** 244 českých katalógov Tritius z mapy Palmknihy (v README majú ❔). Adresy sú z adresára
   [Knihovny.cz](https://www.knihovny.cz); názov katalógu sedí s knižnicou a ponúka zdroj „Palmknihy“. E-knihy na
