@@ -29,6 +29,7 @@ struct KnownCatalog {
     std::string region;    // "Trnavský kraj", "Ústecký kraj"; a region's libraries are together, Slovak regions first;
                            // "" for the portal of all Czech libraries
     bool czech = false;
+    std::string system;    // "tritius", "arl", "vufind", ... as in the list
     bool dawinci = false;  // the system DaWinci, also where the address does not say so
     std::string town;      // where the name has it inflected, shortened or not at all; else ""
     int eloanLimit = -1;   // e-books a reader may have at once, from the library's web page; -1 when not known
@@ -59,6 +60,9 @@ std::string urlEncode(const std::string& s);  // unreserved characters kept, spa
 std::string searchWords(const std::string& query);
 std::string formEncode(const std::vector<std::pair<std::string, std::string>>& fields);  // space -> +
 std::string searchUrl(const CatalogUrl& u, const std::string& query, int page);
+// The results of a search (of e-books where the filter is known) on the web page of a known catalogue, for a web browser (KnownCatalog::webOnly). The
+// catalogue itself when the query is empty or the addresses of its system are not known.
+std::string webSearchUrl(const std::string& url, const std::string& query);
 // _csrf token of a catalogue page (<input name="_csrf" value> or <meta name="_csrf" content>); "" when none.
 std::string findCsrf(const std::string& html);
 // A redirect to the anti-bot page (i-am-not-a-robot / i-am-a-robot).

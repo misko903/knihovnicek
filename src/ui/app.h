@@ -87,8 +87,9 @@ private:
     void drawCover();   // the cover box only
     void drawDescription();
     void turnDescription(int step);
-    // Screen::Address: the text (with the address in it) and the QR code of the address for a phone.
-    void showAddress(const std::string& text, const std::string& url);
+    // Screen::Address: the text (with the address in it) and the QR code of the address for a phone, and a button
+    // for the browser of the reader when it has one: opens the address, or searches the catalogue there (webSearch).
+    void showAddress(const std::string& text, const std::string& url, bool webSearch = false);
     void drawAddress();
     void updateProgress();
     void tap(int x, int y, bool hold = false);
@@ -155,6 +156,9 @@ private:
     void saveKnownCatalog(const std::string& url);  // its system is known from the list or from the address
     void saveCatalog(const std::string& url, bool dawinci);
     void leaveCatalog();  // forgets what was read from the catalogue used so far
+    void showWebCatalog();  // Screen::Address of a catalogue that the app cannot search
+    void searchOnWeb();     // asks what to look for and opens the results in the browser of the reader
+    void openBrowser(const std::string& url);
     bool canSearch();   // else says why: no library is chosen, or it has to be searched on the web
     void openSearch();  // recent searches, or the keyboard when there are none
     void searchDialog(const std::string& text);
@@ -217,6 +221,9 @@ private:
     int resultsPage_ = 0;     // and its page
     std::string addressText_;  // Screen::Address
     QrCode addressQr_;
+    std::string addressUrl_;
+    bool addressSearch_ = false;   // the button searches the catalogue
+    bool addressBrowser_ = false;  // there is a browser, so there is the button
     Screen addressFrom_ = Screen::Main;  // the screen to return to from the address, and its page
     int addressPage_ = 0;
     Screen librariesFrom_ = Screen::Main;  // the same for the libraries

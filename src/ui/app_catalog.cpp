@@ -33,6 +33,12 @@ std::string formatsKey(long long palmId, const std::string& record) {
 
 }  // namespace
 
+std::string browserPath() {
+    for (const char* path : {"/usr/bin/browser.app", "/ebrmain/bin/browser.app"})
+        if (fileExistsOnDisk(path)) return path;
+    return "";
+}
+
 KatalogClient& App::katalog() {
     const std::string& url = settings_.catUrl;
     std::string user = settings_.catLogin();
@@ -215,7 +221,7 @@ void App::saveCatalog(const std::string& url, bool dawinci) {
         pager_.reset();
     }
     appLog("catalog: %s%s", url.c_str(), settings_.dawinci() ? " (DaWinci)" : "");
-    if (settings_.catWebOnly) showAddress(Tf("cat_web_only", settings_.catUrl.c_str()), settings_.catUrl);
+    if (settings_.catWebOnly) showWebCatalog();
     else draw();
 }
 
@@ -224,13 +230,34 @@ std::string App::resultsTitle() const {
     return withQuota(Tf("results", results_.total), quota_);
 }
 
+void App::showWebCatalog() {
+    showAddress(Tf("cat_web_only", settings_.catUrl.c_str()), settings_.catUrl, true);
+}
+
+void App::searchOnWeb() {
+    keyboard(T("search_title"), "", false, [this](bool ok, const std::string& query) {
+        draw();
+        if (ok) openBrowser(webSearchUrl(settings_.catUrl, query));  // nothing typed: the catalogue itself
+    });
+}
+
+// The browser is another task: this application goes on below it and is there again when it is closed.
+void App::openBrowser(const std::string& url) {
+    if (!online()) return;
+    draw();  // instead of the message about connecting
+    const std::string browser = browserPath();
+    const int rc = browser.empty() ? -1 : OpenBook(browser.c_str(), url.c_str(), 0);
+    appLog("browser %s rc=%d: %s", browser.c_str(), rc, stripQuery(url).c_str());
+    if (rc != 0) info(ICON_WARNING, T("web_failed"));
+}
+
 bool App::canSearch() {
     if (settings_.catUrl.empty()) {
         info(ICON_INFORMATION, T("no_cat_url"));
         return false;
     }
     if (settings_.catWebOnly) {
-        showAddress(Tf("cat_web_only", settings_.catUrl.c_str()), settings_.catUrl);
+        showWebCatalog();
         return false;
     }
     return true;
