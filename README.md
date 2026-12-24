@@ -978,7 +978,7 @@ Aplikácia zatiaľ:
 
 - beží na PocketBookoch s firmvérom 6.x (pozri [Otestované čítačky](#otestované-čítačky)),
 - pracuje len s e-knihami (audioknihy preskakuje),
-- vyhľadáva len v katalógoch Tritius, DaWinci, ARL a na portáli Knihovny.cz (v ARL a na Knihovny.cz nevie požičiavať; tam ani v DaWinci nevie zistiť, koľko e-kníh máte práve požičaných),
+- vyhľadáva len v katalógoch Tritius, DaWinci, ARL a na portáli Knihovny.cz (v ARL a na Knihovny.cz nevie požičiavať; tam nevie ani zistiť, koľko e-kníh máte práve požičaných),
 - nevie pracovať s katalógmi Tritius chránenými overením „Human Verification“ (CAPTCHA) –
   pozri [Knižnice s CAPTCHA](#knižnice-s-captcha).
 

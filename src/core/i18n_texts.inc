@@ -62,6 +62,8 @@
 {"confirm_logout", "Forget the login %s?\nTo download loans you will have to enter the e-mail and password again. The logins to libraries will be removed too.", "Zapomenout přihlášení %s?\nPro stahování výpůjček bude nutné znovu zadat e-mail a heslo. Smažou se i přihlášení do knihoven.", "Zabudnúť prihlásenie %s?\nNa sťahovanie výpožičiek bude treba znova zadať e-mail a heslo. Vymažú sa aj prihlásenia do knižníc."},
 {"forget", "Forget", "Zapomenout", "Zabudnúť"},
 {"cancelling", "Cancelling…", "Ruším…", "Ruším…"},
+{"download_folder_bad", "Cannot save books to this folder:\n%s\nIf it is on an SD card, check that the card is inserted, or choose another folder.", "Do složky pro knihy nelze zapisovat:\n%s\nPokud je na SD kartě, zkontrolujte, zda je karta vložená, nebo vyberte jinou složku.", "Do priečinka na knihy sa nedá zapisovať:\n%s\nAk je na SD karte, skontrolujte, či je karta vložená, alebo vyberte iný priečinok."},
+{"choose_folder", "Choose folder", "Vybrat složku", "Vybrať priečinok"},
 {"folder_choose", "Use this folder", "Použít tuto složku", "Použiť tento priečinok"},
 {"folder_new", "New folder", "Nová složka", "Nový priečinok"},
 {"folder_up", "Up one level", "O úroveň výš", "O úroveň vyššie"},

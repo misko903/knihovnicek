@@ -136,6 +136,7 @@ private:
     void deleteBook(long long palmId);
     void cleanExpired();
     void openFolderBrowser();
+    void askOtherFolder();
     void newFolder();
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())

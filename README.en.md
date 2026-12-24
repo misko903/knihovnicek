@@ -975,7 +975,7 @@ For now the application:
 
 - runs on PocketBooks with firmware 6.x (see [Tested e-readers](#tested-e-readers)),
 - works with e-books only (audiobooks are skipped),
-- searches Tritius, DaWinci and ARL catalogues and the portal Knihovny.cz only (it cannot borrow in ARL and Knihovny.cz, and there and in DaWinci it cannot tell how many e-books you have borrowed),
+- searches Tritius, DaWinci and ARL catalogues and the portal Knihovny.cz only (it cannot borrow in ARL and Knihovny.cz, and there it cannot tell how many e-books you have borrowed),
 - cannot use Tritius catalogues protected by a "Human Verification" check (CAPTCHA),
   see [Libraries with a CAPTCHA](#libraries-with-a-captcha).
 
