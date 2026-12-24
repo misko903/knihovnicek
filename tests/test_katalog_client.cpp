@@ -295,3 +295,50 @@ TEST(client_quota) {
     CHECK_EQ(err, std::string("cat_quota"));
     CHECK(n.answers.empty());
 }
+
+TEST(client_blocked_by_country) {
+    const std::string blocked = "<title>P\xC5\x99\xC3\xADstup z va\xC5\xA1\xC3\xAD zem\xC4\x9B je blokov\xC3\xA1n / Access blocked</title>"
+                                "<h1>Access from your country is blocked</h1>";
+    kn::SearchResult found;
+    kn::CatalogSystem system;
+    bool posted = false;
+    std::string err;
+    {
+        auto& n = kt::resetNet();
+        n.answers.push_back({403, blocked, "", ""});
+        Client c;
+        CHECK(!c.k.search("x", 1, found, err));
+        CHECK_EQ(err, std::string("cat_country"));
+    }
+    {
+        auto& n = kt::resetNet();
+        n.answers.push_back({403, blocked, "", ""});
+        Client c;
+        CHECK(!c.k.detect(system, err));
+        CHECK_EQ(err, std::string("cat_country"));
+    }
+    {
+        auto& n = kt::resetNet();
+        n.answers.push_back({403, blocked, "", ""});
+        Client c;
+        CHECK(!c.k.borrow(42, posted, err));
+        CHECK(!posted);
+        CHECK_EQ(err, std::string("cat_country"));
+        CHECK_EQ(n.count("POST", ""), 0);  // the password is not sent
+    }
+    {
+        auto& n = kt::resetNet();  // the connection has changed between the form and the login
+        n.page(FORM);
+        n.answers.push_back({403, blocked, "", ""});
+        Client c;
+        CHECK(!c.k.borrow(42, posted, err));
+        CHECK_EQ(err, std::string("cat_country"));
+    }
+    {
+        auto& n = kt::resetNet();  // any other refusal
+        n.answers.push_back({403, "<h1>Forbidden</h1>", "", ""});
+        Client c;
+        CHECK(!c.k.search("x", 1, found, err));
+        CHECK_EQ(err, std::string("Katalog: HTTP 403"));
+    }
+}

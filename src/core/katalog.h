@@ -67,6 +67,8 @@ bool isBotCheck(const std::string& location);
 enum class CatalogSystem { Tritius, Dawinci, Unknown };
 CatalogSystem classifyCatalog(const std::string& homePage);
 bool isCaptcha(const std::string& location);
+// The refusal of a catalogue that accepts connections only from some countries.
+bool isCountryBlock(long code, const std::string& page);
 std::string stripQuery(const std::string& url);  // also drops ";jsessionid=..." (logs never hold the session)
 // Location of a redirect as an absolute URL ("/x" -> "<host>/x").
 std::string absoluteUrl(const CatalogUrl& u, const std::string& location);

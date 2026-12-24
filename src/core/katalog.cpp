@@ -230,6 +230,10 @@ bool isCaptcha(const std::string& location) {
     return path.size() >= page.size() && path.compare(path.size() - page.size(), page.size(), page) == 0;
 }
 
+bool isCountryBlock(long code, const std::string& page) {
+    return code == 403 && contains(page, "Access from your country is blocked");
+}
+
 std::string absoluteUrl(const CatalogUrl& u, const std::string& location) {
     if (location.compare(0, 1, "/") == 0 && location.compare(0, 2, "//") != 0) return u.host + location;
     return location;
