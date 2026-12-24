@@ -171,6 +171,7 @@ std::string catalogErrorText(const std::string& err) {
     if (err == "cat_bad_login") return T("bad_cat_login");
     if (err == "cat_bot_check") return T("err_bot_check");
     if (err == "cat_captcha") return T("err_captcha");
+    if (err == "cat_country") return T("err_country");
     if (err == "cat_borrow") return T("err_borrow");
     if (err == "cat_notice") return T("err_notice");
     if (err == "cat_session") return T("err_session");

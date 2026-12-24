@@ -49,6 +49,10 @@ bool KatalogClient::get(const std::string& url, HttpResponse& r, std::string& er
     bool botPassed = false;
     for (int i = 0; i <= MAX_REDIRECTS; ++i) {
         if (!http_.request("GET", next, {}, "", timeout_, r, err)) return false;
+        if (isCountryBlock(r.code, r.body)) {
+            err = "cat_country";
+            return false;
+        }
         if (!isRedirect(r.code)) return true;
         if (isBotCheck(r.location)) {
             if (botPassed) {
@@ -71,7 +75,13 @@ bool KatalogClient::get(const std::string& url, HttpResponse& r, std::string& er
 }
 
 bool KatalogClient::post(const std::string& url, const std::string& body, HttpResponse& r, std::string& err) {
-    return http_.request("POST", url, {"Content-Type: application/x-www-form-urlencoded"}, body, timeout_, r, err);
+    if (!http_.request("POST", url, {"Content-Type: application/x-www-form-urlencoded"}, body, timeout_, r, err))
+        return false;
+    if (isCountryBlock(r.code, r.body)) {
+        err = "cat_country";
+        return false;
+    }
+    return true;
 }
 
 bool KatalogClient::csrf(std::string& token, std::string& err) {
