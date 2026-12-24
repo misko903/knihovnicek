@@ -1,9 +1,8 @@
 name: Library catalogues
 
-# Once a month: do the catalogues offered in Settings still work? A failed run is reported by GitHub's e-mail.
+# Do the catalogues offered in Settings still work? Only by hand: many catalogues refuse GitHub's servers, so the monthly
+# check runs tools/check_catalogs.sh from a computer in Slovakia.
 on:
-  schedule:
-    - cron: "17 6 3 * *"  # runs only from the default branch
   workflow_dispatch:
 
 permissions:
