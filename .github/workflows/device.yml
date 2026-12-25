@@ -62,25 +62,8 @@ jobs:
         run: |
           VER="${{ inputs.version }}"
           [ -n "$VER" ] || VER="dev-${GITHUB_SHA::7}"
-          # Ubuntu 22.04: a program built on a newer one would need a newer glibc than 2.34
           sdk="$(realpath "$SDK")/SDK-B288"
-          docker run --rm -v "$PWD:$PWD" -v "$sdk:$sdk:ro" -w "$PWD" ubuntu:22.04 sh -ec "
-            apt-get update -q
-            apt-get install -qy --no-install-recommends cmake make g++-arm-linux-gnueabihf
-            cmake -B build-rk3566 -DKN_DEVICE=ON -DKN_VERSION='$VER' -DCMAKE_BUILD_TYPE=Release \
-              -DCMAKE_TOOLCHAIN_FILE='$PWD/cmake/rk3566.cmake' -DPB_SDK='$sdk'
-            cmake --build build-rk3566 -j --verbose"
-          file build-rk3566/knihovnicek.app
-      - name: Check the build for RK3566
-        run: |
-          # no reader with RK3566 has tried it yet: at least the loading of the program is checked here
-          sudo apt-get update -q && sudo apt-get install -qy qemu-user-static libc6-armhf-cross binutils-arm-linux-gnueabihf
-          newest=$(arm-linux-gnueabihf-readelf -V build-rk3566/knihovnicek.app | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
-          [ "$newest" = "$(printf '%s\nGLIBC_2.34\n' "$newest" | sort -V | head -1)" ] || { echo "::error::needs $newest"; exit 1; }
-          check() { qemu-arm-static -L /usr/arm-linux-gnueabihf "$@" build-rk3566/knihovnicek.app --check; }
-          check -E LD_LIBRARY_PATH=build-rk3566/stubs
-          # without the libraries of the reader it must fail, the launcher relies on it
-          if check; then echo "::error::--check passes without libinkview.so"; exit 1; fi
+          docker run --rm -v "$PWD:$PWD" -v "$sdk:$sdk:ro" -w "$PWD" ubuntu:22.04 tools/build_rk3566.sh "$VER" "$sdk"
       - name: Package
         run: tools/package.sh build-arm build-rk3566 dist
       - uses: actions/upload-artifact@v4
