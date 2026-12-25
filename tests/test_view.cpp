@@ -134,6 +134,30 @@ TEST(expiring_soon_counts_active_loans_ending_within_days) {
     CHECK_EQ(kn::expiringSoon(s, NOW, 1), 0);
 }
 
+TEST(expiring_text_names_the_first_loan) {
+    kn::setLang("sk");
+    kn::BookStore s(noFiles());
+    CHECK_EQ(kn::expiringText(s, NOW, 3), std::string(""));
+    std::vector<kn::Rent> rents(4);
+    rents[0].palmId = 1;
+    rents[0].title = "A neskôr";
+    rents[0].endTime = "2026-12-04T09:00:00Z";
+    rents[1].palmId = 2;
+    rents[1].title = "Z skôr";
+    rents[1].endTime = "2026-12-02T09:00:00Z";
+    rents[2].palmId = 3;
+    rents[2].title = "Prepadnutá";
+    rents[2].endTime = "2026-11-30T09:00:00Z";
+    rents[3].palmId = 4;
+    rents[3].title = "Bez dátumu";
+    s.merge(rents);
+    CHECK_EQ(kn::expiringText(s, NOW, 3), std::string("Končí 02.12. (+1): Z skôr"));
+    CHECK_EQ(kn::expiringText(s, NOW, 1), std::string("Končí 02.12.: Z skôr"));
+    s.deleteBook(2, NOW);
+    CHECK_EQ(kn::expiringText(s, NOW, 1), std::string(""));
+    CHECK_EQ(kn::expiringText(s, NOW, 3), std::string("Končí 04.12.: A neskôr"));
+}
+
 TEST(error_text_is_friendly) {
     kn::setLang("en");
     CHECK_EQ(kn::errorText("bad_login"), std::string(kn::T("bad_login")));
@@ -309,6 +333,12 @@ TEST(feedback_url) {
              issues + "napad.yml&model=PB634&version=1.2");
     CHECK_EQ(kn::feedbackUrl(kn::Feedback::Works, "PB634", "U634.6.10.3425", "1.2"),
              issues + "funguje.yml&model=PB634&firmware=U634.6.10.3425&version=1.2");
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Works, "PB634", "U634.6.10.3425", "1.2", "Kni\u017enica"),
+             issues + "funguje.yml&model=PB634&firmware=U634.6.10.3425&version=1.2&library=Kni%C5%BEnica");
+    // the library is worth more than the firmware when both do not fit
+    const std::string name(100, 'k');
+    CHECK_EQ(kn::feedbackUrl(kn::Feedback::Works, "PB634", "U634.6.10.3425", "1.2", name),
+             issues + "funguje.yml&model=PB634&version=1.2&library=" + name);
     // odd characters are encoded, unknown values left out
     CHECK_EQ(kn::feedbackUrl(kn::Feedback::Bug, "Verse Pro & co", "", "1.2"),
              issues + "chyba.yml&model=Verse%20Pro%20%26%20co&version=1.2");

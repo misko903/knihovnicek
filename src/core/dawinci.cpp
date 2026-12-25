@@ -168,6 +168,8 @@ bool isDawinci(const std::string& url) {
 std::string dwFormUrl(const CatalogUrl& u) { return u.host + "/?fn=searchform"; }
 std::string dwListUrl(const CatalogUrl& u) { return u.host + "/?fn=resultform"; }
 
+bool dwLoanUntested(const CatalogUrl& u) { return isDawinci(u) && u.host != BRATISLAVA; }
+
 std::vector<std::string> dwSearchBodies(const CatalogUrl& u, const std::string& query) {
     if (u.host != BRATISLAVA)  // every Palmknihy e-book has the subject "E-knihy"
         return {formEncode({{"fn", "searchform"}, {"fo", "anchSearch"}, {"fa", "performSearch"},

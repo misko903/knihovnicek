@@ -281,6 +281,21 @@ TEST(known_catalogs_by_region) {
     CHECK_EQ(kn::catalogRegion(""), std::string(""));
 }
 
+TEST(web_search_address) {
+    CHECK_EQ(kn::webSearchUrl("https://tritius.kmo.cz", "Babička a&b"),
+             std::string("https://tritius.kmo.cz/search?field=0&q=Babi%C4%8Dka%20a%26b&area=-1&src=-6"));
+    CHECK_EQ(kn::webSearchUrl("https://www.library.sk/arl-vy", "\"Kde je?\""),
+             std::string("https://www.library.sk/arl-vy/cs/vysledky/?op=result&field=G&term=Kde%20je&limv_AVAIL=g"));
+    CHECK_EQ(kn::webSearchUrl("https://katalog.knihmil.cz", "babička"),
+             std::string("https://katalog.knihmil.cz/Search/Results?lookfor=babi%C4%8Dka&type=AllFields"));
+    // nothing to look for, or a system whose addresses are not known: the catalogue itself
+    CHECK_EQ(kn::webSearchUrl("https://tritius.kmo.cz", "  "), std::string("https://tritius.kmo.cz"));
+    CHECK_EQ(kn::webSearchUrl("https://unknown.example.cz", "x"), std::string("https://unknown.example.cz"));
+    // every library that is only on the web can be searched there
+    for (const auto& c : kn::knownCatalogs())
+        if (c.webOnly) CHECK(kn::webSearchUrl(c.url, "x") != c.url);
+}
+
 TEST(catalogs_behind_captcha_are_web_only) {
     int webOnly = 0;
     for (const auto& c : kn::knownCatalogs()) webOnly += c.webOnly;

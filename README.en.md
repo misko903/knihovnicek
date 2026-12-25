@@ -15,7 +15,7 @@ If you use KOReader, there is also the [Knihovníček plugin for KOReader](https
 
 What it does:
 
-- **My loans** – your current Palmknihy loans (with their expiry date; loans ending within 3 days are shown on the main screen); tap a
+- **My loans** – your current Palmknihy loans (with their expiry date; when one ends within 3 days, the main screen shows its title and date, “+1” means one more); tap a
   book to download or open it, hold your finger on it for a menu (including delete),
 - **Search the library** – finds e-books in your library's catalogue (Tritius, DaWinci or ARL) or in the Czech portal Knihovny.cz
   and borrows one with a tap; you then download it like your other loans,
@@ -97,6 +97,9 @@ website, otherwise only the number is shown (“borrowed: 1”).
 **My loans** opens at once, even without the internet: it shows the list kept in the e-reader, so downloaded books
 can be opened at any time. With Wi-Fi on, the list is refreshed the first time you open it after starting the application; otherwise
 tap **Refresh loans** (the time of the last update is shown there).
+
+An expired book can be **borrowed again**: hold your finger on it and choose **Borrow again**. The application searches for its title
+in the chosen library and you borrow it like any other. When nothing is found, you can edit the search right away.
 
 The **format** (EPUB or PDF) is shown too. Before borrowing, also in the search results, it is what
 Palmknihy offers, with more formats for example “EPUB, PDF”; Palmknihy does not state the file size then. Once borrowed, the list of loans shows the format and **size of the file** you will get even before the download,
@@ -828,7 +831,7 @@ checked that the catalogue lists e-books to borrow. ⬇️ = the library lends P
 
 </details>
 
-All these libraries are offered right in the menu (by region); for ⬇️ the application shows the address to borrow at, with a QR code, instead of searching. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
+All these libraries are offered right in the menu (by region); for ⬇️ the application opens the search for e-books in the browser of the e-reader, or shows the address with a QR code for a phone. Other libraries with a Tritius catalogue have similar addresses (e.g. `https://tritius.<library>.cz`
 or `…/library/<code>`); if one works for you, let us know and we will add it here.
 
 <details>
@@ -929,11 +932,14 @@ Mestská knižnica v Bratislave also asks you to agree with the terms of Palmkni
 shows them and orders the book only after you tap **Agree and borrow**. When the library refuses the loan (for
 example because your card is blocked), you see its reason.
 
+In the other DaWinci libraries the application asks once, after the first book is borrowed and downloaded, whether you will let us know that it works.
+**Let us know** shows a QR code and a browser button for a form with the library and reader filled in; the application itself sends nothing.
+
 ### Borrowing from ARL libraries
 
 You can search the libraries marked 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena in Brno, Liberec, Středočeská vědecká knihovna in Kladno, Oldřichov v Hájích, Svijany and Slavkov u Brna) right on the e-reader, but the application cannot borrow there yet:
 
-1. Find the book in Knihovníček. The **Borrow** button shows the address where the book is borrowed and a QR code that opens it on a phone.
+1. Find the book in Knihovníček. The **Borrow** button shows the address where the book is borrowed with a QR code for a phone and the button **Open in the browser** for the browser of the e-reader.
 2. On a phone or computer, log in and confirm the loan. If the book is not shown, find it in the catalogue and choose **Požičať si e-knihu / Půjčit si e-knihu**.
 3. In Knihovníček, tap **Download new loans**.
 
@@ -945,7 +951,7 @@ The application does not need the library password here.
 
 The portal [Knihovny.cz](https://www.knihovny.cz) searches all participating Czech libraries at once. The application shows only the Palmknihy e-books that some of them lend. It helps when the catalogue of your Czech library does not work in the application:
 
-1. In Settings, choose **City library – catalogue → Knihovny.cz (all Czech libraries)** and find the book. The **Borrow** button shows the address of its page and a QR code for a phone.
+1. In Settings, choose **City library – catalogue → Knihovny.cz (all Czech libraries)** and find the book. The **Borrow** button shows the address of its page, a QR code for a phone and the button **Open in the browser**.
 2. Open it on a phone or computer, choose your library and borrow the book in its catalogue. You have to be its reader and it has to offer the book.
 3. In Knihovníček, tap **Download new loans**.
 
@@ -954,11 +960,12 @@ The Czech union catalogue (CASLIN) is not in the application: it lists the colle
 ### Libraries with a CAPTCHA
 
 Some Tritius catalogues check that you are not a robot before they search (a "Human Verification" page
-with a lamp and a slider). The e-reader cannot show it, so Knihovníček cannot search or borrow there.
+with a lamp and a slider). A person has to pass it, so Knihovníček itself cannot search or borrow there.
 The ARL catalogues of Neznašov and České Budějovice and the catalogue of Milevsko (Koha system) have a similar check ("Making sure you're not a bot!"), which a browser passes by itself.
 It still downloads the loans:
 
-1. Open your library's catalogue on a phone or computer and solve the check.
+1. Choose your library, tap **Search the library** and **Search in the browser**: the results open in the browser of the
+   e-reader (not tried on an e-reader yet). Or open the catalogue on a phone or computer, the QR code is on the same screen. Solve the check.
 2. Log in and tap **Požičať E-knihu / Půjčit E-knihu** at the e-book. Your e-mail at the library must be
    the same as in Palmknihy.
 3. In Knihovníček, tap **Download new loans**. The loan appears in Palmknihy after about a minute.

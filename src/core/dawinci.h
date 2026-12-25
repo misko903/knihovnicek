@@ -73,4 +73,7 @@ enum class DwLoan { Ok, NeedLogin, Refused, Unknown };
 // Answer to dwLoanBody or dwSendBody. Only words about success are Ok and only the known refusal is Refused; message is the text for the reader, "" if none.
 DwLoan classifyDwLoan(const std::string& body, std::string& message);
 
+// A DaWinci library where nobody has confirmed yet that borrowing in the application works.
+bool dwLoanUntested(const CatalogUrl& u);
+
 }  // namespace kn

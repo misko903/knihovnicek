@@ -329,13 +329,14 @@ void App::bookTap(long long palmId) {
 }
 
 void App::bookMenu(long long palmId) {
-    enum { Open = 1, Download, Info, Delete };
+    enum { Open = 1, Download, BorrowAgain, Info, Delete };
     Book* b = store_.find(palmId);
     if (!b) return;
     bool file = store_.fileExists(*b);
     std::vector<std::pair<int, std::string>> items;
     if (file) items.push_back({Open, T("open")});
     else if (!store_.isExpired(*b, now())) items.push_back({Download, T("download")});
+    if (store_.isExpired(*b, now())) items.push_back({BorrowAgain, T("borrow_again")});
     items.push_back({Info, T("book_info")});
     items.push_back({Delete, file ? T("delete_file") : T("remove_from_list")});
     std::string path = store_.filePath(*b);
@@ -343,12 +344,13 @@ void App::bookMenu(long long palmId) {
         draw();
         if (index == Open) openBook(path);
         else if (index == Download) download({palmId});
+        else if (index == BorrowAgain) borrowAgain(palmId);
         else if (index == Info) bookInfo(palmId);
         else if (index == Delete) file ? deleteBook(palmId) : removeBook(palmId);
     });
 }
 
-// Title, authors and status; an expired book without a file can only leave the list, so it is offered.
+// Title, authors and status; an expired book without a file can be borrowed again or leave the list.
 void App::bookInfo(long long palmId) {
     Book* b = store_.find(palmId);
     if (!b) return;
@@ -360,14 +362,28 @@ void App::bookInfo(long long palmId) {
         info(ICON_INFORMATION, text);
         return;
     }
-    dialog(ICON_INFORMATION, text, T("remove_from_list"), T("close"), nullptr, [this, palmId](int button) {
+    dialog(ICON_INFORMATION, text, T("borrow_again"), T("remove_from_list"), T("close"), [this, palmId](int button) {
         if (button == 1) {
+            draw();
+            borrowAgain(palmId);
+            return;
+        }
+        if (button == 2) {
             store_.deleteBook(palmId, now());
             saveBooks();
             appLog("removed %lld", palmId);
         }
         draw();
     });
+}
+
+// Finds an expired book in the chosen library; borrowing goes on from its detail as usual. The new loan
+// may have the same Palmknihy number, BookStore::merge counts with it.
+void App::borrowAgain(long long palmId) {
+    Book* b = store_.find(palmId);
+    if (!b || !canSearch()) return;
+    appLog("borrow again: %lld", palmId);
+    runSearch(b->title, 1);
 }
 
 // A book without a file: an active loan leaves the list until it expires, so it is confirmed.
