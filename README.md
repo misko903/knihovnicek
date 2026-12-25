@@ -16,7 +16,7 @@ Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://gi
 Čo vie:
 
 - **Moje výpožičky** – zoznam aktuálnych výpožičiek z Palmknihy (s dátumom
-  vypršania; výpožičky, ktoré končia do 3 dní, ukáže už na hlavnej obrazovke); ťuknutím knihu stiahnete alebo otvoríte, podržaním prsta na knihe sa ukáže menu (aj zmazanie),
+  vypršania; ak niektorá končí do 3 dní, jej názov a dátum ukáže už hlavná obrazovka, „+1“ znamená jednu ďalšiu); ťuknutím knihu stiahnete alebo otvoríte, podržaním prsta na knihe sa ukáže menu (aj zmazanie),
 - **Vyhľadať v knižnici** – nájde e-knihy v katalógu vašej knižnice (systém Tritius, DaWinci alebo ARL) alebo na českom portáli Knihovny.cz
   a ťuknutím si knihu požičiate; potom ju stiahnete ako ostatné výpožičky,
 - **Stiahnuť nové výpožičky** – stiahne všetky e-knihy, ktoré ešte nemáte,
@@ -99,6 +99,9 @@ ukáže len počet („požičané: 1“).
 otvoríte kedykoľvek. Ak je Wi-Fi zapnutá, zoznam sa pri prvom otvorení po spustení aplikácie obnoví; inak ťuknite na
 **Obnoviť výpožičky** (je pri tom aj čas poslednej aktualizácie).
 
+Prepadnutú knihu si môžete **požičať znova**: podržte na nej prst a zvoľte **Požičať znova**. Aplikácia ju vyhľadá podľa názvu
+vo vybranej knižnici a požičiate si ju ako každú inú. Ak sa nenájde, hľadaný text môžete hneď upraviť.
+
 Pri knihe vidíte aj **formát** (EPUB alebo PDF). Pred požičaním, aj vo výsledkoch hľadania, je to ponuka
 Palmknihy, pri viacerých formátoch napríklad „EPUB, PDF“; veľkosť súboru vtedy Palmknihy neuvádzajú. Po požičaní ukazuje zoznam výpožičiek formát a **veľkosť súboru**, ktorý dostanete, ešte pred stiahnutím,
 napríklad „PDF 19,4 MB“. Formát výpožičky určujú Palmknihy, v aplikácii sa vybrať nedá.
@@ -128,6 +131,7 @@ podpísané aj aktualizácie aplikácie.
 | --- | --- | --- |
 | PocketBook Verse Pro | PB634 | 6.10 |
 | PocketBook Touch HD 3 | PB632 | 6.11 |
+| PocketBook InkPad Color 3 | PB743K3 | 6.10 |
 
 Na iných PocketBookoch s firmvérom 6.x by mal Knihovníček fungovať tiež, len to zatiaľ nikto
 nepotvrdil. Ak ho máte na inej čítačke, napíšte nám do [Issues](../../issues), či funguje.
@@ -828,7 +832,7 @@ Overené adresy (november a december 2026). Názov knižnice otvorí jej kataló
 
 </details>
 
-Všetky tieto knižnice sú priamo v menu (podľa krajov); pri ⬇️ aplikácia namiesto hľadania ukáže adresu a QR kód, kde si knihu požičať. Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
+Všetky tieto knižnice sú priamo v menu (podľa krajov); pri ⬇️ aplikácia otvorí hľadanie e-kníh v prehliadači čítačky, alebo ukáže adresu a QR kód pre mobil. Adresa inej knižnice s katalógom Tritius vyzerá podobne (napr. `https://katalog.<knižnica>.sk`
 alebo `…/library/<kód>`); ak vám funguje, dajte vedieť a pridáme ju sem.
 
 <details>
@@ -931,11 +935,14 @@ Mestská knižnica v Bratislave žiada pri každej e-knihe aj súhlas s podmienk
 a knihu objedná až po ťuknutí na **Súhlasím a požičať**. Ak knižnica požičanie odmietne (napríklad pre blokovaný
 preukaz), uvidíte jej dôvod.
 
+V ostatných knižniciach s DaWinci sa aplikácia po prvej požičanej a stiahnutej knihe raz opýta, či nám dáte vedieť, že to funguje.
+**Dať vedieť** ukáže QR kód a tlačidlo do prehliadača na formulár s vyplnenou knižnicou a čítačkou; sama aplikácia nič neodosiela.
+
 ### Požičanie v knižniciach s ARL
 
 V knižniciach so značkou 🌐 (Ružinov, Malacky, Knihovna Jiřího Mahena v Brne, Liberec, Středočeská vědecká knihovna v Kladne, Oldřichov v Hájích, Svijany a Slavkov u Brna) nájdete e-knihy priamo v čítačke, požičať ich však aplikácia zatiaľ nevie:
 
-1. V Knihovníčku si knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu, kde sa kniha požičiava, a QR kód, ktorým ju otvoríte v mobile.
+1. V Knihovníčku si knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu, kde sa kniha požičiava, QR kód pre mobil a tlačidlo **Otvoriť v prehliadači** pre prehliadač čítačky.
 2. V mobile alebo počítači sa prihláste a požičanie potvrďte. Ak sa kniha neukáže, vyhľadajte ju v katalógu a zvoľte **Požičať si e-knihu / Půjčit si e-knihu**.
 3. V Knihovníčku ťuknite na **Stiahnuť nové výpožičky**.
 
@@ -947,7 +954,7 @@ Heslo do knižnice aplikácia v tomto prípade nepotrebuje.
 
 Portál [Knihovny.cz](https://www.knihovny.cz) hľadá naraz vo všetkých zapojených českých knižniciach. Aplikácia z neho ukazuje len e-knihy z Palmknihy, ktoré niektorá z nich požičiava. Hodí sa, keď katalóg vašej českej knižnice v aplikácii nefunguje:
 
-1. V nastaveniach vyberte **Mestská knižnica – katalóg → Knihovny.cz (celá ČR)** a knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu jej stránky aj QR kód pre mobil.
+1. V nastaveniach vyberte **Mestská knižnica – katalóg → Knihovny.cz (celá ČR)** a knihu vyhľadajte. Tlačidlo **Požičať** ukáže adresu jej stránky, QR kód pre mobil a tlačidlo **Otvoriť v prehliadači**.
 2. Otvorte ju v mobile alebo počítači, vyberte svoju knižnicu a knihu si v jej katalógu požičajte. Musíte byť jej čitateľom a ona musí knihu ponúkať.
 3. V Knihovníčku ťuknite na **Stiahnuť nové výpožičky**.
 
@@ -956,11 +963,12 @@ Súborný katalóg ČR (CASLIN) v aplikácii nie je: eviduje fondy knižníc, ni
 ### Knižnice s CAPTCHA
 
 Niektoré katalógy Tritius chcú pri hľadaní overiť, že nie ste robot (stránka „Human Verification“
-s lampou a posuvníkom). Čítačka ju nevie zobraziť, preto v nich Knihovníček nevyhľadáva ani nepožičiava.
+s lampou a posuvníkom). Overiť sa musí človek, preto v nich Knihovníček sám nevyhľadáva ani nepožičiava.
 Podobnú kontrolu majú katalógy ARL knižníc Neznašov a České Budějovice a katalóg knižnice Milevsko (systém Koha) („Making sure you're not a bot!“), v prehliadači prebehne sama.
 Výpožičky z nich však stiahne:
 
-1. V mobile alebo počítači otvorte katalóg svojej knižnice a overenie vyriešte.
+1. Vyberte svoju knižnicu a v **Vyhľadať v knižnici** ťuknite na **Hľadať v prehliadači**: výsledky sa otvoria v prehliadači
+   čítačky (zatiaľ nevyskúšané na čítačke). Alebo katalóg otvorte v mobile či počítači, QR kód je na tej istej obrazovke. Overenie vyriešte.
 2. Prihláste sa a pri e-knihe ťuknite na **Požičať E-knihu**. E-mail v knižnici musí byť rovnaký
    ako v Palmknihy.
 3. V Knihovníčku ťuknite na **Stiahnuť nové výpožičky**. Výpožička sa v Palmknihy objaví asi o minútu.
@@ -978,7 +986,7 @@ Aplikácia zatiaľ:
 
 - beží na PocketBookoch s firmvérom 6.x (pozri [Otestované čítačky](#otestované-čítačky)),
 - pracuje len s e-knihami (audioknihy preskakuje),
-- vyhľadáva len v katalógoch Tritius, DaWinci, ARL a na portáli Knihovny.cz (v ARL a na Knihovny.cz nevie požičiavať; tam ani v DaWinci nevie zistiť, koľko e-kníh máte práve požičaných),
+- vyhľadáva len v katalógoch Tritius, DaWinci, ARL a na portáli Knihovny.cz (v ARL a na Knihovny.cz nevie požičiavať; tam nevie ani zistiť, koľko e-kníh máte práve požičaných),
 - nevie pracovať s katalógmi Tritius chránenými overením „Human Verification“ (CAPTCHA) –
   pozri [Knižnice s CAPTCHA](#knižnice-s-captcha).
 

@@ -53,7 +53,8 @@ Entry parseEntry(const cJSON* item, KnownCatalog& c) {
     c.town = text(item, "town");
     c.webOnly = cJSON_IsTrue(member(item, "webOnly"));
     c.eloanLimit = eloanLimit(item);
-    const std::string system = text(item, "system");
+    c.system = text(item, "system");
+    const std::string& system = c.system;
     CatalogUrl u;
     if (c.name.empty() || system.empty() || !parseCatalogUrl(c.url, u) || u.text() != c.url) return Entry::Bad;
     if (system != "tritius" && system != "dawinci" && system != "arl" && system != "portal")

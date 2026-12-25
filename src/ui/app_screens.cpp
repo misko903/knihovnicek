@@ -27,10 +27,10 @@ void App::buildRows() {
     rows_.clear();
     switch (screen_) {
         case Screen::Main: {
-            int soon = expiringSoon(store_, now(), EXPIRING_DAYS);
+            const std::string soon = expiringText(store_, now(), EXPIRING_DAYS);
             rows_.push_back({T("search"), catalogLabel(settings_.catUrl), [this] { openSearch(); }, Icon::Search});
             std::string loansNote = quotaText(quota_);
-            if (soon > 0) loansNote += (loansNote.empty() ? "" : " · ") + Tf("expiring_n", soon);
+            if (!soon.empty()) loansNote += (loansNote.empty() ? "" : " · ") + soon;
             if (!settings_.savedLibraries.empty())
                 rows_.push_back({T("my_libraries"), "", [this] { showLibraries(); }, Icon::Key});
             rows_.push_back({T("my_loans"), loansNote,
@@ -416,20 +416,25 @@ void App::drawDetail() {
     drawDetailButtons();
 }
 
-void App::showAddress(const std::string& text, const std::string& url) {
+void App::showAddress(const std::string& text, const std::string& url, bool webSearch) {
     if (!makeQr(url, addressQr_)) {  // too long an address: at least the text
         draw();
         info(ICON_INFORMATION, text);
         return;
     }
     addressText_ = text;
+    addressUrl_ = url;
+    addressSearch_ = webSearch;
+    addressBrowser_ = !browserPath().empty();
+    if (!addressBrowser_) appLog("no browser in the reader");
     addressFrom_ = screen_;
     addressPage_ = pager_ ? pager_->page() : 0;
     show(Screen::Address);
 }
 
 void App::drawAddress() {
-    const int w = width_ - 2 * margin_, gap = margin_ / 2, top = headerH_ + margin_, bottom = height_ - margin_;
+    const int w = width_ - 2 * margin_, gap = margin_ / 2, top = headerH_ + margin_;
+    const int bottom = addressBrowser_ ? buttonY_ - gap : height_ - margin_;
     const int hintH = rowH_ / 2, cells = addressQr_.size + 2 * QR_QUIET;
     SetFont(rowFont, BLACK);
     int textH = TextRectHeight(w, addressText_.c_str(), ALIGN_LEFT);
@@ -447,6 +452,7 @@ void App::drawAddress() {
             if (addressQr_.at(x, y)) FillArea(x0 + x * cell, y0 + y * cell, cell, cell, BLACK);
     SetFont(subFont, DGRAY);
     DrawTextRect(margin_, bottom - hintH, w, hintH, T("address_hint"), ALIGN_CENTER | VALIGN_MIDDLE);
+    if (addressBrowser_) drawButton(T(addressSearch_ ? "web_search" : "web_open"));
 }
 
 bool App::hasLaterButton() {
@@ -608,6 +614,14 @@ void App::tap(int x, int y, bool hold) {
         InvertAreaBW(bx, buttonY_, bw, buttonH_);
         PartialUpdate(bx, buttonY_, bw, buttonH_);
         detailButton();
+        return;
+    }
+    if (screen_ == Screen::Address) {
+        if (!addressBrowser_ || !onButton(x, y)) return;
+        InvertAreaBW(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
+        PartialUpdate(margin_, buttonY_, width_ - 2 * margin_, buttonH_);
+        if (addressSearch_) searchOnWeb();
+        else openBrowser(addressUrl_);
         return;
     }
     int idx = pager_->itemAt(y);

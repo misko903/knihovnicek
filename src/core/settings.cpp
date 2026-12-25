@@ -86,6 +86,7 @@ void Settings::forgetLogins() {
     catCard.clear();
     catPassword.clear();
     savedLibraries.clear();
+    feedbackAsked.clear();
 }
 
 bool Settings::syncCatalog() {
@@ -104,6 +105,14 @@ void Settings::rememberSearch(const std::string& query) {
     h.erase(std::remove_if(h.begin(), h.end(), [&key](const std::string& s) { return toLower(s) == key; }), h.end());
     h.insert(h.begin(), q);
     if (h.size() > SEARCH_HISTORY_SIZE) h.resize(SEARCH_HISTORY_SIZE);
+}
+
+bool Settings::askFeedback(const std::string& url) {
+    auto& asked = feedbackAsked;
+    if (url.empty() || std::find(asked.begin(), asked.end(), url) != asked.end()) return false;
+    asked.insert(asked.begin(), url);
+    if (asked.size() > FEEDBACK_ASKED_SIZE) asked.resize(FEEDBACK_ASKED_SIZE);
+    return true;
 }
 
 bool Settings::parse(const std::string& text) {
@@ -136,6 +145,9 @@ bool Settings::parse(const std::string& text) {
             SavedLibrary l{unescape(f[0]), unescape(f[1]), unescape(f[2]), f[3] == "1"};
             if (!l.url.empty() && savedLibraries.size() < SAVED_LIBRARIES_SIZE) savedLibraries.push_back(l);
         }
+        else if (key == "feedback_asked") {
+            if (!value.empty() && feedbackAsked.size() < FEEDBACK_ASKED_SIZE) feedbackAsked.push_back(value);
+        }
         else if (key == "search_history") {
             std::istringstream items(value);
             std::string q;
@@ -157,6 +169,7 @@ std::string Settings::serialize() const {
     for (const SavedLibrary& l : savedLibraries)
         saved += "saved_library=" + escape(escape(l.url) + "\n" + escape(l.card) + "\n" + escape(l.password) + "\n" +
                                            (l.dawinci ? "1" : "0")) + "\n";
+    for (const std::string& url : feedbackAsked) saved += "feedback_asked=" + escape(url) + "\n";
     return saved + "email=" + escape(email) + "\npassword=" + escape(password) + "\ndir=" + escape(dir) +
            "\nauto_update=" + (autoUpdate ? "1" : "0") + "\nupdate_checked=" + std::to_string(updateChecked) +
            "\nlibraries_checked=" + std::to_string(librariesChecked) +

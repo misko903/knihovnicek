@@ -28,6 +28,7 @@ inline std::string orEmpty(const char* s) { return s ? s : ""; }
 long long now();
 void fonts(int h);  // opens the fonts for a screen of this height, once
 bool windowOpen();   // a dialog, the keyboard or a menu is on screen
+std::string browserPath();  // the web browser of the firmware; "" when the reader has none
 void openTimer();   // calls App::tryOpen
 
 // System popup menu: a header and items {index, text}; done gets the index or -1.

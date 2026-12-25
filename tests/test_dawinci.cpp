@@ -95,6 +95,12 @@ const char* const AGREED = "$('#fmRFframeDiv51__btnSend').replaceWith('<input ty
 
 TEST(dawinci_address) {
     CHECK(kn::isDawinci(mkb()));
+    CHECK(!kn::dwLoanUntested(mkb()));  // borrowed there on a reader already
+    kn::CatalogUrl other;
+    CHECK(kn::parseCatalogUrl("https://ttkjf.dawinci.sk", other));
+    CHECK(kn::dwLoanUntested(other));
+    CHECK(kn::parseCatalogUrl("https://petrzalka.tritius.sk", other));
+    CHECK(!kn::dwLoanUntested(other));
     kn::CatalogUrl u;
     CHECK(kn::parseCatalogUrl("opac.mestskakniznica.sk/?fn=searchform", u));
     CHECK(kn::isDawinci(u));

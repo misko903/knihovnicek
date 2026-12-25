@@ -206,6 +206,19 @@ std::string searchUrl(const CatalogUrl& u, const std::string& query, int page) {
            "&allsrc=on&pageSize=" + std::to_string(KATALOG_PAGE_SIZE) + "&page=" + std::to_string(page);
 }
 
+std::string webSearchUrl(const std::string& url, const std::string& query) {
+    const KnownCatalog* c = findCatalog(url);
+    const std::string words = urlEncode(searchWords(query));
+    if (!c || trim(query).empty() || words.empty()) return url;
+    // Only e-books: the source Palmknihy of Tritius (-6 in all of them), "Dostupnosť: e-výpožička" of ARL (it keeps
+    // printed books that are lent as e-books too). The filter of the VuFind catalogue is not known.
+    if (c->system == "tritius") return url + "/search?field=0&q=" + urlEncode(trim(query)) + "&area=-1&src=-6";
+    if (c->system == "arl")
+        return url + (c->czech ? "/cs" : "/sk") + "/vysledky/?op=result&field=G&term=" + words + "&limv_AVAIL=g";
+    if (c->system == "vufind") return url + "/Search/Results?lookfor=" + words + "&type=AllFields";
+    return url;
+}
+
 std::string findCsrf(const std::string& html) {
     std::string token = csrfIn(html, "input", "value");
     return token.empty() ? csrfIn(html, "meta", "content") : token;
