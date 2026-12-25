@@ -3,6 +3,7 @@
 
 #include "cJSON.h"
 #include "desktop.h"
+#include "settings.h"
 #include "test.h"
 
 namespace {
@@ -48,6 +49,12 @@ int countInGroups(cJSON* root, const char* id) {
 
 }  // namespace
 
+// for the tests that are not about the group
+static bool addEntry(const std::string& view, std::string& out) {
+    bool sort = true;
+    return kn::addDesktopEntry(view, out, sort);
+}
+
 TEST(desktop_icons_are_the_shipped_files) {
     auto icons = kn::desktopIcons();
     CHECK_EQ(icons.size(), size_t(2));
@@ -62,13 +69,13 @@ TEST(desktop_icons_are_the_shipped_files) {
     }
     // the paths the desktop entry points to
     std::string out;
-    CHECK(kn::addDesktopEntry(VIEW, out));
+    CHECK(addEntry(VIEW, out));
     for (const auto& icon : icons) CHECK(out.find("\"" + icon.path.substr(10) + "\"") != std::string::npos);
 }
 
 TEST(desktop_adds_entry_and_group) {
     std::string out;
-    CHECK(kn::addDesktopEntry(VIEW, out));
+    CHECK(addEntry(VIEW, out));
     cJSON* root = cJSON_Parse(out.c_str());
     CHECK(root != nullptr);
     if (!root) return;
@@ -89,7 +96,7 @@ TEST(desktop_adds_entry_and_group) {
 
 TEST(desktop_fixes_old_entries) {
     std::string out;
-    CHECK(kn::addDesktopEntry(OLD, out));
+    CHECK(addEntry(OLD, out));
     cJSON* root = cJSON_Parse(out.c_str());
     cJSON* e = obj(obj(root, "applications"), "U_knihovnicek");
     CHECK_EQ(std::string(obj(e, "path")->valuestring), APP_PATH);
@@ -102,13 +109,13 @@ TEST(desktop_fixes_old_entries) {
 
 TEST(desktop_second_run_changes_nothing) {
     std::string once, twice;
-    CHECK(kn::addDesktopEntry(VIEW, once));
-    CHECK(!kn::addDesktopEntry(once, twice));
+    CHECK(addEntry(VIEW, once));
+    CHECK(!addEntry(once, twice));
 }
 
 TEST(desktop_no_general_uses_first_group) {
     std::string out;
-    CHECK(kn::addDesktopEntry(R"({"applications":{},"view":{"groups":[{"title":"X","apps":[]}]}})", out));
+    CHECK(addEntry(R"({"applications":{},"view":{"groups":[{"title":"X","apps":[]}]}})", out));
     cJSON* root = cJSON_Parse(out.c_str());
     CHECK_EQ(countInGroups(root, "U_knihovnicek"), 1);
     cJSON_Delete(root);
@@ -116,9 +123,77 @@ TEST(desktop_no_general_uses_first_group) {
 
 TEST(desktop_refuses_unknown_shapes) {
     std::string out;
-    CHECK(!kn::addDesktopEntry("{broken", out));
-    CHECK(!kn::addDesktopEntry("[]", out));
-    CHECK(!kn::addDesktopEntry(R"({"applications":{}})", out));                      // no view
-    CHECK(!kn::addDesktopEntry(R"({"applications":{},"view":{"groups":[]}})", out));  // no group
-    CHECK(!kn::addDesktopEntry(R"({"view":{"groups":[{"title":"X","apps":[]}]}})", out));  // no applications
+    CHECK(!addEntry("{broken", out));
+    CHECK(!addEntry("[]", out));
+    CHECK(!addEntry(R"({"applications":{}})", out));                      // no view
+    CHECK(!addEntry(R"({"applications":{},"view":{"groups":[]}})", out));  // no group
+    CHECK(!addEntry(R"({"view":{"groups":[{"title":"X","apps":[]}]}})", out));  // no applications
+}
+
+namespace {
+
+// {"@General": general, "@Services": services}, both lists of applications as JSON
+std::string withServices(const std::string& general, const std::string& services) {
+    return R"({"applications":{"U_knihovnicek":{"path":")" + APP_PATH + R"("}},"view":{"groups":[
+        {"title":"@General","apps":[)" + general + R"(]},{"title":"@Services","apps":[)" + services + "]}]}}";
+}
+
+// Title of the only group with the application, "" when it is in none or in more of them.
+std::string groupOf(const std::string& json) {
+    cJSON* root = cJSON_Parse(json.c_str());
+    std::string found;
+    cJSON* g = nullptr;
+    if (countInGroups(root, "U_knihovnicek") == 1)
+        cJSON_ArrayForEach(g, obj(obj(root, "view"), "groups")) {
+            cJSON* a = nullptr;
+            cJSON_ArrayForEach(a, obj(g, "apps"))
+                if (std::string(a->valuestring) == "U_knihovnicek") found = obj(g, "title")->valuestring;
+        }
+    cJSON_Delete(root);
+    return found;
+}
+
+}  // namespace
+
+TEST(desktop_new_entry_goes_to_services) {
+    std::string out;
+    bool sort = true;
+    CHECK(kn::addDesktopEntry(withServices(R"("PB_Calc")", R"("PB_Cloud")"), out, sort));
+    CHECK_EQ(groupOf(out), std::string("@Services"));
+    CHECK(!sort);
+}
+
+TEST(desktop_moves_from_general_to_services_once) {
+    std::string out;
+    bool sort = true;
+    CHECK(kn::addDesktopEntry(withServices(R"("PB_Calc","U_knihovnicek","PB_Notes")", R"("PB_Cloud")"), out, sort));
+    CHECK_EQ(groupOf(out), std::string("@Services"));
+    CHECK(out.find("PB_Calc") != std::string::npos && out.find("PB_Notes") != std::string::npos);
+    CHECK(!sort);
+    // the user has moved it back
+    CHECK(!kn::addDesktopEntry(withServices(R"("U_knihovnicek")", ""), out, sort));
+}
+
+TEST(desktop_leaves_the_group_the_user_chose) {
+    std::string out;
+    bool sort = true;
+    CHECK(!kn::addDesktopEntry(R"({"applications":{"U_knihovnicek":{"path":")" + APP_PATH + R"("}},"view":{"groups":[
+        {"title":"@Services"},{"title":"Moje","apps":["U_knihovnicek"]}]}})", out, sort));
+    CHECK(!sort);
+}
+
+TEST(desktop_without_services_stays_in_general) {
+    std::string out;
+    bool sort = true;
+    CHECK(kn::addDesktopEntry(VIEW, out, sort));
+    CHECK_EQ(groupOf(out), std::string("@General"));
+    CHECK(sort);  // a later firmware may bring the group
+}
+
+TEST(settings_desktop_sort) {
+    kn::Settings s, t;
+    CHECK(s.desktopSort);
+    s.desktopSort = false;
+    t.parse(s.serialize());
+    CHECK(!t.desktopSort);
 }

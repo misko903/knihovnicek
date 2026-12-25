@@ -42,7 +42,7 @@ Slovak, Czech and English, following the language of the e-reader.
    loads your loans.
 
 On the first start Knihovníček adds itself to the applications menu with its own
-icon (among the PocketBook applications; in `system/config/desktop/view.json`, the
+icon (in the group **Services**, an update moves it there from General once; in `system/config/desktop/view.json`, the
 original file is kept as `view.json.knihovnicek.bak`). The icon appears after
 restarting the e-reader; so does a new icon after the application is updated.
 

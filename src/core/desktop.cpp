@@ -31,6 +31,13 @@ bool inArray(cJSON* array, const char* value) {
     return false;
 }
 
+void removeFrom(cJSON* array, const char* value) {
+    for (int i = cJSON_GetArraySize(array) - 1; i >= 0; --i) {
+        cJSON* a = cJSON_GetArrayItem(array, i);
+        if (cJSON_IsString(a) && std::strcmp(a->valuestring, value) == 0) cJSON_DeleteItemFromArray(array, i);
+    }
+}
+
 cJSON* newEntry() {
     cJSON* e = cJSON_CreateObject();
     cJSON_AddStringToObject(e, "path", APP_PATH);
@@ -48,7 +55,7 @@ std::vector<IconFile> desktopIcons() {
             {dir + "icon_f.bmp", std::string(reinterpret_cast<const char*>(ICON_F_BMP), sizeof ICON_F_BMP)}};
 }
 
-bool addDesktopEntry(const std::string& viewJson, std::string& out) {
+bool addDesktopEntry(const std::string& viewJson, std::string& out, bool& sort) {
     std::unique_ptr<cJSON, void (*)(cJSON*)> root(cJSON_Parse(viewJson.c_str()), cJSON_Delete);
     if (!root || !cJSON_IsObject(root.get())) return false;
     cJSON* apps = item(root.get(), "applications");
@@ -69,16 +76,23 @@ bool addDesktopEntry(const std::string& viewJson, std::string& out) {
     }
 
     bool listed = false;
-    cJSON* target = nullptr;
+    cJSON* services = nullptr;
+    cJSON* general = nullptr;
     cJSON* g = nullptr;
     cJSON_ArrayForEach(g, groups) {
         if (!cJSON_IsObject(g)) continue;
         if (inArray(item(g, "apps"), ID)) listed = true;
         cJSON* title = item(g, "title");
-        if (!target && cJSON_IsString(title) && std::strcmp(title->valuestring, "@General") == 0) target = g;
+        if (!cJSON_IsString(title)) continue;
+        if (!services && std::strcmp(title->valuestring, "@Services") == 0) services = g;
+        if (!general && std::strcmp(title->valuestring, "@General") == 0) general = g;
+    }
+    if (sort && services && inArray(item(general, "apps"), ID)) {
+        removeFrom(item(general, "apps"), ID);
+        listed = false;
     }
     if (!listed) {
-        if (!target) target = cJSON_GetArrayItem(groups, 0);
+        cJSON* target = services ? services : general ? general : cJSON_GetArrayItem(groups, 0);
         if (!cJSON_IsObject(target)) return false;
         cJSON* list = item(target, "apps");
         if (!list) {
@@ -89,6 +103,7 @@ bool addDesktopEntry(const std::string& viewJson, std::string& out) {
         cJSON_AddItemToArray(list, cJSON_CreateString(ID));
         changed = true;
     }
+    if (services) sort = false;
     if (!changed) return false;
     char* s = cJSON_Print(root.get());
     if (!s) return false;

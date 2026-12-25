@@ -129,6 +129,7 @@ bool Settings::parse(const std::string& text) {
         else if (key == "password") password = value;
         else if (key == "dir" && !value.empty()) dir = value;
         else if (key == "auto_update") autoUpdate = value != "0";
+        else if (key == "desktop_sort") desktopSort = value != "0";
         else if (key == "auto_download") autoDownload = value != "0";
         else if (key == "auto_clean") autoClean = value != "0";
         else if (key == "cat_url") catUrl = value;
@@ -175,6 +176,7 @@ std::string Settings::serialize() const {
            "\nlibraries_checked=" + std::to_string(librariesChecked) +
            "\nloans_updated=" + std::to_string(loansUpdated) +
            "\nupdate_skip=" + escape(updateSkip) +
+           "\ndesktop_sort=" + (desktopSort ? "1" : "0") +
            "\nauto_download=" + (autoDownload ? "1" : "0") + "\nauto_clean=" + (autoClean ? "1" : "0") + "\ncat_url=" + escape(catUrl) +
            "\ncat_pass=" + escape(catPassword) + "\ncat_card=" + escape(catCard) + "\ncat_dawinci=" + (catDawinci ? "1" : "0") +
            "\ncat_web_only=" + (catWebOnly ? "1" : "0") + "\ncat_limit=" + std::to_string(catLimit) +

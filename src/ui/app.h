@@ -202,6 +202,7 @@ private:
     void installIcons();
     void installCertificates();
     void registerDesktop();
+    bool writeDesktop(const std::string& text, const std::string& out);  // the old and the new view.json
     bool restartApp();
     void saveBooks();
     void saveSettings();
