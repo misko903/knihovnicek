@@ -525,6 +525,11 @@ void App::drawDescription() {
     }
 }
 
+void App::turnPage(int step) {
+    if (screen_ == Screen::Detail) turnDescription(step);
+    else if (pager_ && pager_->turn(step)) draw();  // nothing to redraw on the first and last page
+}
+
 void App::turnDescription(int step) {
     int page = descPage_ + step;
     if (page < 0 || page >= static_cast<int>(descPages_.size())) return;
@@ -583,9 +588,8 @@ void App::tap(int x, int y, bool hold) {
         return;
     }
     if (y >= height_ - footerH_ && pager_->pageCount() > 1) {
-        if (x < width_ / 3) pager_->prev();
-        else if (x > width_ * 2 / 3) pager_->next();
-        draw();
+        if (x < width_ / 3) turnPage(-1);
+        else if (x > width_ * 2 / 3) turnPage(1);
         return;
     }
     if (screen_ == Screen::Detail) {

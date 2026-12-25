@@ -44,6 +44,19 @@ TEST(pager_row_at) {
     CHECK_EQ(p.page(), 0);
 }
 
+TEST(pager_says_whether_the_page_changed) {
+    kn::Pager p(0, 900, 100, 20);  // 3 pages
+    CHECK(!p.turn(-1));
+    CHECK(p.turn(1));
+    CHECK(p.turn(1));
+    CHECK(!p.turn(1));
+    CHECK_EQ(p.page(), 2);
+    CHECK(p.turn(-1));
+    CHECK_EQ(p.page(), 1);
+    kn::Pager one(0, 900, 100, 3);
+    CHECK(!one.turn(1));
+}
+
 TEST(pager_first_and_clamp) {
     kn::Pager p(0, 900, 100, 20);
     p.next();

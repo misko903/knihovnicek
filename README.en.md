@@ -23,6 +23,9 @@ What it does:
 - **Delete expired books** – deletes the files of loans that have expired,
 - **Settings** – Palmknihy login, the library catalogue address and the folder for books (also on an SD card).
 
+E-readers with buttons: **Next page** and **Previous page** turn the pages of lists and of a book description,
+**Back** returns to the previous screen, **Home** closes the app and **Menu** opens the settings from the main screen.
+
 When Wi-Fi drops out during a download, the application tries again, reconnects if needed and goes on with the missing books.
 Loading, searching and downloading can be cancelled at any time. The interface is in
 Slovak, Czech and English, following the language of the e-reader.

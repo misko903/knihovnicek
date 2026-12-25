@@ -86,6 +86,7 @@ private:
     void drawDetail();  // Screen::Detail below the header
     void drawCover();   // the cover box only
     void drawDescription();
+    void turnPage(int step);  // of the list or of the description of a book
     void turnDescription(int step);
     // Screen::Address: the text (with the address in it) and the QR code of the address for a phone, and a button
     // for the browser of the reader when it has one: opens the address, or searches the catalogue there (webSearch).

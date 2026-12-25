@@ -23,6 +23,9 @@ Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://gi
 - **Zmazať prepadnuté knihy** – zmaže súbory výpožičiek, ktorým skončila lehota,
 - **Nastavenia** – prihlásenie do Palmknihy, adresa katalógu knižnice a priečinok na knihy (aj na SD karte).
 
+Čítačky s tlačidlami: **Dopredu** a **Dozadu** listujú zoznamy aj popis knihy, **Späť** vráti predošlú obrazovku,
+**Domov** aplikáciu zatvorí a **Menu** na hlavnej obrazovke otvorí nastavenia.
+
 Keď pri sťahovaní vypadne Wi-Fi, aplikácia to skúsi znova, podľa potreby sa pripojí a pokračuje knihami, ktoré ešte chýbajú.
 Načítavanie, hľadanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie je v slovenčine,
 češtine a angličtine podľa jazyka čítačky.

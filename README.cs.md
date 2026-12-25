@@ -23,6 +23,9 @@ Co umí:
 - **Smazat prošlé knihy** – smaže soubory výpůjček, kterým skončila lhůta,
 - **Nastavení** – přihlášení do Palmknihy, adresa katalogu knihovny a složka pro knihy (i na SD kartě).
 
+Čtečky s tlačítky: **Dopředu** a **Dozadu** listují seznamy i popis knihy, **Zpět** vrátí předchozí obrazovku,
+**Domů** aplikaci zavře a **Menu** na hlavní obrazovce otevře nastavení.
+
 Když při stahování vypadne Wi-Fi, aplikace to zkusí znovu, podle potřeby se připojí a pokračuje knihami, které ještě chybí.
 Načítání, hledání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
 češtině a angličtině podle jazyka čtečky.

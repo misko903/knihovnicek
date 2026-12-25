@@ -105,6 +105,15 @@ std::string mediumFont() {
     return regular;
 }
 
+// The buttons for turning pages: 1 forward, -1 back, 0 another button. Some readers have a second pair.
+int pageStep(int key) {
+    switch (key) {
+        case IV_KEY_NEXT: case IV_KEY_NEXT2: case IV_KEY_RIGHT: return 1;
+        case IV_KEY_PREV: case IV_KEY_PREV2: case IV_KEY_LEFT: return -1;
+        default: return 0;
+    }
+}
+
 }  // namespace
 
 App* theApp = nullptr;
@@ -241,15 +250,12 @@ int App::onEvent(int type, int par1, int par2) {
                 back();
             } else if (par1 == IV_KEY_HOME) {
                 CloseApp();
-            } else if (screen_ == Screen::Detail) {
-                if (par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) turnDescription(-1);
-                else if (par1 == IV_KEY_NEXT || par1 == IV_KEY_RIGHT) turnDescription(1);
-            } else if ((par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) && pager_) {
-                pager_->prev();
-                draw();
-            } else if ((par1 == IV_KEY_NEXT || par1 == IV_KEY_RIGHT) && pager_) {
-                pager_->next();
-                draw();
+            } else if (const int step = pageStep(par1)) {
+                turnPage(step);
+            } else if (par1 == IV_KEY_MENU) {
+                if (screen_ == Screen::Main) show(Screen::Settings);
+            } else {
+                appLog("key %d is not used", par1);  // for reports of a button that does nothing
             }
             break;
         case EVT_EXIT:
