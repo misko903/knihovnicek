@@ -6,14 +6,21 @@
 
 #include "cJSON.h"
 
+// The program for the readers with RK3566 lies next to the one for Allwinner, in the release and in the reader.
+#ifdef KN_RK3566
+#define KN_PROGRAM "knihovnicek-rk3566"
+#else
+#define KN_PROGRAM "knihovnicek"  // the name every released version looks for
+#endif
+
 namespace kn {
 
 const char* const UPDATE_API = "https://api.github.com/repos/misko903/knihovnicek/releases/latest";
-const char* const UPDATE_ASSET = "knihovnicek.bin";  // GitHub does not allow ".app" assets
-const char* const UPDATE_SIGNATURE = "knihovnicek.bin.minisig";
+const char* const UPDATE_ASSET = KN_PROGRAM ".bin";  // GitHub does not allow ".app" assets
+const char* const UPDATE_SIGNATURE = KN_PROGRAM ".bin.minisig";
 const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
-const char* const PROGRAM_PATH = "/mnt/ext1/applications/knihovnicek/knihovnicek";
-const char* const BACKUP_PATH = "/mnt/ext1/applications/knihovnicek/knihovnicek.old";
+const char* const PROGRAM_PATH = "/mnt/ext1/applications/knihovnicek/" KN_PROGRAM;
+const char* const BACKUP_PATH = "/mnt/ext1/applications/knihovnicek/" KN_PROGRAM ".old";
 const char* const PENDING_PATH = "/mnt/ext1/applications/knihovnicek/update.pending";
 const char* const TRIED_PATH = "/mnt/ext1/applications/knihovnicek/update.tried";
 const char* const FAILED_PATH = "/mnt/ext1/applications/knihovnicek/update.failed";
@@ -22,23 +29,34 @@ const char* const LAUNCHER_SCRIPT =
     "#!/bin/sh\n"
     "# Knihovn\xC3\xAD\xC4\x8D" "ek. Firmware 6.11 and newer refuses system libraries that ask for an executable stack\n"
     "# (libinkview.so) in other than PocketBook's own applications; allow them, then start the program.\n"
+    "export GLIBC_TUNABLES=\"${GLIBC_TUNABLES}${GLIBC_TUNABLES:+:}glibc.rtld.execstack=2\"\n"
     "D=/mnt/ext1/applications/knihovnicek\n"
-    "# After an update knihovnicek.old is the previous program. It comes back when the new one is missing\n"
+    "# Readers with RK3566 have hard-float libraries and their own program, the others soft-float ones. A program\n"
+    "# whose libraries do not load cannot even answer --check; after a bad update the previous one answers.\n"
+    "P=knihovnicek\n"
+    "if [ -e /lib/ld-linux-armhf.so.3 ]; then\n"
+    "  for f in knihovnicek-rk3566 knihovnicek-rk3566.old; do\n"
+    "    if \"$D/$f\" --check >/dev/null 2>&1; then\n"
+    "      P=knihovnicek-rk3566\n"
+    "      break\n"
+    "    fi\n"
+    "  done\n"
+    "fi\n"
+    "# After an update $P.old is the previous program. It comes back when the new one is missing\n"
     "# or did not confirm its first start (it then deletes update.pending, see src/core/update.h).\n"
-    "if [ -f \"$D/knihovnicek.old\" ]; then\n"
-    "  if [ ! -f \"$D/knihovnicek\" ]; then\n"
-    "    mv \"$D/knihovnicek.old\" \"$D/knihovnicek\"\n"
+    "if [ -f \"$D/$P.old\" ]; then\n"
+    "  if [ ! -f \"$D/$P\" ]; then\n"
+    "    mv \"$D/$P.old\" \"$D/$P\"\n"
     "  elif [ -f \"$D/update.pending\" ]; then\n"
     "    if [ -f \"$D/update.tried\" ]; then\n"
-    "      mv -f \"$D/knihovnicek.old\" \"$D/knihovnicek\" && mv -f \"$D/update.pending\" \"$D/update.failed\"\n"
+    "      mv -f \"$D/$P.old\" \"$D/$P\" && mv -f \"$D/update.pending\" \"$D/update.failed\"\n"
     "      rm -f \"$D/update.tried\"\n"
     "    else\n"
     "      : > \"$D/update.tried\"\n"
     "    fi\n"
     "  fi\n"
     "fi\n"
-    "export GLIBC_TUNABLES=\"${GLIBC_TUNABLES}${GLIBC_TUNABLES:+:}glibc.rtld.execstack=2\"\n"
-    "exec /mnt/ext1/applications/knihovnicek/knihovnicek \"$@\"\n";
+    "exec \"$D/$P\" \"$@\"\n";
 
 namespace {
 

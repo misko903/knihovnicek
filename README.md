@@ -136,6 +136,9 @@ podpísané aj aktualizácie aplikácie.
 Na iných PocketBookoch s firmvérom 6.x by mal Knihovníček fungovať tiež, len to zatiaľ nikto
 nepotvrdil. Ak ho máte na inej čítačke, napíšte nám do [Issues](../../issues), či funguje.
 
+Balík je jeden pre všetky čítačky, správny program si pri štarte vyberie sám. Zostavenie pre čítačky s procesorom
+RK3566 (InkPad One, Verta, PocketBook Q) zatiaľ na skutočnej čítačke nikto nevyskúšal.
+
 ### Overené knižnice
 
 Overené adresy (november a december 2026). Názov knižnice otvorí jej katalóg. ✅ = otestované aj s aplikáciou v čítačke; pri ostatných je overené len to,
@@ -1018,6 +1021,7 @@ Na Windows bez kompilátora: `python tools/hosttest.py` (potrebuje `pip install 
 
 Aplikácia pre čítačku sa kompiluje v GitHub Actions oficiálnym
 [PocketBook SDK](https://github.com/pocketbook/SDK_6.3.0) (vetva 6.5, toolchain B288).
+Pre čítačky s RK3566 PocketBook SDK nevydal, ich program zostavuje bežný prekladač podľa `cmake/rk3566.cmake`.
 Vydanie vznikne pushnutím tagu `vX.Y.Z`. Zoznam knižníc sa mení bez vydania, pozri [docs/kniznice.md](docs/kniznice.md).
 
 ## Licencia

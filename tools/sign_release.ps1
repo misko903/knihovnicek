@@ -39,16 +39,19 @@ if ((Read-Host "`nPoznáš všetky tieto zmeny aj oba kľúče? Napíš ano") -n
 $dir = Join-Path ([IO.Path]::GetTempPath()) "knihovnicek-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory $dir | Out-Null
 try {
-    $files = 'knihovnicek.bin', 'knihovnicek-pocketbook.zip'
+    $programs = 'knihovnicek.bin', 'knihovnicek-rk3566.bin'  # for Allwinner and for RK3566
+    $files = $programs + 'knihovnicek-pocketbook.zip'
     foreach ($f in $files) { gh release download $Version -R $repo -p $f -D $dir }
 
-    # the program for the updates is the one in the zip, and it is this version
-    Expand-Archive (Join-Path $dir $files[1]) (Join-Path $dir 'zip')
-    $bin = Join-Path $dir $files[0]
-    $inZip = Join-Path $dir 'zip/applications/knihovnicek/knihovnicek'
-    if ((Get-FileHash $bin).Hash -ne (Get-FileHash $inZip).Hash) { Stop-Signing 'program v zipe je iný ako knihovnicek.bin' }
-    $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($bin))
-    if (-not $text.Contains("$Version`0")) { Stop-Signing "v programe nie je verzia $Version" }
+    # the programs for the updates are the ones in the zip, and they are this version
+    Expand-Archive (Join-Path $dir 'knihovnicek-pocketbook.zip') (Join-Path $dir 'zip')
+    foreach ($f in $programs) {
+        $bin = Join-Path $dir $f
+        $inZip = Join-Path $dir "zip/applications/knihovnicek/$([IO.Path]::GetFileNameWithoutExtension($f))"
+        if ((Get-FileHash $bin).Hash -ne (Get-FileHash $inZip).Hash) { Stop-Signing "program v zipe je iný ako $f" }
+        $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($bin))
+        if (-not $text.Contains("$Version`0")) { Stop-Signing "v súbore $f nie je verzia $Version" }
+    }
 
     foreach ($f in $files) {
         $path = Join-Path $dir $f

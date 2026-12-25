@@ -5,6 +5,10 @@
 // applications/knihovnicek.app is a shell script (LAUNCHER_SCRIPT, assets/knihovnicek.app) that
 // starts the program applications/knihovnicek/knihovnicek: firmware 6.11 and newer refuses
 // libinkview.so in other applications unless GLIBC_TUNABLES allows its executable stack.
+//
+// Readers with RK3566 cannot run that program (hard-float libraries). They have their own one, built with
+// KN_RK3566: applications/knihovnicek/knihovnicek-rk3566, asset "knihovnicek-rk3566.bin". The package holds both
+// and the script picks one; an update replaces only the program that runs.
 #pragma once
 #include <string>
 #include <vector>
@@ -12,13 +16,13 @@
 namespace kn {
 
 extern const char* const UPDATE_API;    // GitHub API: latest release of misko903/knihovnicek
-extern const char* const UPDATE_ASSET;  // "knihovnicek.bin"
-extern const char* const UPDATE_SIGNATURE;  // "knihovnicek.bin.minisig"
+extern const char* const UPDATE_ASSET;  // "knihovnicek.bin" or "knihovnicek-rk3566.bin"
+extern const char* const UPDATE_SIGNATURE;  // UPDATE_ASSET + ".minisig"
 extern const char* const APP_PATH;      // "/mnt/ext1/applications/knihovnicek.app" (the script)
-extern const char* const PROGRAM_PATH;  // "/mnt/ext1/applications/knihovnicek/knihovnicek"
+extern const char* const PROGRAM_PATH;  // ".../applications/knihovnicek/knihovnicek" or "...-rk3566"
 extern const char* const LAUNCHER_SCRIPT;
 // State of an update, next to the program (the launcher script works with the same files):
-extern const char* const BACKUP_PATH;   // knihovnicek.old: the previous program
+extern const char* const BACKUP_PATH;   // PROGRAM_PATH + ".old": the previous program
 extern const char* const PENDING_PATH;  // update.pending: version that has not confirmed its start yet
 extern const char* const TRIED_PATH;    // update.tried: the launcher has already started it once
 extern const char* const FAILED_PATH;   // update.failed: version the launcher replaced with the backup

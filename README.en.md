@@ -135,6 +135,9 @@ the application are signed in the same way.
 Knihovníček should also work on other PocketBooks with firmware 6.x, but nobody has confirmed it yet.
 If you have it on another e-reader, let us know in [Issues](../../issues) whether it works.
 
+There is one package for all e-readers, it picks the right program when it starts. Nobody has tried the build for
+e-readers with the RK3566 processor (InkPad One, Verta, PocketBook Q) on a real one yet.
+
 ### Verified libraries
 
 Verified addresses (November and December 2026). The name of a library opens its catalogue. ✅ = also tested with the application on an e-reader; for the others we only
@@ -1015,6 +1018,7 @@ On Windows without a compiler: `python tools/hosttest.py` (needs `pip install zi
 
 The e-reader application is built in GitHub Actions with the official
 [PocketBook SDK](https://github.com/pocketbook/SDK_6.3.0) (branch 6.5, B288 toolchain).
+PocketBook has published no SDK for e-readers with RK3566; an ordinary compiler builds their program, see `cmake/rk3566.cmake`.
 A release is made by pushing a `vX.Y.Z` tag. The list of libraries changes without a release, see [docs/kniznice.md](docs/kniznice.md) (in Slovak).
 
 ## License

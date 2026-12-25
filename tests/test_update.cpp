@@ -23,7 +23,7 @@ TEST(launcher_is_the_shipped_script) {
     s << in.rdbuf();
     CHECK_EQ(s.str(), std::string(kn::LAUNCHER_SCRIPT));
     CHECK(s.str().find("glibc.rtld.execstack=2") != std::string::npos);
-    CHECK(s.str().find(std::string("exec ") + kn::PROGRAM_PATH + " ") != std::string::npos);
+    CHECK(s.str().find("D=/mnt/ext1/applications/knihovnicek\n") != std::string::npos);
     CHECK(s.str().find('\r') == std::string::npos);
 }
 
@@ -45,6 +45,8 @@ TEST(update_parse_release) {
     std::string err;
     CHECK(kn::parseRelease(R"({"tag_name":"v0.2.0","assets":[
         {"name":"knihovnicek-pocketbook.zip","browser_download_url":"https://x/zip"},
+        {"name":"knihovnicek-rk3566.bin","browser_download_url":"https://x/rk"},
+        {"name":"knihovnicek-rk3566.bin.minisig","browser_download_url":"https://x/rksig"},
         {"name":"knihovnicek.bin.minisig","browser_download_url":"https://x/sig"},
         {"name":"knihovnicek.bin","browser_download_url":"https://x/app"}]})",
                            r, err));
