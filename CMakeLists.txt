@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(KN_DEVICE "Build the PocketBook application (needs the PocketBook SDK)" OFF)
+set(KN_PLATFORM "allwinner" CACHE STRING "Processor of the reader: allwinner or rk3566")
 set(KN_VERSION "dev" CACHE STRING "Version shown in the application")
 
 add_subdirectory(src/core)
@@ -21,4 +22,10 @@ else()
     target_link_libraries(ktests PRIVATE kcore)
     enable_testing()
     add_test(NAME ktests COMMAND ktests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+    # the files of an update are other ones on the readers with RK3566
+    add_executable(ktests-rk3566 tests/rk3566/test_update_rk3566.cpp tests/test_main.cpp src/core/update.cpp
+        third_party/cjson/cJSON.c)
+    target_include_directories(ktests-rk3566 PRIVATE src/core third_party/cjson)
+    target_compile_definitions(ktests-rk3566 PRIVATE KN_RK3566)
+    add_test(NAME ktests-rk3566 COMMAND ktests-rk3566 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()

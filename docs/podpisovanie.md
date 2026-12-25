@@ -46,8 +46,9 @@ Súbory `.key` a heslá nikomu neposielajte a nedávajte ich do repozitára.
    pwsh tools/sign_release.ps1 v0.4.0
    ```
 
-   Skript ukáže zmeny od poslednej verzie, overí súbory, dvakrát si vypýta heslo ku kľúču (program
-   a zip), nahrá podpisy a po potvrdení verziu zverejní. Nepodpisujte zmeny, ktoré nepoznáte.
+   Skript ukáže zmeny od poslednej verzie, overí súbory, trikrát si vypýta heslo ku kľúču (program
+   pre Allwinner, program pre RK3566 a zip), nahrá podpisy a po potvrdení verziu zverejní.
+   Nepodpisujte zmeny, ktoré nepoznáte.
 
 Koncept nezverejňujte ručne na GitHube: čítačky by nepodpísanú verziu ponúkli a odmietli.
 

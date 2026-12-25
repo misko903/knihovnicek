@@ -17,7 +17,7 @@ jobs:
           # readers install only signed updates, so a release without both public keys would be the last one
           n=$(grep -cE '^"RW[A-Za-z0-9+/]{54}",$' src/core/update_keys.inc || true)
           [ "$n" = 2 ] || { echo "::error::src/core/update_keys.inc needs 2 keys, has $n (docs/podpisovanie.md)"; exit 1; }
-      - run: cmake -B build && cmake --build build -j && ./build/ktests
+      - run: cmake -B build && cmake --build build -j && ./build/ktests && ./build/ktests-rk3566
 
   device:
     uses: ./.github/workflows/device.yml
@@ -35,8 +35,10 @@ jobs:
       - name: Zip
         run: |
           (cd dist && zip -r ../knihovnicek-pocketbook.zip applications)
-          # the program alone, for the self-update (knihovnicek.app is the launcher script)
+          # the programs alone, for the self-update (knihovnicek.app is the launcher script);
+          # knihovnicek.bin is the one for Allwinner, all versions up to 0.7.0 look for it
           cp dist/applications/knihovnicek/knihovnicek knihovnicek.bin
+          cp dist/applications/knihovnicek/knihovnicek-rk3566 knihovnicek-rk3566.bin
       # A draft: nobody sees it until tools/sign_release.ps1 adds the signatures and publishes it.
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
@@ -44,4 +46,5 @@ jobs:
           files: |
             knihovnicek-pocketbook.zip
             knihovnicek.bin
+            knihovnicek-rk3566.bin
           generate_release_notes: true

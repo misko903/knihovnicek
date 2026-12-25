@@ -58,15 +58,31 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$SDK/SDK-B288/share/cmake/arm_conf.cmake"
           cmake --build build-arm -j --verbose
           file build-arm/*.app
-      - name: Package
+      - name: Build for RK3566
         run: |
-          mkdir -p dist/applications/knihovnicek
-          # knihovnicek.app is the launcher script (firmware 6.11+, see src/core/update.h)
-          cp assets/knihovnicek.app dist/applications/
-          cp build-arm/knihovnicek.app dist/applications/knihovnicek/knihovnicek
-          chmod 755 dist/applications/knihovnicek.app dist/applications/knihovnicek/knihovnicek
-          cp assets/cacert.pem assets/icon.bmp assets/icon_f.bmp dist/applications/knihovnicek/
-          cp LICENSE README.md README.cs.md README.en.md third_party/MDI-LICENSE dist/applications/knihovnicek/
+          VER="${{ inputs.version }}"
+          [ -n "$VER" ] || VER="dev-${GITHUB_SHA::7}"
+          # Ubuntu 22.04: a program built on a newer one would need a newer glibc than 2.34
+          sdk="$(realpath "$SDK")/SDK-B288"
+          docker run --rm -v "$PWD:$PWD" -v "$sdk:$sdk:ro" -w "$PWD" ubuntu:22.04 sh -ec "
+            apt-get update -q
+            apt-get install -qy --no-install-recommends cmake make g++-arm-linux-gnueabihf
+            cmake -B build-rk3566 -DKN_DEVICE=ON -DKN_VERSION='$VER' -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_TOOLCHAIN_FILE='$PWD/cmake/rk3566.cmake' -DPB_SDK='$sdk'
+            cmake --build build-rk3566 -j --verbose"
+          file build-rk3566/knihovnicek.app
+      - name: Check the build for RK3566
+        run: |
+          # no reader with RK3566 has tried it yet: at least the loading of the program is checked here
+          sudo apt-get update -q && sudo apt-get install -qy qemu-user-static libc6-armhf-cross binutils-arm-linux-gnueabihf
+          newest=$(arm-linux-gnueabihf-readelf -V build-rk3566/knihovnicek.app | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -1)
+          [ "$newest" = "$(printf '%s\nGLIBC_2.34\n' "$newest" | sort -V | head -1)" ] || { echo "::error::needs $newest"; exit 1; }
+          check() { qemu-arm-static -L /usr/arm-linux-gnueabihf "$@" build-rk3566/knihovnicek.app --check; }
+          check -E LD_LIBRARY_PATH=build-rk3566/stubs
+          # without the libraries of the reader it must fail, the launcher relies on it
+          if check; then echo "::error::--check passes without libinkview.so"; exit 1; fi
+      - name: Package
+        run: tools/package.sh build-arm build-rk3566 dist
       - uses: actions/upload-artifact@v4
         with:
           name: knihovnicek-pocketbook
