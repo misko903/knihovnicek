@@ -23,6 +23,9 @@ What it does:
 - **Delete expired books** – deletes the files of loans that have expired,
 - **Settings** – Palmknihy login, the library catalogue address and the folder for books (also on an SD card).
 
+E-readers with buttons: **Next page** and **Previous page** turn the pages of lists and of a book description,
+**Back** returns to the previous screen, **Home** closes the app and **Menu** opens the settings from the main screen.
+
 When Wi-Fi drops out during a download, the application tries again, reconnects if needed and goes on with the missing books.
 Loading, searching and downloading can be cancelled at any time. The interface is in
 Slovak, Czech and English, following the language of the e-reader.
@@ -39,7 +42,7 @@ Slovak, Czech and English, following the language of the e-reader.
    loads your loans.
 
 On the first start Knihovníček adds itself to the applications menu with its own
-icon (among the PocketBook applications; in `system/config/desktop/view.json`, the
+icon (in the group **Services**, an update moves it there from General once; in `system/config/desktop/view.json`, the
 original file is kept as `view.json.knihovnicek.bak`). The icon appears after
 restarting the e-reader; so does a new icon after the application is updated.
 
@@ -86,6 +89,11 @@ find and borrow an e-book right on the e-reader:
    **For later** on the main screen; once borrowed, it leaves the list. The list is kept only in the
    reader (100 books at most) and **Forget login** deletes it.
 
+**Two accounts in one library** (for two members of a family, for example): in **Settings** tap the row with the
+library catalogue and then **Another account in this library…**. Switch between the accounts on the main screen in
+**My libraries**; the chosen one is used for searching and borrowing. **My loans** shows the books of all the accounts
+together and says whose each of them is.
+
 Only e-books that can be borrowed are shown (no audiobooks or printed books).
 
 At **My loans**, in the search results and before borrowing, the application shows how many
@@ -131,12 +139,13 @@ the application are signed in the same way.
 | PocketBook Verse Pro | PB634 | 6.10 |
 | PocketBook Touch HD 3 | PB632 | 6.11 |
 | PocketBook InkPad Color 3 | PB743K3 | 6.10 |
+| PocketBook Verta | PB635 | 6.12 (only starting it so far) |
 
 Knihovníček should also work on other PocketBooks with firmware 6.x, but nobody has confirmed it yet.
 If you have it on another e-reader, let us know in [Issues](../../issues) whether it works.
 
-There is one package for all e-readers, it picks the right program when it starts. Nobody has tried the build for
-e-readers with the RK3566 processor (InkPad One, Verta, PocketBook Q) on a real one yet.
+There is one package for all e-readers, it picks the right program when it starts. The build for
+e-readers with the RK3566 processor is confirmed on the Verta; nobody has tried it on the InkPad One or PocketBook Q yet.
 
 ### Verified libraries
 

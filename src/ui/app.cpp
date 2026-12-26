@@ -2,7 +2,6 @@
 // app_screens.cpp, app_loans.cpp, app_update.cpp, app_catalog.cpp, app_borrow.cpp.
 #include "app.h"
 
-#include <dlfcn.h>
 #include <sys/stat.h>
 
 #include <cstdarg>
@@ -73,36 +72,13 @@ void dialogTrampoline(int button) {
     if (fn) later([fn, button] { fn(button); });
 }
 
-bool containsNoCase(const std::string& s, const char* part) { return toLower(s).find(part) != std::string::npos; }
-
-// A font between regular and bold: the system family's Medium (e.g. Roboto-Medium), any Medium
-// or SemiBold font, else the regular system font.
-std::string mediumFont() {
-    std::string regular = DEFAULTFONT ? DEFAULTFONT : "";
-    std::string family = regular.substr(0, regular.find('-'));
-    std::vector<std::string> names;
-    // EnumFonts is missing from some firmware versions: a direct call makes the loader refuse
-    // to start the application, so it is looked up at run time.
-    using EnumFn = char** (*)();
-    auto enumFonts = reinterpret_cast<EnumFn>(dlsym(RTLD_DEFAULT, "EnumFonts"));
-    if (enumFonts) {
-        if (char** list = enumFonts())
-            for (char** p = list; *p; ++p) names.push_back(*p);
-    } else {
-        for (const char* dir : {"/ebrmain/fonts", "/ebrmain/config/fonts", "/mnt/ext1/system/fonts"})
-            for (const char* f : {"Roboto-Medium", "Roboto-SemiBold"})
-                if (fileExistsOnDisk(std::string(dir) + "/" + f + ".ttf")) names.push_back(f);
+// The buttons for turning pages: 1 forward, -1 back, 0 another button. Some readers have a second pair.
+int pageStep(int key) {
+    switch (key) {
+        case IV_KEY_NEXT: case IV_KEY_NEXT2: case IV_KEY_RIGHT: return 1;
+        case IV_KEY_PREV: case IV_KEY_PREV2: case IV_KEY_LEFT: return -1;
+        default: return 0;
     }
-    for (const char* weight : {"medium", "semibold"}) {
-        for (const auto& n : names)
-            if (containsNoCase(n, weight) && !containsNoCase(n, "italic") && toLower(n).find(toLower(family)) == 0)
-                return n;
-    }
-    for (const char* weight : {"medium", "semibold"}) {
-        for (const auto& n : names)
-            if (containsNoCase(n, weight) && !containsNoCase(n, "italic")) return n;
-    }
-    return regular;
 }
 
 }  // namespace
@@ -150,10 +126,9 @@ long long now() { return static_cast<long long>(std::time(nullptr)); }
 
 void fonts(int h) {
     if (titleFont) return;
-    std::string medium = mediumFont();
-    appLog("fonts: using %s", medium.c_str());
-    titleFont = OpenFont(medium.c_str(), h / 25, 1);
-    rowFont = OpenFont(medium.c_str(), h / 32, 1);
+    // only the two weights of the reader's own menus: headings are bold, everything else is regular
+    titleFont = OpenFont(DEFAULTFONTB, h / 25, 1);
+    rowFont = OpenFont(DEFAULTFONT, h / 32, 1);
     boldFont = OpenFont(DEFAULTFONTB, h / 32, 1);
     subFont = OpenFont(DEFAULTFONT, h / 40, 1);
 }
@@ -190,6 +165,7 @@ App::App() : store_(diskFs()) {
     std::string text;
     if (readFile(SETTINGS_PATH, text)) settings_.parse(text);
     if (readFile(BOOKS_PATH, text) && !store_.load(text)) appLog("books file broken, starting empty");
+    store_.renameAccount("", settings_.email);
     if (readFile(LATER_PATH, text) && !later_.load(text)) appLog("list for later broken, starting empty");
     loadLibraries();
 }
@@ -241,15 +217,12 @@ int App::onEvent(int type, int par1, int par2) {
                 back();
             } else if (par1 == IV_KEY_HOME) {
                 CloseApp();
-            } else if (screen_ == Screen::Detail) {
-                if (par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) turnDescription(-1);
-                else if (par1 == IV_KEY_NEXT || par1 == IV_KEY_RIGHT) turnDescription(1);
-            } else if ((par1 == IV_KEY_PREV || par1 == IV_KEY_LEFT) && pager_) {
-                pager_->prev();
-                draw();
-            } else if ((par1 == IV_KEY_NEXT || par1 == IV_KEY_RIGHT) && pager_) {
-                pager_->next();
-                draw();
+            } else if (const int step = pageStep(par1)) {
+                turnPage(step);
+            } else if (par1 == IV_KEY_MENU) {
+                if (screen_ == Screen::Main) show(Screen::Settings);
+            } else {
+                appLog("key %d is not used", par1);  // for reports of a button that does nothing
             }
             break;
         case EVT_EXIT:
@@ -323,14 +296,30 @@ void App::keyboard(const char* title, const std::string& init, bool password,
 }
 
 // Keyboard for one setting; an empty or cancelled entry keeps the old value.
-void App::editText(const char* title, std::string* value, bool password) {
-    keyboard(title, password ? "" : *value, password, [this, value](bool ok, const std::string& v) {
+void App::editText(const char* title, const std::string& value, bool password,
+                   std::function<void(const std::string&)> save) {
+    keyboard(title, password ? "" : value, password, [this, save](bool ok, const std::string& v) {
         if (ok && !v.empty()) {
-            *value = v;
+            save(v);
             saveSettings();
         }
         draw();
     });
+}
+
+void App::setPalmLogin(const std::string& email, const std::string& password) {
+    if (email != settings_.email) {
+        store_.renameAccount(settings_.email, email);
+        saveBooks();
+    }
+    settings_.setPalmLogin(email, password);
+    saveSettings();
+}
+
+std::shared_ptr<PalmSession> App::palmSession(const std::string& email) {
+    std::shared_ptr<PalmSession>& s = palmSessions_[email];
+    if (!s) s = std::make_shared<PalmSession>();
+    return s;
 }
 
 void App::askLogin(std::function<void()> then) {
@@ -339,12 +328,10 @@ void App::askLogin(std::function<void()> then) {
             draw();
             return;
         }
-        settings_.email = email;
-        saveSettings();
+        setPalmLogin(email, settings_.password);
         keyboard(T("password"), "", true, [this, then](bool ok2, const std::string& password) {
             if (ok2 && !password.empty()) {
-                settings_.password = password;
-                saveSettings();
+                setPalmLogin(settings_.email, password);
             }
             draw();
             if (ok2 && settings_.hasLogin() && then) then();

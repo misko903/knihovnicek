@@ -86,6 +86,7 @@ private:
     void drawDetail();  // Screen::Detail below the header
     void drawCover();   // the cover box only
     void drawDescription();
+    void turnPage(int step);  // of the list or of the description of a book
     void turnDescription(int step);
     // Screen::Address: the text (with the address in it) and the QR code of the address for a phone, and a button
     // for the browser of the reader when it has one: opens the address, or searches the catalogue there (webSearch).
@@ -104,7 +105,9 @@ private:
     void askLogin(std::function<void()> then);
     void keyboard(const char* title, const std::string& init, bool password,
                   std::function<void(bool, const std::string&)> done);
-    void editText(const char* title, std::string* value, bool password);
+    void editText(const char* title, const std::string& value, bool password, std::function<void(const std::string&)> save);
+    void setPalmLogin(const std::string& email, const std::string& password);  // of the account in use
+    std::shared_ptr<PalmSession> palmSession(const std::string& email);
     bool online();
     void fetchLoans(std::function<void()> then);  // login + rents, then merge + save
     void startActions();
@@ -144,6 +147,9 @@ private:
     // library catalogue
     KatalogClient& katalog();  // the client for the current settings (main thread, before run())
     void showLibraries();   // Screen::Libraries, or the menu below when there is nothing to switch
+    void chooseAccount(const SavedLibrary& account);
+    void addAccount();  // another reader's login to the chosen library
+    void askAccount(std::shared_ptr<SavedLibrary> a, int step);  // one keyboard after another; nothing is kept before the end
     void chooseCatalog();   // menu: find, Slovak or Czech regions, the portal, a custom address
     void findLibrary(const std::string& text);
     void chooseRegion(bool czech);
@@ -201,6 +207,7 @@ private:
     void installIcons();
     void installCertificates();
     void registerDesktop();
+    bool writeDesktop(const std::string& text, const std::string& out);  // the old and the new view.json
     bool restartApp();
     void saveBooks();
     void saveSettings();
@@ -213,7 +220,8 @@ private:
     Settings settings_;
     BookStore store_;
     std::unique_ptr<KatalogClient> katalog_;
-    std::shared_ptr<PalmSession> palmSession_ = std::make_shared<PalmSession>();  // used by one task at a time
+    std::map<std::string, std::shared_ptr<PalmSession>> palmSessions_;  // by e-mail; used by one task at a time
+    std::string loansProblem_;  // the other accounts whose loans were not loaded last time, and why
     SearchResult results_;    // Screen::Results
     Work work_;               // Screen::Detail
     LaterList later_;

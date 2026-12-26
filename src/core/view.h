@@ -20,6 +20,7 @@ public:
     int first() const { return page_ * perPage_; }  // index of the first item on the page
     void next();
     void prev();
+    bool turn(int step);  // next() or prev() by the sign of step; false on the last or first page
     // Item index under screen y, or -1.
     int itemAt(int y) const;
 

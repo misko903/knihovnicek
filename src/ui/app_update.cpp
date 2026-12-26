@@ -400,14 +400,23 @@ void App::registerDesktop() {
         appLog("desktop: cannot read %s", VIEW_JSON_PATH);
         return;
     }
-    if (!addDesktopEntry(text, out)) return;
+    bool sort = settings_.desktopSort;
+    const bool changed = addDesktopEntry(text, out, sort);
+    if (changed && !writeDesktop(text, out)) return;
+    if (sort == settings_.desktopSort) return;
+    settings_.desktopSort = sort;
+    saveSettings();
+}
+
+bool App::writeDesktop(const std::string& text, const std::string& out) {
     std::string backup = std::string(VIEW_JSON_PATH) + ".knihovnicek.bak";
     if (!fileExistsOnDisk(backup) && !writeFileAtomic(backup, text)) {
         appLog("desktop: cannot write backup %s", backup.c_str());
-        return;
+        return false;
     }
     bool ok = writeFileAtomic(VIEW_JSON_PATH, out);
     appLog("desktop: icon %s", ok ? "registered" : "NOT registered (write failed)");
+    return ok;
 }
 
 }  // namespace kn

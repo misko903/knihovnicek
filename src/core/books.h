@@ -25,6 +25,7 @@ struct Book {
     // NO_FORMATS = neither says.
     std::string formats;
     long long size = 0;  // bytes of the file to download, 0 = not known
+    std::string account;  // e-mail of the Palmknihy account that has the loan
 };
 
 // Titles equal but for ASCII case, spaces and punctuation; an empty title equals nothing.
@@ -57,7 +58,12 @@ public:
     // Adds new loans and refreshes title, authors and end time of known ones. A deleted loan that
     // has expired (at now) and is no longer in the answer is forgotten. An expired loan with a new
     // end time was borrowed again: it becomes New, whether it was deleted or downloaded.
-    void merge(const std::vector<Rent>& rents, long long now = 0);
+    // The answer is about one Palmknihy account, loans of the others stay. A book that two accounts have
+    // is one loan here, the one that ends later.
+    void merge(const std::vector<Rent>& rents, long long now = 0, const std::string& account = "");
+    // The account has another e-mail from now on; from "" = loans stored before accounts were.
+    void renameAccount(const std::string& from, const std::string& to);
+    bool manyAccounts() const;  // visible loans belong to more than one
     // Not deleted; the loan that ends first is first, expired ones (at now) are last, the same end is
     // sorted by title (case-insensitive). Pointers stay valid until the next load/delete.
     std::vector<Book*> visible(long long now = 0);
@@ -79,7 +85,7 @@ public:
     void link(long long palmId, long long workId, const std::string& catalog);
     // The active loan of a library record: the linked one, else the only unlinked one with that title.
     Book* forWork(long long workId, const std::string& catalog, const std::string& title, long long now);
-    std::map<long long, std::string> endTimes() const;  // palmId -> end time
+    std::map<long long, std::string> endTimes(const std::string& account) const;  // its loans: palmId -> end time
     void markDownloaded(long long palmId, const std::string& filename, const std::string& dir);
     // Removes the file and hides the loan (Deleted) until merge forgets it.
     void deleteBook(long long palmId, long long now);

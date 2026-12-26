@@ -25,8 +25,16 @@ const int MAX_RECONNECTS = 2;     // then Wi-Fi is connected again, this many ti
 }  // namespace
 
 void App::fetchLoans(std::function<void()> then) {
-    auto rents = std::make_shared<std::vector<Rent>>();
-    std::string email = settings_.email, password = settings_.password;
+    struct Account {
+        PalmLogin login;
+        std::shared_ptr<PalmSession> session;
+        std::vector<Rent> rents;
+        std::string err;  // "" = rents are its answer
+    };
+    auto accounts = std::make_shared<std::vector<Account>>();
+    for (const PalmLogin& p : settings_.palmLogins()) accounts->push_back({p, palmSession(p.email), {}, "cancelled"});
+    // the one in use, whose failure stops all, is the first
+    if (accounts->empty()) accounts->push_back({{settings_.email, settings_.password}, palmSession(settings_.email), {}, ""});
     // with a library catalogue also how many e-loans are borrowed there; its failure does not stop the loans
     bool askCatalog = !settings_.catUrl.empty() && !settings_.catWebOnly &&
                       !settings_.searchOnly() && settings_.hasCatLogin();
@@ -36,14 +44,12 @@ void App::fetchLoans(std::function<void()> then) {
     int knownLimit = dawinci ? catalogEloanLimit(settings_.catUrl)
                      : settings_.catLimitUrl == settings_.catUrl ? settings_.catLimit : -1;
     auto quota = std::make_shared<LoanQuota>();
-    auto session = palmSession_;
     auto formats = std::make_shared<std::map<long long, std::string>>();  // of loans that do not say
     const std::vector<long long> known = store_.formatsKnown();
     run(T("loading"),
-        [rents, email, password, session, k, knownLimit, quota, formats, known](Task& t, std::string& err) {
+        [accounts, k, knownLimit, quota, formats, known](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
-            PalmClient palm(http, email, password, session, appLog);
             // the library catalogue is asked at the same time; it has its own connection
             std::atomic<bool> stop{false}, done{false};
             std::thread library;
@@ -60,11 +66,28 @@ void App::fetchLoans(std::function<void()> then) {
                        std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count());
                 done = true;
             });
-            bool ok = palm.login(err) && palm.rents(*rents, err);
+            bool ok = true;
+            std::vector<Rent> rents;  // of all the accounts
+            for (size_t i = 0; i < accounts->size() && ok && !t.cancel.load(); ++i) {
+                Account& a = (*accounts)[i];
+                PalmClient palm(http, a.login.email, a.login.password, a.session, appLog);
+                a.err.clear();
+                if (palm.login(a.err) && palm.rents(a.rents, a.err)) {
+                    a.err.clear();
+                    rents.insert(rents.end(), a.rents.begin(), a.rents.end());
+                } else {
+                    if (a.err.empty()) a.err = "error";
+                    appLog("loans of account %d failed: %s", static_cast<int>(i + 1), a.err.c_str());
+                    if (i == 0) {
+                        err = a.err;
+                        ok = false;
+                    }
+                }
+            }
             // only nice to know: a failure or a cancel here keeps the loans
             const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(FORMATS_TIME_S);
-            for (size_t i = 0; ok && i < rents->size() && std::chrono::steady_clock::now() < end; ++i) {
-                const Rent& r = (*rents)[i];
+            for (size_t i = 0; ok && i < rents.size() && std::chrono::steady_clock::now() < end; ++i) {
+                const Rent& r = rents[i];
                 long long until = 0;
                 if (!r.formats.empty()) continue;  // the loan says it itself
                 if (std::find(known.begin(), known.end(), r.palmId) != known.end()) continue;
@@ -87,25 +110,33 @@ void App::fetchLoans(std::function<void()> then) {
             }
             return ok;
         },
-        [this, rents, then, quota, formats, dawinci](bool ok, const std::string& err) {
+        [this, accounts, then, quota, formats, dawinci](bool ok, const std::string& err) {
             if (!ok) {
                 draw();
                 if (err != "cancelled") error(err);
                 return;
             }
-            appLog("loans: %d", static_cast<int>(rents->size()));
+            loansProblem_.clear();
+            for (const Account& a : *accounts) {
+                if (a.err.empty()) {
+                    appLog("loans: %d", static_cast<int>(a.rents.size()));
+                    store_.merge(a.rents, now(), a.login.email);
+                } else {
+                    loansProblem_ += (loansProblem_.empty() ? "" : "\n") +
+                                     Tf("account_failed", a.login.email.c_str(), errorText(a.err).c_str());
+                }
+            }
             quota_ = *quota;
             if (!dawinci && quota_.limit >= 0 &&
                 (quota_.limit != settings_.catLimit || settings_.catLimitUrl != settings_.catUrl)) {
                 settings_.catLimit = quota_.limit;
                 settings_.catLimitUrl = settings_.catUrl;
             }
-            store_.merge(*rents, now());
             for (const auto& f : *formats) store_.setFormats(f.first, f.second);
             settings_.loansUpdated = now();
             saveSettings();
             loansKnown_ = true;
-            linkPending(*rents);
+            linkPending(accounts->front().rents);
             saveBooks();
             then();
             later([this] { maybeCheckUpdate(false); });  // the network is up now anyway
@@ -217,27 +248,57 @@ void App::download(const std::vector<long long>& ids) {
     batch->dir = settings_.dir;
     for (long long id : ids)
         if (Book* b = store_.find(id)) batch->books.push_back(*b);
+    // one account after another, each with a single login
+    std::stable_sort(batch->books.begin(), batch->books.end(), [this](const Book& a, const Book& b) {
+        return settings_.palmLogin(a.account).email < settings_.palmLogin(b.account).email;
+    });
     if (batch->books.empty() || !online()) return;
     runBatch(batch);
 }
 
 void App::runBatch(std::shared_ptr<Batch> batch) {
     batch->lost.clear();
-    std::string email = settings_.email, password = settings_.password;
-    auto session = palmSession_;
+    struct Account {
+        PalmLogin login;
+        std::shared_ptr<PalmSession> session;
+    };
+    std::vector<Account> accounts;  // of batch->books
+    for (const Book& b : batch->books) {
+        const PalmLogin login = settings_.palmLogin(b.account);
+        accounts.push_back({login, palmSession(login.email)});
+    }
+    const bool single = accounts.front().login.email == accounts.back().login.email;
     run(T("loading"),
-        [batch, email, password, session](Task& t, std::string& err) {
+        [batch, accounts, single](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
-            PalmClient palm(http, email, password, session, appLog);
-            if (!palm.login(err)) {
-                if (!isConnectionError(err)) return false;
-                batch->lost = err;
-                return true;
-            }
-            http.setProgress(&t.now, &t.total);
+            std::unique_ptr<PalmClient> palm;
+            std::string used, refused;  // the account that palm is for, and why it could not log in
             const std::vector<Book>& books = batch->books;
             for (size_t i = batch->results.size(); i < books.size() && !t.cancel.load(); ++i) {
+                const Account& a = accounts[i];
+                if (!palm || used != a.login.email) {
+                    http.setProgress(nullptr, nullptr);
+                    palm.reset(new PalmClient(http, a.login.email, a.login.password, a.session, appLog));
+                    used = a.login.email;
+                    refused.clear();
+                    if (!palm->login(refused)) {
+                        if (t.cancel.load()) break;
+                        if (isConnectionError(refused)) {
+                            batch->lost = refused;
+                            break;
+                        }
+                        if (single) {
+                            err = refused;
+                            return false;
+                        }
+                    }
+                    http.setProgress(&t.now, &t.total);
+                }
+                if (!refused.empty()) {
+                    batch->results.push_back({books[i].palmId, "", refused});
+                    continue;
+                }
                 const std::string title = withFormats(books[i].title, books[i].formats);
                 t.now = 0;
                 t.total = 0;
@@ -250,7 +311,7 @@ void App::runBatch(std::shared_ptr<Batch> batch) {
                     return !t.cancel.load();
                 };
                 Result r{books[i].palmId, "", ""};
-                if (!palm.downloadAgain(books[i], batch->dir, pause, r.filename, r.err)) {
+                if (!palm->downloadAgain(books[i], batch->dir, pause, r.filename, r.err)) {
                     r.filename.clear();
                     if (t.cancel.load()) break;
                     if (isConnectionError(r.err)) {  // the next books would fail as well
@@ -477,7 +538,8 @@ void App::confirmLogout() {
                if (button == 2) {
                    settings_.forgetLogins();
                    katalog_.reset();
-                   palmSession_->clear();
+                   palmSessions_.clear();
+                   loansProblem_.clear();
                    settings_.searchHistory.clear();
                    later_.clear();
                    removeFile(LATER_PATH);
