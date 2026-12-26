@@ -115,7 +115,7 @@ void App::borrowed(const Work& w) {
     p.title = w.title;
     if (w.workId == work_.workId) p.formats = formats_;
     p.known = loansKnown_;
-    if (loansKnown_) p.before = store_.endTimes();
+    if (loansKnown_) p.before = store_.endTimes(settings_.email);
     pending_.push_back(p);
     draw();
     awaitLoan(w.workId);
@@ -250,7 +250,7 @@ void App::awaitLoan(long long workId) {
     auto w = std::make_shared<Wait>();
     w->loan = *found;
     std::string email = settings_.email, password = settings_.password, dir = settings_.dir;
-    auto session = palmSession_;
+    auto session = palmSession(email);
     run(T("loan_waiting"),
         [w, email, password, session, dir](Task& t, std::string& err) {
             Http http;
@@ -294,10 +294,10 @@ void App::awaitLoan(long long workId) {
             }
             return false;
         },
-        [this, w, workId, dir](bool ok, const std::string& err) {
+        [this, w, workId, dir, email](bool ok, const std::string& err) {
             if (PendingLoan* p = pending(workId)) *p = w->loan;
             if (w->listed) {
-                store_.merge(w->rents, now());
+                store_.merge(w->rents, now(), email);
                 loansKnown_ = true;
                 settings_.loansUpdated = now();
                 saveSettings();

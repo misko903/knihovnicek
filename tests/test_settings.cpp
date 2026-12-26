@@ -227,10 +227,10 @@ TEST(settings_every_library_has_its_own_login) {
     CHECK_EQ(t.catPassword, std::string("p2"));
     CHECK_EQ(t.savedLibraries.size(), size_t(1));
 
-    t.forgetLibrary(tsk);
+    t.forgetLibrary(t.savedLibraries[0]);
     CHECK(t.savedLibraries.empty());
     CHECK_EQ(t.catUrl, po);
-    t.forgetLibrary(po);
+    t.forgetLibrary(t.chosen());
     CHECK(t.catUrl.empty() && t.catCard.empty() && t.catPassword.empty() && !t.dawinci());
 }
 
@@ -265,4 +265,72 @@ TEST(settings_feedback_asked_once_for_each_library) {
     CHECK_EQ(t.feedbackAsked.size(), kn::FEEDBACK_ASKED_SIZE);
     t.forgetLogins();
     CHECK(t.serialize().find("feedback_asked") == std::string::npos);
+}
+
+TEST(settings_two_accounts_in_one_library) {
+    const std::string url = "https://katalog.tsk.sk/library/vkmr";
+    kn::Settings s;
+    s.setPalmLogin("a@b.sk", "pa");
+    s.setCatalog(url);
+    s.catPassword = "la";
+    kn::SavedLibrary b{url, "", "lb", false, {"b@b.sk", "p\\b\n"}};
+    CHECK(!s.hasAccount(b));
+    s.choose(b);
+    CHECK(s.hasAccount(b));
+    kn::Settings t;
+    t.parse(s.serialize());
+    CHECK_EQ(t.catUrl, url);
+    CHECK_EQ(t.catLogin(), std::string("b@b.sk"));
+    CHECK_EQ(t.catPassword, std::string("lb"));
+    CHECK_EQ(t.password, std::string("p\\b\n"));
+    CHECK_EQ(t.savedLibraries.size(), size_t(1));
+    CHECK_EQ(t.palmLogins().size(), size_t(2));
+    CHECK_EQ(t.palmLogin("A@b.sk").password, std::string("pa"));
+    CHECK_EQ(t.palmLogin("gone@b.sk").email, std::string("b@b.sk"));  // the one in use
+
+    t.choose(t.savedLibraries[0]);
+    CHECK_EQ(t.catLogin(), std::string("a@b.sk"));
+    CHECK_EQ(t.catPassword, std::string("la"));
+    CHECK_EQ(t.password, std::string("pa"));
+    CHECK_EQ(t.savedLibraries.size(), size_t(1));
+
+    t.setCatalog("https://most.tritius.cz");  // the same reader elsewhere
+    CHECK_EQ(t.email, std::string("a@b.sk"));
+    CHECK_EQ(t.savedLibraries.size(), size_t(2));
+    t.setCatalog(url);  // the last used account there
+    CHECK_EQ(t.catPassword, std::string("la"));
+
+    t.forgetLibrary(t.chosen());
+    CHECK_EQ(t.catUrl, url);  // the other account there
+    CHECK_EQ(t.email, std::string("b@b.sk"));
+    CHECK_EQ(t.catPassword, std::string("lb"));
+    CHECK(t.savedLibraries.empty());
+    t.forgetLibrary(t.chosen());
+    CHECK(t.catUrl.empty() && t.catPassword.empty());
+}
+
+TEST(settings_two_cards_with_one_palmknihy_account) {
+    const std::string url = "https://kpoh.dawinci.sk";
+    kn::Settings s;
+    s.setPalmLogin("a@b.sk", "pa");
+    s.setCatalog(url);
+    s.catCard = "1";
+    s.catPassword = "l1";
+    s.choose({url, "2", "l2", true, {"a@b.sk", "pa"}});
+    CHECK_EQ(s.catLogin(), std::string("2"));
+    CHECK_EQ(s.palmLogins().size(), size_t(1));
+    s.setPalmLogin("new@b.sk", "pn");  // both share it
+    s.choose(s.savedLibraries[0]);
+    CHECK_EQ(s.catLogin(), std::string("1"));
+    CHECK_EQ(s.email, std::string("new@b.sk"));
+    CHECK_EQ(s.password, std::string("pn"));
+}
+
+TEST(settings_saved_library_from_an_older_version) {
+    kn::Settings s;  // four fields, one Palmknihy account for all
+    s.parse("saved_library=https://a.example.sk\\n\\nx\\n0\nemail=a@b.sk\npassword=pa\n");
+    CHECK_EQ(s.savedLibraries.size(), size_t(1));
+    CHECK_EQ(s.savedLibraries[0].password, std::string("x"));
+    CHECK_EQ(s.savedLibraries[0].palm.email, std::string("a@b.sk"));
+    CHECK_EQ(s.savedLibraries[0].palm.password, std::string("pa"));
 }

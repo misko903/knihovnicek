@@ -27,8 +27,14 @@ void App::buildRows() {
     rows_.clear();
     switch (screen_) {
         case Screen::Main: {
+            std::string searchedIn = catalogLabel(settings_.catUrl);
+            for (const SavedLibrary& l : settings_.savedLibraries)
+                if (l.url == settings_.catUrl) {  // more accounts there: say which one borrows
+                    searchedIn = settings_.chosen().login() + " · " + searchedIn;  // first: a long name gets cut
+                    break;
+                }
             const std::string soon = expiringText(store_, now(), EXPIRING_DAYS);
-            rows_.push_back({T("search"), catalogLabel(settings_.catUrl), [this] { openSearch(); }, Icon::Search});
+            rows_.push_back({T("search"), searchedIn, [this] { openSearch(); }, Icon::Search});
             std::string loansNote = quotaText(quota_);
             if (!soon.empty()) loansNote += (loansNote.empty() ? "" : " · ") + soon;
             if (!settings_.savedLibraries.empty())
@@ -45,7 +51,7 @@ void App::buildRows() {
             break;
         }
         case Screen::Loans: {
-            rows_.push_back({T("loans_refresh"), loansUpdatedText(settings_.loansUpdated),
+            rows_.push_back({T("loans_refresh"), loansProblem_.empty() ? loansUpdatedText(settings_.loansUpdated) : loansProblem_,
                              [this] { refreshLoans(); }, Icon::Update});
             const size_t head = rows_.size();
             auto todo = store_.toDownload(now());
@@ -55,9 +61,11 @@ void App::buildRows() {
                 rows_.push_back({std::string(T("download_all")) + " (" + std::to_string(ids.size()) + ")", "",
                                  [this, ids] { download(ids); }, Icon::Download});
             }
+            const bool accounts = store_.manyAccounts();
             for (Book* b : store_.visible(now())) {
                 long long id = b->palmId;
                 std::string sub = bookStatus(store_, *b, now());
+                if (accounts) sub += " · " + b->account.substr(0, b->account.find('@'));
                 if (!b->authors.empty()) sub += " · " + b->authors;  // the date first: long author lists get cut
                 rows_.push_back({b->title, sub, [this, id] { bookTap(id); },
                                  store_.fileExists(*b) ? Icon::BookFull : Icon::BookEmpty,
@@ -79,9 +87,9 @@ void App::buildRows() {
         }
         case Screen::Settings:
             rows_.push_back({T("email"), settings_.email.empty() ? T("unset") : settings_.email,
-                             [this] { editText(T("email"), &settings_.email, false); }, Icon::Mail});
+                             [this] { editText(T("email"), settings_.email, false, [this](const std::string& v) { setPalmLogin(v, settings_.password); }); }, Icon::Mail});
             rows_.push_back({T("password"), settings_.password.empty() ? T("unset") : "••••••",
-                             [this] { editText(T("password"), &settings_.password, true); }, Icon::Key});
+                             [this] { editText(T("password"), "", true, [this](const std::string& v) { setPalmLogin(settings_.email, v); }); }, Icon::Key});
             {
                 std::string name = catalogName(settings_.catUrl);
                 rows_.push_back({T("cat_url"),
@@ -92,10 +100,10 @@ void App::buildRows() {
                 bool card = settings_.dawinci();
                 if (card)
                     rows_.push_back({T("cat_card"), settings_.catCard.empty() ? T("unset") : settings_.catCard,
-                                     [this] { editText(T("cat_card"), &settings_.catCard, false); }, Icon::Key});
+                                     [this] { editText(T("cat_card"), settings_.catCard, false, [this](const std::string& v) { settings_.catCard = v; }); }, Icon::Key});
                 const char* label = card ? "cat_card_pass" : "cat_pass";
                 rows_.push_back({T(label), settings_.catPassword.empty() ? T("unset") : "••••••",
-                                 [this, label] { editText(T(label), &settings_.catPassword, true); }, Icon::Key});
+                                 [this, label] { editText(T(label), "", true, [this](const std::string& v) { settings_.catPassword = v; }); }, Icon::Key});
             }
             rows_.push_back({T("folder"), settings_.dir, [this] { openFolderBrowser(); }, Icon::Folder});
             rows_.push_back({T("auto_updates"), settings_.autoUpdate ? T("on") : T("off"),
@@ -189,25 +197,18 @@ void App::buildRows() {
             }
             break;
         case Screen::Libraries: {
-            auto library = [this](const std::string& url, bool dawinci, const std::string& sub, Icon icon) {
-                const std::string name = catalogName(url).empty() ? url : catalogName(url);
-                const bool known = !catalogName(url).empty();
-                Row row{name, sub, [this, url, known, dawinci] {
-                            if (url == settings_.catUrl) {
-                                back();
-                                return;
-                            }
-                            screen_ = librariesFrom_;
-                            startPage_ = 0;
-                            pager_.reset();
-                            if (known) saveKnownCatalog(url);
-                            else saveCatalog(url, dawinci);
-                        }, icon, nullptr};
-                row.hold = [this, url, name] {
-                    popupMenu(name, {{1, T("library_forget")}}, lastTapX_, lastTapY_, [this, url](int index) {
+            auto library = [this](const SavedLibrary& l, bool chosen) {
+                const std::string name = catalogName(l.url).empty() ? l.url : catalogName(l.url);
+                std::string sub = chosen ? T("library_chosen") : "";
+                if (!l.login().empty()) sub += (sub.empty() ? "" : " · ") + l.login();
+                Row row{name, sub, [this, l, chosen] {
+                            if (chosen) back();
+                            else chooseAccount(l);
+                        }, chosen ? Icon::Check : Icon::Search, nullptr};
+                row.hold = [this, l, name, chosen] {
+                    popupMenu(name, {{1, T("library_forget")}}, lastTapX_, lastTapY_, [this, l, chosen](int index) {
                         if (index == 1) {
-                            const bool chosen = url == settings_.catUrl;
-                            settings_.forgetLibrary(url);
+                            settings_.forgetLibrary(l);
                             if (chosen) leaveCatalog();
                             saveSettings();
                             appLog("library forgotten");
@@ -218,9 +219,12 @@ void App::buildRows() {
                 };
                 rows_.push_back(row);
             };
-            if (!settings_.catUrl.empty())
-                library(settings_.catUrl, settings_.catDawinci, T("library_chosen"), Icon::Check);
-            for (const SavedLibrary& l : settings_.savedLibraries) library(l.url, l.dawinci, "", Icon::Search);
+            if (!settings_.catUrl.empty()) library(settings_.chosen(), true);
+            for (const SavedLibrary& l : settings_.savedLibraries) library(l, false);
+            // the first account has to be complete, or the second one would take its place
+            if (settings_.hasLogin() && !settings_.catUrl.empty() &&
+                (settings_.searchOnly() || settings_.catWebOnly || settings_.hasCatLogin()))
+                rows_.push_back({T("library_account_add"), "", [this] { addAccount(); }, Icon::Plus});
             rows_.push_back({T("library_add"), "", [this] { chooseCatalog(); }, Icon::Plus});
             break;
         }

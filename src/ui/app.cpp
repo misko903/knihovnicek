@@ -165,6 +165,7 @@ App::App() : store_(diskFs()) {
     std::string text;
     if (readFile(SETTINGS_PATH, text)) settings_.parse(text);
     if (readFile(BOOKS_PATH, text) && !store_.load(text)) appLog("books file broken, starting empty");
+    store_.renameAccount("", settings_.email);
     if (readFile(LATER_PATH, text) && !later_.load(text)) appLog("list for later broken, starting empty");
     loadLibraries();
 }
@@ -295,14 +296,30 @@ void App::keyboard(const char* title, const std::string& init, bool password,
 }
 
 // Keyboard for one setting; an empty or cancelled entry keeps the old value.
-void App::editText(const char* title, std::string* value, bool password) {
-    keyboard(title, password ? "" : *value, password, [this, value](bool ok, const std::string& v) {
+void App::editText(const char* title, const std::string& value, bool password,
+                   std::function<void(const std::string&)> save) {
+    keyboard(title, password ? "" : value, password, [this, save](bool ok, const std::string& v) {
         if (ok && !v.empty()) {
-            *value = v;
+            save(v);
             saveSettings();
         }
         draw();
     });
+}
+
+void App::setPalmLogin(const std::string& email, const std::string& password) {
+    if (email != settings_.email) {
+        store_.renameAccount(settings_.email, email);
+        saveBooks();
+    }
+    settings_.setPalmLogin(email, password);
+    saveSettings();
+}
+
+std::shared_ptr<PalmSession> App::palmSession(const std::string& email) {
+    std::shared_ptr<PalmSession>& s = palmSessions_[email];
+    if (!s) s = std::make_shared<PalmSession>();
+    return s;
 }
 
 void App::askLogin(std::function<void()> then) {
@@ -311,12 +328,10 @@ void App::askLogin(std::function<void()> then) {
             draw();
             return;
         }
-        settings_.email = email;
-        saveSettings();
+        setPalmLogin(email, settings_.password);
         keyboard(T("password"), "", true, [this, then](bool ok2, const std::string& password) {
             if (ok2 && !password.empty()) {
-                settings_.password = password;
-                saveSettings();
+                setPalmLogin(settings_.email, password);
             }
             draw();
             if (ok2 && settings_.hasLogin() && then) then();

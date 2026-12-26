@@ -363,3 +363,37 @@ TEST(format_and_size_of_the_loan_win) {
     CHECK_EQ(t.find(1)->formats, std::string("PDF"));
     CHECK_EQ(t.find(1)->size, 20294828LL);
 }
+
+TEST(loans_of_two_accounts) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", ACTIVE), rent(2, "B", EXPIRED)}, NOW);  // stored before accounts were
+    s.renameAccount("", "a@b.sk");
+    CHECK(!s.manyAccounts());
+    s.deleteBook(2, NOW);
+    s.merge({rent(3, "C", ACTIVE)}, NOW, "b@b.sk");
+    CHECK(s.manyAccounts());
+    CHECK(s.find(2) != nullptr);  // the first account may still list it
+    kn::BookStore t(f.fs());
+    CHECK(t.load(s.save()));
+    CHECK_EQ(t.find(1)->account, std::string("a@b.sk"));
+    CHECK_EQ(t.find(3)->account, std::string("b@b.sk"));
+    CHECK_EQ(t.endTimes("b@b.sk").size(), size_t(1));
+    t.merge({rent(1, "A", ACTIVE)}, NOW, "a@b.sk");
+    CHECK(t.find(2) == nullptr);
+    CHECK(t.find(3) != nullptr);
+}
+
+TEST(a_book_on_loan_in_two_accounts) {
+    FakeFs f;
+    kn::BookStore s(f.fs());
+    s.merge({rent(1, "A", ACTIVE)}, NOW, "a@b.sk");
+    s.merge({rent(1, "A", EXPIRED)}, NOW, "b@b.sk");
+    CHECK_EQ(s.find(1)->account, std::string("a@b.sk"));
+    CHECK_EQ(s.find(1)->endTime, std::string(ACTIVE));
+    kn::BookStore t(f.fs());
+    t.merge({rent(1, "A", EXPIRED)}, NOW, "a@b.sk");
+    t.merge({rent(1, "A", ACTIVE)}, NOW, "b@b.sk");
+    CHECK_EQ(t.find(1)->account, std::string("b@b.sk"));
+    CHECK_EQ(t.toDownload(NOW).size(), size_t(1));
+}

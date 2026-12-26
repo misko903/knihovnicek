@@ -17,11 +17,21 @@ extern const char* const DEFAULT_DIR;     // "/mnt/ext1/Knihovnicek"
 extern const char* const SETTINGS_PATH;   // "/mnt/ext1/system/config/knihovnicek.cfg"
 extern const char* const BOOKS_PATH;      // "/mnt/ext1/system/config/knihovnicek-books.json"
 
-// A library used before the chosen one, with the login that belongs only to it.
+// A reader's account in Palmknihy; the e-mail tells accounts apart.
+struct PalmLogin {
+    std::string email, password;
+    bool complete() const { return !email.empty() && !password.empty(); }
+};
+
+// An account in a library used before the chosen one: the login that belongs only to it, and the Palmknihy account
+// its loans go to. One library may be there more times, with accounts of different readers.
 struct SavedLibrary {
     std::string url, card, password;
     bool dawinci = false;
+    PalmLogin palm;
+    std::string login() const { return card.empty() ? palm.email : card; }  // what tells it from another one there
 };
+bool sameAccount(const SavedLibrary& a, const SavedLibrary& b);
 
 struct Settings {
     std::string email, password, dir = DEFAULT_DIR;
@@ -47,7 +57,16 @@ struct Settings {
     // Another catalogue: the card number and the password (often the birth number) belong to the former library
     // and must not be sent to this one. They are saved for a return, and those saved for this one come back.
     void setCatalog(const std::string& url, bool dawinci = false);
-    void forgetLibrary(const std::string& url);  // the chosen one or a saved one, with its login
+    SavedLibrary chosen() const;                 // the chosen library with its login
+    void choose(SavedLibrary account);           // a saved one, or a new account; the chosen one is saved
+    bool hasAccount(const SavedLibrary& account) const;  // chosen or saved
+    // The chosen one or a saved one, with its login. After the chosen one another account in that library is chosen.
+    void forgetLibrary(SavedLibrary account);
+    // Changes the login of the Palmknihy account in use, also in the saved libraries that share it.
+    void setPalmLogin(const std::string& newEmail, const std::string& newPassword);
+    std::vector<PalmLogin> palmLogins() const;  // complete ones, each once, the one in use first
+    // The one of that account, else the one in use (a loan of an account that is not here any more).
+    PalmLogin palmLogin(const std::string& account) const;
     void forgetLogins();  // Palmknihy and all the libraries; what is chosen stays
     // Takes over what a new list of libraries says about the chosen one; true when something changed.
     bool syncCatalog();

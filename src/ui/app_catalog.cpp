@@ -209,6 +209,71 @@ void App::leaveCatalog() {
     katalog_.reset();      // the system may be another one at the same address
     quota_ = LoanQuota();  // loans of the other library
     pending_.clear();
+    if (!loansProblem_.empty()) loansKnown_ = false;  // may be true only for the account used so far
+}
+
+void App::chooseAccount(const SavedLibrary& account) {
+    screen_ = librariesFrom_;
+    startPage_ = 0;
+    pager_.reset();
+    settings_.choose(account);
+    // the list of libraries may know better now what the library runs on
+    saveCatalog(account.url, catalogName(account.url).empty() ? account.dawinci : catalogDawinci(account.url));
+}
+
+namespace {
+enum AccountStep { ACCOUNT_CARD, ACCOUNT_LIBRARY_PASSWORD, ACCOUNT_EMAIL, ACCOUNT_PALM_PASSWORD, ACCOUNT_DONE };
+}  // namespace
+
+void App::addAccount() {
+    const bool noLogin = settings_.searchOnly() || settings_.catWebOnly;  // the app does not log in there
+    const char* logins = noLogin ? "account_palm_logins" : settings_.dawinci() ? "account_card_logins" : "account_email_logins";
+    dialog(ICON_INFORMATION, Tf("account_info", T(logins)), T("continue"), T("cancel"), nullptr, [this](int button) {
+        draw();
+        if (button != 1) return;
+        auto a = std::make_shared<SavedLibrary>();
+        a->url = settings_.catUrl;
+        a->dawinci = settings_.catDawinci;
+        askAccount(a, ACCOUNT_CARD);
+    });
+}
+
+void App::askAccount(std::shared_ptr<SavedLibrary> a, int step) {
+    const bool noLogin = settings_.searchOnly() || settings_.catWebOnly, card = settings_.dawinci() && !noLogin;
+    if (step == ACCOUNT_CARD && !card) ++step;
+    if (step == ACCOUNT_LIBRARY_PASSWORD && noLogin) ++step;
+    if (step == ACCOUNT_PALM_PASSWORD) {  // two cards may send their loans to one Palmknihy account
+        const PalmLogin known = settings_.palmLogin(a->palm.email);
+        if (toLower(known.email) == toLower(a->palm.email)) {
+            a->palm = known;
+            ++step;
+        }
+        if (settings_.hasAccount(*a)) {
+            info(ICON_WARNING, T("account_exists"));
+            return;
+        }
+    }
+    if (step == ACCOUNT_DONE) {
+        settings_.choose(*a);
+        leaveCatalog();
+        loansKnown_ = false;
+        saveSettings();
+        appLog("account added");
+        draw();
+        info(ICON_INFORMATION, T("account_added"));
+        return;
+    }
+    const char* title = step == ACCOUNT_CARD ? "cat_card"
+                        : step == ACCOUNT_LIBRARY_PASSWORD ? (card ? "cat_card_pass" : "cat_pass")
+                        : step == ACCOUNT_EMAIL ? "email" : "password";
+    const bool secret = step == ACCOUNT_LIBRARY_PASSWORD || step == ACCOUNT_PALM_PASSWORD;
+    keyboard(T(title), "", secret, [this, a, step](bool ok, const std::string& text) {
+        draw();
+        if (!ok || text.empty()) return;
+        (step == ACCOUNT_CARD ? a->card : step == ACCOUNT_LIBRARY_PASSWORD ? a->password
+         : step == ACCOUNT_EMAIL ? a->palm.email : a->palm.password) = text;
+        askAccount(a, step + 1);
+    });
 }
 
 void App::saveCatalog(const std::string& url, bool dawinci) {

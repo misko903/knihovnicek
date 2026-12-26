@@ -95,6 +95,7 @@ bool BookStore::load(const std::string& json) {
         b.catalog = str(item, "catalog");
         b.formats = str(item, "formats");
         b.size = number(item, "size", 0);
+        b.account = str(item, "account");
         books_[b.palmId] = b;
     }
     return true;
@@ -115,6 +116,7 @@ std::string BookStore::save() const {
         cJSON_AddStringToObject(o, "status", statusName(b.status));
         if (!b.formats.empty()) cJSON_AddStringToObject(o, "formats", b.formats.c_str());
         if (b.size > 0) cJSON_AddNumberToObject(o, "size", static_cast<double>(b.size));
+        if (!b.account.empty()) cJSON_AddStringToObject(o, "account", b.account.c_str());
         if (b.workId) {
             cJSON_AddNumberToObject(o, "work_id", static_cast<double>(b.workId));
             cJSON_AddStringToObject(o, "catalog", b.catalog.c_str());
@@ -127,20 +129,24 @@ std::string BookStore::save() const {
     return out;
 }
 
-void BookStore::merge(const std::vector<Rent>& rents, long long now) {
+void BookStore::merge(const std::vector<Rent>& rents, long long now, const std::string& account) {
     // a deleted loan stays as a marker while Palmknihy lists it (also after it expires),
     // so it does not come back as new; once expired and gone from the answer it is forgotten
     for (auto it = books_.begin(); it != books_.end();) {
         long long id = it->first;
         bool listed = std::any_of(rents.begin(), rents.end(), [id](const Rent& r) { return r.palmId == id; });
-        if (it->second.status == Status::Deleted && !listed && isExpired(it->second, now))
+        if (it->second.account == account && it->second.status == Status::Deleted && !listed && isExpired(it->second, now))
             it = books_.erase(it);
         else
             ++it;
     }
     for (const Rent& r : rents) {
         Book& b = books_[r.palmId];
-        long long end = 0;
+        long long end = 0, held = 0;
+        if (b.palmId && b.account != account && parseTime(b.endTime, held) &&
+            (!parseTime(r.endTime, end) || end < held))
+            continue;  // another account has it for longer
+        b.account = account;
         if (isExpired(b, now) && parseTime(r.endTime, end) && end >= now) {
             // borrowed again under the same number: a new loan, to be downloaded like any other
             // (the old file stays until the download replaces it)
@@ -251,10 +257,27 @@ Book* BookStore::forWork(long long workId, const std::string& catalog, const std
     return count == 1 ? titled : nullptr;
 }
 
-std::map<long long, std::string> BookStore::endTimes() const {
+std::map<long long, std::string> BookStore::endTimes(const std::string& account) const {
     std::map<long long, std::string> out;
-    for (const auto& kv : books_) out[kv.first] = kv.second.endTime;
+    for (const auto& kv : books_)
+        if (kv.second.account == account) out[kv.first] = kv.second.endTime;
     return out;
+}
+
+void BookStore::renameAccount(const std::string& from, const std::string& to) {
+    for (auto& kv : books_)
+        if (kv.second.account == from) kv.second.account = to;
+}
+
+bool BookStore::manyAccounts() const {
+    const Book* first = nullptr;
+    for (const auto& kv : books_) {
+        const Book& b = kv.second;
+        if (b.status == Status::Deleted) continue;
+        if (first && first->account != b.account) return true;
+        first = &b;
+    }
+    return false;
 }
 
 void BookStore::markDownloaded(long long palmId, const std::string& filename, const std::string& dir) {
