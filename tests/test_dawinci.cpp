@@ -273,6 +273,13 @@ TEST(dawinci_loan_answer) {
           kn::DwLoan::Unknown);
     CHECK_EQ(m, std::string("Nepodarilo sa vykonať objednávku cez vzdialenú službu"));
     CHECK(kn::classifyDwLoan("alert(\"Požičanie bolo neúspešné\");", m) == kn::DwLoan::Unknown);
+    // what Mestská knižnica v Bratislave really answers (from the log of a reader)
+    CHECK(kn::classifyDwLoan("$('#w').replaceWith('<div>Objednávka prebehla úspešne. V prípade, že v službe Palmknihy "
+                             "nemáte registrované používateľské konto, vytvorte si ho.</div>');", m) == kn::DwLoan::Ok);
+    CHECK(kn::classifyDwLoan("$('#w').replaceWith('<div>Palmknihy.cz Objednávka knihy prostredníctvom služby "
+                             "Palmknihy.cz Tento titul už máte vypožičaný</div>');", m) == kn::DwLoan::Refused);
+    CHECK_EQ(m, std::string("Tento titul už máte vypožičaný"));
+    CHECK(kn::classifyDwLoan("alert(\"Objednávka prebehla neúspešne.\");", m) == kn::DwLoan::Unknown);
     CHECK(kn::classifyDwLoan("", m) == kn::DwLoan::Unknown);
     CHECK_EQ(m, std::string());
 }

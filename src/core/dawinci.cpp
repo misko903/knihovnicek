@@ -350,10 +350,15 @@ DwLoan classifyDwLoan(const std::string& body, std::string& message) {
         }
     }
     std::string low = toLower(message);
-    bool good = contains(low, "úspešne ") || contains(low, "Úspešne ") || contains(low, "úspešnom vypožičaní") || contains(low, "úspešná");
+    bool good = contains(low, "úspešne") || contains(low, "Úspešne") || contains(low, "úspešnom vypožičaní") || contains(low, "úspešná");
     bool bad = contains(low, "neúspešn") || contains(low, "nepodaril") || contains(low, "chyb") ||
                contains(low, "nie je") || contains(low, "nemôže");
     if (good) return bad ? DwLoan::Unknown : DwLoan::Ok;
+    const char* const already = "Tento titul už máte vypožičaný";  // Bratislava, in the window with the terms
+    if (contains(message, already)) {
+        message = already;
+        return DwLoan::Refused;
+    }
     const char* const refusal = "nie je možné uskutočniť";
     if (!contains(low, refusal)) return DwLoan::Unknown;
     // only the reason, without the rest of the window with the terms
