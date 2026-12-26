@@ -2,7 +2,6 @@
 // app_screens.cpp, app_loans.cpp, app_update.cpp, app_catalog.cpp, app_borrow.cpp.
 #include "app.h"
 
-#include <dlfcn.h>
 #include <sys/stat.h>
 
 #include <cstdarg>
@@ -73,38 +72,6 @@ void dialogTrampoline(int button) {
     if (fn) later([fn, button] { fn(button); });
 }
 
-bool containsNoCase(const std::string& s, const char* part) { return toLower(s).find(part) != std::string::npos; }
-
-// A font between regular and bold: the system family's Medium (e.g. Roboto-Medium), any Medium
-// or SemiBold font, else the regular system font.
-std::string mediumFont() {
-    std::string regular = DEFAULTFONT ? DEFAULTFONT : "";
-    std::string family = regular.substr(0, regular.find('-'));
-    std::vector<std::string> names;
-    // EnumFonts is missing from some firmware versions: a direct call makes the loader refuse
-    // to start the application, so it is looked up at run time.
-    using EnumFn = char** (*)();
-    auto enumFonts = reinterpret_cast<EnumFn>(dlsym(RTLD_DEFAULT, "EnumFonts"));
-    if (enumFonts) {
-        if (char** list = enumFonts())
-            for (char** p = list; *p; ++p) names.push_back(*p);
-    } else {
-        for (const char* dir : {"/ebrmain/fonts", "/ebrmain/config/fonts", "/mnt/ext1/system/fonts"})
-            for (const char* f : {"Roboto-Medium", "Roboto-SemiBold"})
-                if (fileExistsOnDisk(std::string(dir) + "/" + f + ".ttf")) names.push_back(f);
-    }
-    for (const char* weight : {"medium", "semibold"}) {
-        for (const auto& n : names)
-            if (containsNoCase(n, weight) && !containsNoCase(n, "italic") && toLower(n).find(toLower(family)) == 0)
-                return n;
-    }
-    for (const char* weight : {"medium", "semibold"}) {
-        for (const auto& n : names)
-            if (containsNoCase(n, weight) && !containsNoCase(n, "italic")) return n;
-    }
-    return regular;
-}
-
 // The buttons for turning pages: 1 forward, -1 back, 0 another button. Some readers have a second pair.
 int pageStep(int key) {
     switch (key) {
@@ -159,10 +126,9 @@ long long now() { return static_cast<long long>(std::time(nullptr)); }
 
 void fonts(int h) {
     if (titleFont) return;
-    std::string medium = mediumFont();
-    appLog("fonts: using %s", medium.c_str());
-    titleFont = OpenFont(medium.c_str(), h / 25, 1);
-    rowFont = OpenFont(medium.c_str(), h / 32, 1);
+    // only the two weights of the reader's own menus: headings are bold, everything else is regular
+    titleFont = OpenFont(DEFAULTFONTB, h / 25, 1);
+    rowFont = OpenFont(DEFAULTFONT, h / 32, 1);
     boldFont = OpenFont(DEFAULTFONTB, h / 32, 1);
     subFont = OpenFont(DEFAULTFONT, h / 40, 1);
 }
