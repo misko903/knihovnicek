@@ -90,6 +90,11 @@ můžete si e-knihu najít a vypůjčit přímo ve čtečce:
    na hlavní obrazovce v seznamu **Na později**; po vypůjčení z něj sama zmizí. Seznam je jen
    ve čtečce (nejvýše 100 knih) a smaže ho **Zapomenout přihlášení**.
 
+**Dva účty v jedné knihovně** (například pro dva členy rodiny): v **Nastavení** ťukněte na řádek s katalogem
+knihovny a pak na **Další účet v této knihovně…**. Mezi účty přepínáte na hlavní obrazovce přes
+**Moje knihovny**; hledá a půjčuje se na ten, který je vybraný. **Moje výpůjčky** ukazují knihy všech účtů
+dohromady a u každé je napsáno, komu patří.
+
 Zobrazují se jen e-knihy, které lze vypůjčit (audioknihy a tištěné knihy ne).
 
 U **Moje výpůjčky**, ve výsledcích hledání a před půjčením aplikace ukáže, kolik e-knih máte
@@ -136,12 +141,13 @@ podepsané i aktualizace aplikace.
 | PocketBook Verse Pro | PB634 | 6.10 |
 | PocketBook Touch HD 3 | PB632 | 6.11 |
 | PocketBook InkPad Color 3 | PB743K3 | 6.10 |
+| PocketBook Verta | PB635 | 6.12 (zatím jen spuštění) |
 
 Na jiných PocketBookách s firmwarem 6.x by měl Knihovníček fungovat také, jen to zatím nikdo
 nepotvrdil. Pokud ho máte na jiné čtečce, napište nám do [Issues](../../issues), zda funguje.
 
 Balíček je jeden pro všechny čtečky, správný program si při startu vybere sám. Sestavení pro čtečky s procesorem
-RK3566 (InkPad One, Verta, PocketBook Q) zatím na skutečné čtečce nikdo nevyzkoušel.
+RK3566 je potvrzené na čtečce Verta, na InkPad One a PocketBook Q ho zatím nikdo nevyzkoušel.
 
 ### Ověřené knihovny
 

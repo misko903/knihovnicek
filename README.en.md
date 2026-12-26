@@ -89,6 +89,11 @@ find and borrow an e-book right on the e-reader:
    **For later** on the main screen; once borrowed, it leaves the list. The list is kept only in the
    reader (100 books at most) and **Forget login** deletes it.
 
+**Two accounts in one library** (for two members of a family, for example): in **Settings** tap the row with the
+library catalogue and then **Another account in this library…**. Switch between the accounts on the main screen in
+**My libraries**; the chosen one is used for searching and borrowing. **My loans** shows the books of all the accounts
+together and says whose each of them is.
+
 Only e-books that can be borrowed are shown (no audiobooks or printed books).
 
 At **My loans**, in the search results and before borrowing, the application shows how many
@@ -134,12 +139,13 @@ the application are signed in the same way.
 | PocketBook Verse Pro | PB634 | 6.10 |
 | PocketBook Touch HD 3 | PB632 | 6.11 |
 | PocketBook InkPad Color 3 | PB743K3 | 6.10 |
+| PocketBook Verta | PB635 | 6.12 (only starting it so far) |
 
 Knihovníček should also work on other PocketBooks with firmware 6.x, but nobody has confirmed it yet.
 If you have it on another e-reader, let us know in [Issues](../../issues) whether it works.
 
-There is one package for all e-readers, it picks the right program when it starts. Nobody has tried the build for
-e-readers with the RK3566 processor (InkPad One, Verta, PocketBook Q) on a real one yet.
+There is one package for all e-readers, it picks the right program when it starts. The build for
+e-readers with the RK3566 processor is confirmed on the Verta; nobody has tried it on the InkPad One or PocketBook Q yet.
 
 ### Verified libraries
 

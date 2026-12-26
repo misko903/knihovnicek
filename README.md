@@ -90,6 +90,11 @@ môžete si e-knihu nájsť a požičať priamo v čítačke:
    na hlavnej obrazovke v zozname **Na neskôr**; po požičaní z neho sama zmizne. Zoznam je len
    v čítačke (najviac 100 kníh) a vymaže ho **Zabudnúť prihlásenie**.
 
+**Dva účty v jednej knižnici** (napríklad pre dvoch členov rodiny): v **Nastaveniach** ťuknite na
+**Mestská knižnica – katalóg** a potom na **Ďalší účet v tejto knižnici…**. Medzi účtami prepínate na hlavnej
+obrazovke cez **Moje knižnice**; hľadá a požičiava sa na ten, ktorý je vybraný. **Moje výpožičky** ukazujú
+knihy všetkých účtov spolu a pri každej je napísané, komu patrí.
+
 Zobrazujú sa len e-knihy, ktoré sa dajú požičať (audioknihy a tlačené knihy nie).
 
 Pri **Moje výpožičky**, vo výsledkoch hľadania a pred požičaním aplikácia ukáže, koľko e-kníh máte
@@ -135,12 +140,13 @@ podpísané aj aktualizácie aplikácie.
 | PocketBook Verse Pro | PB634 | 6.10 |
 | PocketBook Touch HD 3 | PB632 | 6.11 |
 | PocketBook InkPad Color 3 | PB743K3 | 6.10 |
+| PocketBook Verta | PB635 | 6.12 (zatiaľ len spustenie) |
 
 Na iných PocketBookoch s firmvérom 6.x by mal Knihovníček fungovať tiež, len to zatiaľ nikto
 nepotvrdil. Ak ho máte na inej čítačke, napíšte nám do [Issues](../../issues), či funguje.
 
 Balík je jeden pre všetky čítačky, správny program si pri štarte vyberie sám. Zostavenie pre čítačky s procesorom
-RK3566 (InkPad One, Verta, PocketBook Q) zatiaľ na skutočnej čítačke nikto nevyskúšal.
+RK3566 je potvrdené na čítačke Verta, na InkPad One a PocketBook Q ho zatiaľ nikto nevyskúšal.
 
 ### Overené knižnice
 
