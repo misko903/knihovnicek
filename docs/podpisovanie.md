@@ -48,6 +48,7 @@ Súbory `.key` a heslá nikomu neposielajte a nedávajte ich do repozitára.
 
    Skript ukáže zmeny od poslednej verzie, overí súbory, trikrát si vypýta heslo ku kľúču (program
    pre Allwinner, program pre RK3566 a zip), nahrá podpisy a po potvrdení verziu zverejní.
+   Do popisu verzie pritom doplní vetu, že na inštaláciu stačí zip.
    Nepodpisujte zmeny, ktoré nepoznáte.
 
 Koncept nezverejňujte ručne na GitHube: čítačky by nepodpísanú verziu ponúkli a odmietli.

@@ -14,6 +14,15 @@ $repo = 'misko903/knihovnicek'
 $root = Split-Path $PSScriptRoot
 function Stop-Signing([string]$why) { Write-Host "ZASTAVENÉ: $why" -ForegroundColor Red; exit 1 }
 
+# People see all the files of a release; this tells them which one is for them. It goes before the part GitHub generates.
+function Add-InstallNote([string]$notes) {
+    $note = 'Na inštaláciu stiahnite len `knihovnicek-pocketbook.zip`, ostatné súbory používa aplikácia sama.'
+    if ($notes.Contains($note)) { return $notes }
+    $generated = [regex]::Match($notes, "(?m)^(## What's Changed|\*\*Full Changelog\*\*)")
+    $at = $generated.Success ? $generated.Index : $notes.Length
+    return ($notes.Substring(0, $at).TrimEnd() + "`n`n$note`n`n" + $notes.Substring($at)).Trim() + "`n"
+}
+
 foreach ($tool in 'git', 'gh', 'minisign') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { Stop-Signing "chýba program $tool" }
 }
@@ -72,7 +81,14 @@ try {
     if ((Read-Host "`nPodpisy sú nahraté. Zverejniť $Version pre všetkých? Napíš ano") -notin 'ano', 'áno') {
         Write-Host 'Nezverejnené, ostáva ako koncept.'; exit 0
     }
-    gh release edit $Version -R $repo --draft=false --latest
+    $encoding = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)  # else the accents from gh would be spoilt
+        $notes = (gh release view $Version -R $repo --json body | ConvertFrom-Json).body
+    } finally { [Console]::OutputEncoding = $encoding }
+    $notesFile = Join-Path $dir 'notes.md'
+    [IO.File]::WriteAllText($notesFile, (Add-InstallNote $notes))
+    gh release edit $Version -R $repo --draft=false --latest --notes-file $notesFile
     Write-Host "Verzia $Version je zverejnená." -ForegroundColor Green
 } finally {
     Remove-Item -Recurse -Force $dir
