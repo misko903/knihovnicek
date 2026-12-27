@@ -48,40 +48,33 @@ if ((Read-Host "`nPoznáš všetky tieto zmeny aj oba kľúče? Napíš ano") -n
 $dir = Join-Path ([IO.Path]::GetTempPath()) "knihovnicek-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory $dir | Out-Null
 try {
-    # the zip for every reader; the programs alone only while release.yml still adds them for versions up to 0.8.2
-    $programs = 'knihovnicek', 'knihovnicek-rk3566'  # for Allwinner and for RK3566
-    $files = @('knihovnicek-pocketbook.zip') + @($programs | ForEach-Object { "$_.bin" } | Where-Object { $_ -in $release.assets.name })
-    foreach ($f in $files) { gh release download $Version -R $repo -p $f -D $dir }
+    $file = 'knihovnicek-pocketbook.zip'  # one for every reader
+    $path = Join-Path $dir $file
+    gh release download $Version -R $repo -p $file -D $dir
 
-    # both programs in the zip are this version, and the ones outside it are the same
-    Expand-Archive (Join-Path $dir 'knihovnicek-pocketbook.zip') (Join-Path $dir 'zip')
-    foreach ($p in $programs) {
+    # both programs in it are this version
+    Expand-Archive $path (Join-Path $dir 'zip')
+    foreach ($p in 'knihovnicek', 'knihovnicek-rk3566') {  # for Allwinner and for RK3566
         $inZip = Join-Path $dir "zip/applications/knihovnicek/$p"
         if (-not (Test-Path $inZip)) { Stop-Signing "v zipe chýba program $p" }
         $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($inZip))
         if (-not $text.Contains("$Version`0")) { Stop-Signing "v programe $p nie je verzia $Version" }
-        if ("$p.bin" -in $files -and (Get-FileHash (Join-Path $dir "$p.bin")).Hash -ne (Get-FileHash $inZip).Hash) {
-            Stop-Signing "program v zipe je iný ako $p.bin"
-        }
     }
 
-    foreach ($f in $files) {
-        $path = Join-Path $dir $f
-        Write-Host "`nPodpisujem $f, minisign si vypýta heslo ku kľúču:" -ForegroundColor Cyan
-        minisign -S -s $Key -t "$f $Version" -x "$path.minisig" -m $path
-        # check it the way the reader does: one of the two keys, pre-hashed, the exact comment
-        $lines = Get-Content "$path.minisig"
-        $algorithm = [Text.Encoding]::ASCII.GetString([Convert]::FromBase64String($lines[1]), 0, 2)
-        if ($algorithm -cne 'ED') { Stop-Signing 'iný formát podpisu: kľúč treba vytvoriť s voľbou -E (docs/podpisovanie.md)' }
-        if ($lines[2] -cne "trusted comment: $f $Version") { Stop-Signing 'nesedí podpísaná poznámka' }
-        $valid = $false
-        foreach ($k in $keys) {
-            try { minisign -V -H -q -P $k -x "$path.minisig" -m $path; $valid = $true; break } catch { }
-        }
-        if (-not $valid) { Stop-Signing 'podpis nesedí so žiadnym kľúčom v aplikácii' }
+    Write-Host "`nPodpisujem $file, minisign si vypýta heslo ku kľúču:" -ForegroundColor Cyan
+    minisign -S -s $Key -t "$file $Version" -x "$path.minisig" -m $path
+    # check it the way the reader does: one of the two keys, pre-hashed, the exact comment
+    $lines = Get-Content "$path.minisig"
+    $algorithm = [Text.Encoding]::ASCII.GetString([Convert]::FromBase64String($lines[1]), 0, 2)
+    if ($algorithm -cne 'ED') { Stop-Signing 'iný formát podpisu: kľúč treba vytvoriť s voľbou -E (docs/podpisovanie.md)' }
+    if ($lines[2] -cne "trusted comment: $file $Version") { Stop-Signing 'nesedí podpísaná poznámka' }
+    $valid = $false
+    foreach ($k in $keys) {
+        try { minisign -V -H -q -P $k -x "$path.minisig" -m $path; $valid = $true; break } catch { }
     }
-    gh release upload $Version -R $repo @($files | ForEach-Object { Join-Path $dir "$_.minisig" }) --clobber
-    if ((Read-Host "`nPodpisy sú nahraté. Zverejniť $Version pre všetkých? Napíš ano") -notin 'ano', 'áno') {
+    if (-not $valid) { Stop-Signing 'podpis nesedí so žiadnym kľúčom v aplikácii' }
+    gh release upload $Version -R $repo "$path.minisig" --clobber
+    if ((Read-Host "`nPodpis je nahratý. Zverejniť $Version pre všetkých? Napíš ano") -notin 'ano', 'áno') {
         Write-Host 'Nezverejnené, ostáva ako koncept.'; exit 0
     }
     $encoding = [Console]::OutputEncoding
