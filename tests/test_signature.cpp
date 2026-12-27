@@ -75,6 +75,6 @@ TEST(signature_broken_file) {
 }
 
 TEST(update_signature_rules) {
-    CHECK_EQ(kn::updateComment("v0.5.0"), COMMENT);
+    CHECK_EQ(kn::updateComment("v0.5.0"), std::string("knihovnicek-pocketbook.zip v0.5.0"));
     for (const std::string& k : kn::updateKeys()) CHECK_EQ(k.size(), static_cast<size_t>(56));
 }

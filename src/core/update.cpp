@@ -5,19 +5,20 @@
 #include <vector>
 
 #include "cJSON.h"
+#include "miniz.h"
 
-// The program for the readers with RK3566 lies next to the one for Allwinner, in the release and in the reader.
+// The program for the readers with RK3566 lies next to the one for Allwinner, in the package and in the reader.
 #ifdef KN_RK3566
 #define KN_PROGRAM "knihovnicek-rk3566"
 #else
-#define KN_PROGRAM "knihovnicek"  // the name every released version looks for
+#define KN_PROGRAM "knihovnicek"
 #endif
 
 namespace kn {
 
 const char* const UPDATE_API = "https://api.github.com/repos/misko903/knihovnicek/releases/latest";
-const char* const UPDATE_ASSET = KN_PROGRAM ".bin";  // GitHub does not allow ".app" assets
-const char* const UPDATE_SIGNATURE = KN_PROGRAM ".bin.minisig";
+const char* const UPDATE_ASSET = "knihovnicek-pocketbook.zip";
+const char* const UPDATE_SIGNATURE = "knihovnicek-pocketbook.zip.minisig";
 const char* const APP_PATH = "/mnt/ext1/applications/knihovnicek.app";
 const char* const PROGRAM_PATH = "/mnt/ext1/applications/knihovnicek/" KN_PROGRAM;
 const char* const BACKUP_PATH = "/mnt/ext1/applications/knihovnicek/" KN_PROGRAM ".old";
@@ -214,6 +215,26 @@ std::vector<std::string> updateKeys() {
 std::string updateComment(const std::string& version) { return std::string(UPDATE_ASSET) + " " + version; }
 
 bool updateDue(long long lastCheck, long long now) { return lastCheck > now || now - lastCheck >= 86400; }
+
+bool programFromPackage(const std::string& zip, std::string& program) {
+    const mz_uint64 MAX_PROGRAM = 32 * 1024 * 1024;
+    program.clear();
+    mz_zip_archive z;
+    mz_zip_zero_struct(&z);
+    if (!mz_zip_reader_init_mem(&z, zip.data(), zip.size(), 0)) return false;
+    const int i = mz_zip_reader_locate_file(&z, "applications/knihovnicek/" KN_PROGRAM, nullptr,
+                                            MZ_ZIP_FLAG_CASE_SENSITIVE);
+    mz_zip_archive_file_stat st;
+    bool ok = i >= 0 && mz_zip_reader_file_stat(&z, static_cast<mz_uint>(i), &st) && st.m_uncomp_size > 0 &&
+              st.m_uncomp_size <= MAX_PROGRAM;
+    if (ok) {
+        program.assign(static_cast<size_t>(st.m_uncomp_size), '\0');
+        ok = mz_zip_reader_extract_to_mem(&z, static_cast<mz_uint>(i), &program[0], program.size(), 0);  // checks CRC-32
+    }
+    mz_zip_reader_end(&z);
+    if (!ok) program.clear();
+    return ok;
+}
 
 bool isProgramFile(const std::string& head) {
     return head.size() >= 4 && head.compare(0, 4, std::string("\x7f" "ELF", 4)) == 0;

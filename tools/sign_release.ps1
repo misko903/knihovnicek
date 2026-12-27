@@ -48,18 +48,21 @@ if ((Read-Host "`nPoznáš všetky tieto zmeny aj oba kľúče? Napíš ano") -n
 $dir = Join-Path ([IO.Path]::GetTempPath()) "knihovnicek-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory $dir | Out-Null
 try {
-    $programs = 'knihovnicek.bin', 'knihovnicek-rk3566.bin'  # for Allwinner and for RK3566
-    $files = $programs + 'knihovnicek-pocketbook.zip'
+    # the zip for every reader; the programs alone only while release.yml still adds them for versions up to 0.8.2
+    $programs = 'knihovnicek', 'knihovnicek-rk3566'  # for Allwinner and for RK3566
+    $files = @('knihovnicek-pocketbook.zip') + @($programs | ForEach-Object { "$_.bin" } | Where-Object { $_ -in $release.assets.name })
     foreach ($f in $files) { gh release download $Version -R $repo -p $f -D $dir }
 
-    # the programs for the updates are the ones in the zip, and they are this version
+    # both programs in the zip are this version, and the ones outside it are the same
     Expand-Archive (Join-Path $dir 'knihovnicek-pocketbook.zip') (Join-Path $dir 'zip')
-    foreach ($f in $programs) {
-        $bin = Join-Path $dir $f
-        $inZip = Join-Path $dir "zip/applications/knihovnicek/$([IO.Path]::GetFileNameWithoutExtension($f))"
-        if ((Get-FileHash $bin).Hash -ne (Get-FileHash $inZip).Hash) { Stop-Signing "program v zipe je iný ako $f" }
-        $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($bin))
-        if (-not $text.Contains("$Version`0")) { Stop-Signing "v súbore $f nie je verzia $Version" }
+    foreach ($p in $programs) {
+        $inZip = Join-Path $dir "zip/applications/knihovnicek/$p"
+        if (-not (Test-Path $inZip)) { Stop-Signing "v zipe chýba program $p" }
+        $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($inZip))
+        if (-not $text.Contains("$Version`0")) { Stop-Signing "v programe $p nie je verzia $Version" }
+        if ("$p.bin" -in $files -and (Get-FileHash (Join-Path $dir "$p.bin")).Hash -ne (Get-FileHash $inZip).Hash) {
+            Stop-Signing "program v zipe je iný ako $p.bin"
+        }
     }
 
     foreach ($f in $files) {

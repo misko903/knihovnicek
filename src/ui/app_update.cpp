@@ -214,9 +214,9 @@ void App::offerUpdate(const Release& rel) {
            });
 }
 
-// Downloads the new program next to the running one, checks it is a program signed by the author, and replaces
-// the running file (Linux keeps the old one open until the application exits). The old program
-// stays as a backup until the new one confirms its first start (finishUpdate, LAUNCHER_SCRIPT).
+// Downloads the package next to the running program, checks it is signed by the author, takes the program for
+// this reader out of it and replaces the running file (Linux keeps the old one open until the application
+// exits). The old program stays as a backup until the new one confirms its first start (finishUpdate, LAUNCHER_SCRIPT).
 void App::installUpdate(const Release& rel) {
     if (!online()) return;
     if (rel.sha256.empty()) appLog("update: GitHub states no SHA-256");
@@ -224,7 +224,7 @@ void App::installUpdate(const Release& rel) {
         [rel](Task& t, std::string& err) {
             Http http;
             http.setCancel(&t.cancel);
-            // the signature first: without it there is no reason to download the program
+            // the signature first: without it there is no reason to download the package
             HttpResponse signature;
             if (rel.signatureUrl.empty()) {
                 appLog("update: %s is not signed", rel.version.c_str());
@@ -237,20 +237,29 @@ void App::installUpdate(const Release& rel) {
                 return false;
             }
             http.setProgress(&t.now, &t.total);
-            std::string tmp = std::string(PROGRAM_PATH) + ".new";
-            if (!http.fetchFile(rel.url, tmp, 300, err)) return false;
-            std::string program;
-            readFile(tmp, program);
-            if (!looksLikeApp(program.substr(0, 16), static_cast<long long>(program.size())) ||
-                (!rel.sha256.empty() && sha256Hex(program) != rel.sha256)) {
-                std::remove(tmp.c_str());
+            const std::string tmp = std::string(PROGRAM_PATH) + ".new", zip = std::string(PROGRAM_PATH) + ".zip";
+            if (!http.fetchFile(rel.url, zip, 300, err)) return false;
+            std::string package, program;
+            const bool read = readFile(zip, package);
+            std::remove(zip.c_str());
+            if (!read || (!rel.sha256.empty() && sha256Hex(package) != rel.sha256)) {
                 err = "invalid download";
                 return false;
             }
-            if (!verifyMinisign(program, signature.body, updateKeys(), updateComment(rel.version))) {
+            // nothing is unpacked before the signature is checked
+            if (!verifyMinisign(package, signature.body, updateKeys(), updateComment(rel.version))) {
                 appLog("update: the signature of %s is not valid", rel.version.c_str());
-                std::remove(tmp.c_str());
                 err = "bad signature";
+                return false;
+            }
+            if (!programFromPackage(package, program) ||
+                !looksLikeApp(program.substr(0, 16), static_cast<long long>(program.size()))) {
+                appLog("update: the package of %s has no program for this reader", rel.version.c_str());
+                err = "invalid download";
+                return false;
+            }
+            if (!writeFileAtomic(tmp, program)) {
+                err = std::string("write failed: ") + std::strerror(errno);
                 return false;
             }
             chmod(tmp.c_str(), 0755);

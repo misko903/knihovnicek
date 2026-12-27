@@ -6,6 +6,15 @@
 
 #include "update.h"
 
+namespace {
+std::string readFixture(const char* path) {
+    std::ifstream in(path, std::ios::binary);
+    std::stringstream s;
+    s << in.rdbuf();
+    return s.str();
+}
+}  // namespace
+
 TEST(update_is_newer) {
     CHECK(kn::isNewer("v0.2.0", "v0.1.0"));
     CHECK(kn::isNewer("0.1.1", "v0.1.0"));
@@ -43,16 +52,34 @@ TEST(update_dev_build_is_not_updatable) {
 TEST(update_parse_release) {
     kn::Release r;
     std::string err;
-    CHECK(kn::parseRelease(R"({"tag_name":"v0.2.0","assets":[
-        {"name":"knihovnicek-pocketbook.zip","browser_download_url":"https://x/zip"},
-        {"name":"knihovnicek-rk3566.bin","browser_download_url":"https://x/rk"},
-        {"name":"knihovnicek-rk3566.bin.minisig","browser_download_url":"https://x/rksig"},
-        {"name":"knihovnicek.bin.minisig","browser_download_url":"https://x/sig"},
-        {"name":"knihovnicek.bin","browser_download_url":"https://x/app"}]})",
+    CHECK(kn::parseRelease(R"({"tag_name":"v0.9.0","assets":[
+        {"name":"knihovnicek.bin","browser_download_url":"https://x/app"},
+        {"name":"knihovnicek.bin.minisig","browser_download_url":"https://x/appsig"},
+        {"name":"knihovnicek-pocketbook.zip.minisig","browser_download_url":"https://x/sig"},
+        {"name":"knihovnicek-pocketbook.zip","browser_download_url":"https://x/zip"}]})",
                            r, err));
-    CHECK_EQ(r.version, std::string("v0.2.0"));
+    CHECK_EQ(r.version, std::string("v0.9.0"));
     CHECK_EQ(r.signatureUrl, std::string("https://x/sig"));
-    CHECK_EQ(r.url, std::string("https://x/app"));
+    CHECK_EQ(r.url, std::string("https://x/zip"));
+    CHECK_EQ(kn::updateComment("v0.9.0"), std::string("knihovnicek-pocketbook.zip v0.9.0"));
+}
+
+TEST(update_program_of_the_package) {
+    const std::string zip = readFixture("tests/fixtures/update/package.zip");
+    std::string program, expected;
+    for (int i = 0; i < 50; ++i) expected += "allwinner ";
+    CHECK(kn::programFromPackage(zip, program));
+    CHECK_EQ(program, expected);
+
+    // damaged packages
+    CHECK(!kn::programFromPackage("", program));
+    CHECK(program.empty());
+    CHECK(!kn::programFromPackage("<html>error</html>", program));
+    CHECK(!kn::programFromPackage(zip.substr(0, zip.size() / 2), program));
+    std::string bad = zip;
+    bad[bad.find("applications/knihovnicek/knihovnicek") + 40] ^= 0x55;  // in the compressed program
+    CHECK(!kn::programFromPackage(bad, program));
+    CHECK(program.empty());
 }
 
 TEST(update_release_notes) {
@@ -96,7 +123,7 @@ TEST(update_release_notes) {
 TEST(update_release_without_app_asset) {
     kn::Release r;
     std::string err;
-    CHECK(kn::parseRelease(R"({"tag_name":"v0.1.0","assets":[{"name":"knihovnicek-pocketbook.zip"}]})", r, err));
+    CHECK(kn::parseRelease(R"({"tag_name":"v0.1.0","assets":[{"name":"knihovnicek.bin","browser_download_url":"https://x/app"}]})", r, err));
     CHECK(r.url.empty());
     CHECK(r.signatureUrl.empty());
 }
@@ -140,7 +167,7 @@ TEST(update_release_digest) {
     auto sha = [](const std::string& digest) {
         kn::Release r;
         std::string err;
-        CHECK(kn::parseRelease("{\"tag_name\":\"v1\",\"assets\":[{\"name\":\"knihovnicek.bin\","
+        CHECK(kn::parseRelease("{\"tag_name\":\"v1\",\"assets\":[{\"name\":\"knihovnicek-pocketbook.zip\","
                                "\"browser_download_url\":\"https://x/app\",\"digest\":" + digest + "}]}", r, err));
         CHECK_EQ(r.url, std::string("https://x/app"));
         return r.sha256;

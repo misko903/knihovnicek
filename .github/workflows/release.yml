@@ -35,8 +35,9 @@ jobs:
       - name: Zip
         run: |
           (cd dist && zip -r ../knihovnicek-pocketbook.zip applications)
-          # the programs alone, for the self-update (knihovnicek.app is the launcher script);
-          # knihovnicek.bin is the one for Allwinner, all versions up to 0.7.0 look for it
+          # The zip is for every reader, for people and for the self-update. The programs alone are only for the
+          # self-update of versions up to 0.8.2, which look for them (Allwinner, RK3566): when they are dropped
+          # here and in "files", those versions no longer find an update. Nothing else needs them.
           cp dist/applications/knihovnicek/knihovnicek knihovnicek.bin
           cp dist/applications/knihovnicek/knihovnicek-rk3566 knihovnicek-rk3566.bin
       # A draft: nobody sees it until tools/sign_release.ps1 adds the signatures and publishes it.
