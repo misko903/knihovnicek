@@ -1011,6 +1011,7 @@ by **Tomáš Halman** ([@thalman](https://github.com/thalman)), via the fork
 
 Icons: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Pictogrammers,
 Apache 2.0, see `third_party/MDI-LICENSE`). JSON: [cJSON](https://github.com/DaveGamble/cJSON) (MIT).
+Unpacking of updates: [miniz](https://github.com/richgel999/miniz) (MIT).
 Signature verification: [Monocypher](https://monocypher.org) (CC0).
 
 Town coats of arms: [Wikimedia Commons](https://commons.wikimedia.org) (mostly public domain; those of Uherské Hradiště and [Český Krumlov](https://commons.wikimedia.org/wiki/File:CZ_%C4%8Cesk%C3%BD_Krumlov_COA.svg) [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).

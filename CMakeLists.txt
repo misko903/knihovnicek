@@ -24,8 +24,10 @@ else()
     add_test(NAME ktests COMMAND ktests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
     # the files of an update are other ones on the readers with RK3566
     add_executable(ktests-rk3566 tests/rk3566/test_update_rk3566.cpp tests/test_main.cpp src/core/update.cpp
-        third_party/cjson/cJSON.c)
-    target_include_directories(ktests-rk3566 PRIVATE src/core third_party/cjson)
-    target_compile_definitions(ktests-rk3566 PRIVATE KN_RK3566)
+        third_party/cjson/cJSON.c third_party/miniz/miniz.c third_party/miniz/miniz_tinfl.c
+        third_party/miniz/miniz_zip.c)
+    target_include_directories(ktests-rk3566 PRIVATE src/core third_party/cjson third_party/miniz)
+    target_compile_definitions(ktests-rk3566 PRIVATE KN_RK3566 MINIZ_NO_DEFLATE_APIS
+        MINIZ_NO_ZLIB_COMPATIBLE_NAMES)
     add_test(NAME ktests-rk3566 COMMAND ktests-rk3566 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endif()

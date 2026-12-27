@@ -14,6 +14,15 @@ $repo = 'misko903/knihovnicek'
 $root = Split-Path $PSScriptRoot
 function Stop-Signing([string]$why) { Write-Host "ZASTAVENÉ: $why" -ForegroundColor Red; exit 1 }
 
+# People see all the files of a release; this tells them which one is for them. It goes before the part GitHub generates.
+function Add-InstallNote([string]$notes) {
+    $note = 'Na inštaláciu stiahnite len `knihovnicek-pocketbook.zip`, ostatné súbory používa aplikácia sama.'
+    if ($notes.Contains($note)) { return $notes }
+    $generated = [regex]::Match($notes, "(?m)^(## What's Changed|\*\*Full Changelog\*\*)")
+    $at = $generated.Success ? $generated.Index : $notes.Length
+    return ($notes.Substring(0, $at).TrimEnd() + "`n`n$note`n`n" + $notes.Substring($at)).Trim() + "`n"
+}
+
 foreach ($tool in 'git', 'gh', 'minisign') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) { Stop-Signing "chýba program $tool" }
 }
@@ -39,18 +48,21 @@ if ((Read-Host "`nPoznáš všetky tieto zmeny aj oba kľúče? Napíš ano") -n
 $dir = Join-Path ([IO.Path]::GetTempPath()) "knihovnicek-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory $dir | Out-Null
 try {
-    $programs = 'knihovnicek.bin', 'knihovnicek-rk3566.bin'  # for Allwinner and for RK3566
-    $files = $programs + 'knihovnicek-pocketbook.zip'
+    # the zip for every reader; the programs alone only while release.yml still adds them for versions up to 0.8.2
+    $programs = 'knihovnicek', 'knihovnicek-rk3566'  # for Allwinner and for RK3566
+    $files = @('knihovnicek-pocketbook.zip') + @($programs | ForEach-Object { "$_.bin" } | Where-Object { $_ -in $release.assets.name })
     foreach ($f in $files) { gh release download $Version -R $repo -p $f -D $dir }
 
-    # the programs for the updates are the ones in the zip, and they are this version
+    # both programs in the zip are this version, and the ones outside it are the same
     Expand-Archive (Join-Path $dir 'knihovnicek-pocketbook.zip') (Join-Path $dir 'zip')
-    foreach ($f in $programs) {
-        $bin = Join-Path $dir $f
-        $inZip = Join-Path $dir "zip/applications/knihovnicek/$([IO.Path]::GetFileNameWithoutExtension($f))"
-        if ((Get-FileHash $bin).Hash -ne (Get-FileHash $inZip).Hash) { Stop-Signing "program v zipe je iný ako $f" }
-        $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($bin))
-        if (-not $text.Contains("$Version`0")) { Stop-Signing "v súbore $f nie je verzia $Version" }
+    foreach ($p in $programs) {
+        $inZip = Join-Path $dir "zip/applications/knihovnicek/$p"
+        if (-not (Test-Path $inZip)) { Stop-Signing "v zipe chýba program $p" }
+        $text = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($inZip))
+        if (-not $text.Contains("$Version`0")) { Stop-Signing "v programe $p nie je verzia $Version" }
+        if ("$p.bin" -in $files -and (Get-FileHash (Join-Path $dir "$p.bin")).Hash -ne (Get-FileHash $inZip).Hash) {
+            Stop-Signing "program v zipe je iný ako $p.bin"
+        }
     }
 
     foreach ($f in $files) {
@@ -72,7 +84,14 @@ try {
     if ((Read-Host "`nPodpisy sú nahraté. Zverejniť $Version pre všetkých? Napíš ano") -notin 'ano', 'áno') {
         Write-Host 'Nezverejnené, ostáva ako koncept.'; exit 0
     }
-    gh release edit $Version -R $repo --draft=false --latest
+    $encoding = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)  # else the accents from gh would be spoilt
+        $notes = (gh release view $Version -R $repo --json body | ConvertFrom-Json).body
+    } finally { [Console]::OutputEncoding = $encoding }
+    $notesFile = Join-Path $dir 'notes.md'
+    [IO.File]::WriteAllText($notesFile, (Add-InstallNote $notes))
+    gh release edit $Version -R $repo --draft=false --latest --notes-file $notesFile
     Write-Host "Verzia $Version je zverejnená." -ForegroundColor Green
 } finally {
     Remove-Item -Recurse -Force $dir
