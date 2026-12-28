@@ -9,6 +9,13 @@ a majte ich v čítačke na jedno ťuknutie – bez počítača, bez kábla, bez
 preposielania súborov. Výpožičky sa stiahnu do čítačky a otvárajú sa v bežnej
 čítačke PocketBooku.
 
+> [!TIP]
+> ### 🛒 Knihovníček nájdete aj v PB Community Market
+> [**PB Community Market**](https://github.com/misko903/pocketbook-market#po-slovensky) je neoficiálny market appiek pre čítačky PocketBook. Knihovníček
+> a ďalšie appky z neho nainštalujete aj aktualizujete **priamo v čítačke**; počítač treba len raz, na inštaláciu marketu.
+>
+> [**⬇ Stiahnuť market**](https://github.com/misko903/pocketbook-market/releases/latest/download/market-pocketbook.zip) · [Všetky appky na webe](https://misko903.github.io/pocketbook-market/)
+
 Knihovníček je samostatná aplikácia pre čítačky **PocketBook** (firmvér 6.x).
 Nepotrebuje KOReader, server ani počítač: s Palmknihy komunikuje priamo z čítačky.
 Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://github.com/misko903/knihovnicek.koplugin). Plugin funguje aj na **Kindle** s jailbreakom a nainštalovaným KOReaderom – samostatná aplikácia pre Kindle nie je potrebná.
@@ -31,6 +38,10 @@ Načítavanie, hľadanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie j
 češtine a angličtine podľa jazyka čítačky.
 
 ## Inštalácia
+
+**Cez market:** nainštalujte si [PB Community Market](https://github.com/misko903/pocketbook-market#po-slovensky), nájdite v ňom **Knihovníček** a nainštalujte ho ťuknutím.
+
+**Bez marketu, cez počítač:**
 
 1. Stiahnite `knihovnicek-pocketbook.zip` z [Releases](../../releases).
 2. Pripojte čítačku k počítaču cez USB a obsah zipu rozbaľte do **koreňa**
