@@ -9,6 +9,13 @@ them on your e-reader with a single tap – no computer, no cable, no copying
 files around. Loans are downloaded to the e-reader and open in PocketBook's
 own reader.
 
+> [!TIP]
+> ### 🛒 Knihovníček is also in the PB Community Market
+> [**PB Community Market**](https://github.com/misko903/pocketbook-market) is an unofficial market of apps for PocketBook e-readers. It installs and updates
+> Knihovníček and other apps **right on the e-reader**; you need a computer only once, to install the market.
+>
+> [**⬇ Download the market**](https://github.com/misko903/pocketbook-market/releases/latest/download/market-pocketbook.zip) · [All the apps on the web](https://misko903.github.io/pocketbook-market/)
+
 Knihovníček is a standalone application for **PocketBook** e-readers (firmware 6.x).
 It needs no KOReader, server or computer: it talks to Palmknihy directly from the e-reader.
 If you use KOReader, there is also the [Knihovníček plugin for KOReader](https://github.com/misko903/knihovnicek.koplugin). The plugin also works on a jailbroken **Kindle** with KOReader installed, so there is no separate Kindle app.
@@ -31,6 +38,10 @@ Loading, searching and downloading can be cancelled at any time. The interface i
 Slovak, Czech and English, following the language of the e-reader.
 
 ## Installation
+
+**Through the market:** install [PB Community Market](https://github.com/misko903/pocketbook-market), find **Knihovníček** in it and tap to install it.
+
+**Without the market, using a computer:**
 
 1. Download `knihovnicek-pocketbook.zip` from [Releases](../../releases).
 2. Connect the e-reader over USB and unzip the archive into the **root** of
