@@ -46,16 +46,15 @@ Súbory `.key` a heslá nikomu neposielajte a nedávajte ich do repozitára.
    pwsh tools/sign_release.ps1 v0.4.0
    ```
 
-   Skript ukáže zmeny od poslednej verzie, overí súbory, pri každom si vypýta heslo ku kľúču,
-   nahrá podpisy a po potvrdení verziu zverejní.
+   Skript ukáže zmeny od poslednej verzie, overí zip, raz si vypýta heslo ku kľúču,
+   nahrá podpis a po potvrdení verziu zverejní.
    Do popisu verzie pritom doplní vetu, že na inštaláciu stačí zip.
    Nepodpisujte zmeny, ktoré nepoznáte.
 
 Vydáva sa jeden `knihovnicek-pocketbook.zip` pre všetky čítačky. Sú v ňom programy pre oba procesory
-(Allwinner aj RK3566) a aplikácia si z neho pri aktualizácii vyberie ten svoj. Samostatné
-`knihovnicek.bin` a `knihovnicek-rk3566.bin` potrebujú len verzie do 0.8.2, ktoré zip ešte
-rozbaliť nevedia. Keď sa prestanú prikladať, tieto verzie už aktualizáciu nenájdu a treba ich
-aktualizovať ručne cez USB.
+(Allwinner aj RK3566) a aplikácia si z neho pri aktualizácii vyberie ten svoj. Verzie
+do 0.8.2 zip rozbaliť nevedia a hľadajú samostatné `knihovnicek.bin` a `knihovnicek-rk3566.bin`.
+Tie sú naposledy vo vydaní 0.9.0, novšie verzie treba do takej čítačky nahrať raz ručne cez USB.
 
 Koncept nezverejňujte ručne na GitHube: čítačky by nepodpísanú verziu ponúkli a odmietli.
 
