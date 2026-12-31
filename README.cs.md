@@ -35,7 +35,7 @@ Co umí:
 
 Když při stahování vypadne Wi-Fi, aplikace to zkusí znovu, podle potřeby se připojí a pokračuje knihami, které ještě chybí.
 Načítání, hledání i stahování lze kdykoli zrušit. Rozhraní je ve slovenštině,
-češtině a angličtině podle jazyka čtečky.
+češtině a angličtině podle jazyka čtečky. Od firmwaru 6.8 aplikace ztmavne spolu s tmavým režimem čtečky.
 
 ## Instalace
 

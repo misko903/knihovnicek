@@ -43,6 +43,7 @@ if(EXISTS ${CMAKE_SOURCE_DIR}/src/ui/main.cpp)
         ${CMAKE_SOURCE_DIR}/src/ui/app_update.cpp
         ${CMAKE_SOURCE_DIR}/src/ui/app_catalog.cpp
         ${CMAKE_SOURCE_DIR}/src/ui/app_borrow.cpp
+        ${CMAKE_SOURCE_DIR}/src/ui/dark.cpp
         ${CMAKE_SOURCE_DIR}/src/ui/icons.cpp
         ${CMAKE_SOURCE_DIR}/src/ui/cacert.cpp)
     set_source_files_properties(${CMAKE_SOURCE_DIR}/src/ui/cacert.cpp PROPERTIES

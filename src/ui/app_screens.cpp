@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <ctime>
 
+#include "dark.h"
 #include "fsutil.h"
 #include "i18n.h"
 #include "paths.h"
@@ -451,9 +452,13 @@ void App::drawAddress() {
     const int cell = std::max(1, std::min(w * 3 / 4, room) / cells);  // whole pixels: sharp edges
     const int x0 = (width_ - cell * cells) / 2 + cell * QR_QUIET;
     const int y0 = qrTop + (room - cell * cells) / 2 + cell * QR_QUIET;
+    // phones read a dark code on a light background, so in dark mode it stays so: a white square with its margin
+    const bool dark = darkMode();
+    const int quiet = cell * QR_QUIET;
+    if (dark) FillArea(x0 - quiet, y0 - quiet, cell * cells, cell * cells, BLACK);
     for (int y = 0; y < addressQr_.size; ++y)
         for (int x = 0; x < addressQr_.size; ++x)
-            if (addressQr_.at(x, y)) FillArea(x0 + x * cell, y0 + y * cell, cell, cell, BLACK);
+            if (addressQr_.at(x, y)) FillArea(x0 + x * cell, y0 + y * cell, cell, cell, dark ? WHITE : BLACK);
     SetFont(subFont, DGRAY);
     DrawTextRect(margin_, bottom - hintH, w, hintH, T("address_hint"), ALIGN_CENTER | VALIGN_MIDDLE);
     if (addressBrowser_) drawButton(T(addressSearch_ ? "web_search" : "web_open"));
@@ -545,7 +550,7 @@ void App::turnDescription(int step) {
 void App::drawCover() {
     FillArea(coverX_, coverY_, coverW_, coverH_, WHITE);
     if (cover_) {
-        DrawBitmap(coverX_ + (coverW_ - cover_->width) / 2, coverY_, cover_);
+        drawPicture(coverX_ + (coverW_ - cover_->width) / 2, coverY_, cover_);
         return;
     }
     DrawRect(coverX_, coverY_, coverW_, coverH_, LGRAY);

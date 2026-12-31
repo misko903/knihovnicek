@@ -35,7 +35,7 @@ Ak používate KOReader, je tu aj [plugin Knihovníček pre KOReader](https://gi
 
 Keď pri sťahovaní vypadne Wi-Fi, aplikácia to skúsi znova, podľa potreby sa pripojí a pokračuje knihami, ktoré ešte chýbajú.
 Načítavanie, hľadanie aj sťahovanie sa dá kedykoľvek zrušiť. Rozhranie je v slovenčine,
-češtine a angličtine podľa jazyka čítačky.
+češtine a angličtine podľa jazyka čítačky. Od firmvéru 6.8 sa aplikácia stmaví spolu s tmavým režimom čítačky.
 
 ## Inštalácia
 
