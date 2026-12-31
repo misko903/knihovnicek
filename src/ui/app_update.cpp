@@ -237,7 +237,8 @@ void App::installUpdate(const Release& rel) {
                 return false;
             }
             http.setProgress(&t.now, &t.total);
-            const std::string tmp = std::string(PROGRAM_PATH) + ".new", zip = std::string(PROGRAM_PATH) + ".zip";
+            // not ".zip": the reader lists such files among the books
+            const std::string tmp = std::string(PROGRAM_PATH) + ".new", zip = std::string(PROGRAM_PATH) + ".package";
             if (!http.fetchFile(rel.url, zip, 300, err)) return false;
             std::string package, program;
             const bool read = readFile(zip, package);
