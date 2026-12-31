@@ -270,6 +270,7 @@ private:
     std::string openPath_;  // the book being opened, "" = none; nothing else is drawn meanwhile
     int openTries_ = 0;
     bool started_ = false;
+    bool darkSupported_ = false;  // the firmware has a dark mode
     std::unique_ptr<Task> task_;
     std::thread thread_;
     std::function<void(bool, const std::string&)> finish_;

@@ -10,6 +10,7 @@
 #include <mutex>
 
 #include "app_internal.h"
+#include "dark.h"
 #include "fsutil.h"
 #include "i18n.h"
 #include "katalog_client.h"
@@ -181,6 +182,8 @@ int App::onEvent(int type, int par1, int par2) {
             SetPanelType(PANEL_ENABLED);
             appLog("start %s, lang %s, reader %s, firmware %s", KN_VERSION, orUnknown(currentLang()),
                    orUnknown(GetDeviceModel()), orUnknown(GetSoftwareVersion()));
+            darkSupported_ = allowDarkMode();
+            appLog("dark mode %s", !darkSupported_ ? "not in this firmware" : darkMode() ? "on" : "off");
             break;
         case EVT_SHOW:
             draw();
@@ -195,6 +198,13 @@ int App::onEvent(int type, int par1, int par2) {
                 else later([this] { startActions(); });
             }
             break;
+        case EVT_DARK_MODE_CHANGED:
+            if (!darkSupported_) break;
+            appLog("dark mode %s", darkMode() ? "on" : "off");
+            // the cover and the QR code are drawn for one mode; nothing may be drawn over a window
+            if (started_ && !task_ && openPath_.empty() && !windowOpen()) draw();
+            else FullUpdate();
+            return 1;
         case EVT_POINTERDOWN:
             held_ = false;
             break;

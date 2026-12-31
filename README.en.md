@@ -35,7 +35,7 @@ E-readers with buttons: **Next page** and **Previous page** turn the pages of li
 
 When Wi-Fi drops out during a download, the application tries again, reconnects if needed and goes on with the missing books.
 Loading, searching and downloading can be cancelled at any time. The interface is in
-Slovak, Czech and English, following the language of the e-reader.
+Slovak, Czech and English, following the language of the e-reader. From firmware 6.8 on, the application turns dark together with the dark mode of the e-reader.
 
 ## Installation
 
