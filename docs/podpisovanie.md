@@ -54,7 +54,7 @@ Súbory `.key` a heslá nikomu neposielajte a nedávajte ich do repozitára.
 Vydáva sa jeden `knihovnicek-pocketbook.zip` pre všetky čítačky. Sú v ňom programy pre oba procesory
 (Allwinner aj RK3566) a aplikácia si z neho pri aktualizácii vyberie ten svoj. Verzie
 do 0.8.2 zip rozbaliť nevedia a hľadajú samostatné `knihovnicek.bin` a `knihovnicek-rk3566.bin`.
-Tie sú naposledy vo vydaní 0.8.3, novšie verzie treba do takej čítačky nahrať raz ručne cez USB.
+Tie sú naposledy vo vydaní 0.9.0, novšie verzie treba do takej čítačky nahrať raz ručne cez USB.
 
 Koncept nezverejňujte ručne na GitHube: čítačky by nepodpísanú verziu ponúkli a odmietli.
 

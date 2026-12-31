@@ -34,7 +34,7 @@ jobs:
           path: dist
       - name: Zip
         # one file for every reader, for people and for the self-update (versions up to 0.8.2 looked for the
-        # programs alone, the last release with them is 0.8.3)
+        # programs alone, the last release with them is 0.9.0)
         run: cd dist && zip -r ../knihovnicek-pocketbook.zip applications
       # A draft: nobody sees it until tools/sign_release.ps1 adds the signature and publishes it.
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
